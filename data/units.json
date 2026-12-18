@@ -1,0 +1,7 @@
+[
+{"name":"Селяне","price":18,"wage":1,"power":3},
+{"name":"Копейщики","price":68,"wage":4,"power":8},
+{"name":"Лучники","price":78,"wage":5,"power":8},
+{"name":"Конница","price":132,"wage":9,"power":11},
+{"name":"Гвардия","price":165,"wage":11,"power":14}
+]

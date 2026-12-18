@@ -1,0 +1,5 @@
+[
+ {"name":"Озёрная лихорадка","days":63,"loss":9,"fatal":7,"spread":19,"penalty":24},
+ {"name":"Багровая оспа","days":84,"loss":17,"fatal":19,"spread":22,"penalty":45},
+ {"name":"Серый мор","days":70,"loss":31,"fatal":36,"spread":25,"penalty":62}
+]

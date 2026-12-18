@@ -1,0 +1,362 @@
+[
+  {
+    "name": "Рудная",
+    "grain": 18,
+    "wood": 12,
+    "iron": 8
+  },
+  {
+    "name": "Затон",
+    "grain": 25,
+    "wood": 25,
+    "iron": 13
+  },
+  {
+    "name": "Медник",
+    "grain": 32,
+    "wood": 17,
+    "iron": 18
+  },
+  {
+    "name": "Овражки",
+    "grain": 39,
+    "wood": 30,
+    "iron": 23
+  },
+  {
+    "name": "Иврак",
+    "grain": 21,
+    "wood": 22,
+    "iron": 11
+  },
+  {
+    "name": "Плёсы",
+    "grain": 28,
+    "wood": 14,
+    "iron": 16
+  },
+  {
+    "name": "Вязовец",
+    "grain": 35,
+    "wood": 27,
+    "iron": 21
+  },
+  {
+    "name": "Дымки",
+    "grain": 42,
+    "wood": 19,
+    "iron": 9
+  },
+  {
+    "name": "Сарак",
+    "grain": 24,
+    "wood": 32,
+    "iron": 14
+  },
+  {
+    "name": "Кургут",
+    "grain": 31,
+    "wood": 24,
+    "iron": 19
+  },
+  {
+    "name": "Ельник",
+    "grain": 38,
+    "wood": 16,
+    "iron": 24
+  },
+  {
+    "name": "Лужки",
+    "grain": 20,
+    "wood": 29,
+    "iron": 12
+  },
+  {
+    "name": "Чалый",
+    "grain": 27,
+    "wood": 21,
+    "iron": 17
+  },
+  {
+    "name": "Ярлык",
+    "grain": 34,
+    "wood": 13,
+    "iron": 22
+  },
+  {
+    "name": "Урта",
+    "grain": 41,
+    "wood": 26,
+    "iron": 10
+  },
+  {
+    "name": "Тростник",
+    "grain": 23,
+    "wood": 18,
+    "iron": 15
+  },
+  {
+    "name": "Белая",
+    "grain": 30,
+    "wood": 31,
+    "iron": 20
+  },
+  {
+    "name": "Лугова",
+    "grain": 37,
+    "wood": 23,
+    "iron": 8
+  },
+  {
+    "name": "Талас",
+    "grain": 19,
+    "wood": 15,
+    "iron": 13
+  },
+  {
+    "name": "Аксур",
+    "grain": 26,
+    "wood": 28,
+    "iron": 18
+  },
+  {
+    "name": "Киль",
+    "grain": 22,
+    "wood": 16,
+    "iron": 12
+  },
+  {
+    "name": "Сольд",
+    "grain": 23,
+    "wood": 17,
+    "iron": 13
+  },
+  {
+    "name": "Риф",
+    "grain": 24,
+    "wood": 18,
+    "iron": 14
+  },
+  {
+    "name": "Фрель",
+    "grain": 25,
+    "wood": 19,
+    "iron": 15
+  },
+  {
+    "name": "Дрёма",
+    "grain": 26,
+    "wood": 20,
+    "iron": 16
+  },
+  {
+    "name": "Валун",
+    "grain": 27,
+    "wood": 21,
+    "iron": 17
+  },
+  {
+    "name": "Эйд",
+    "grain": 28,
+    "wood": 22,
+    "iron": 18
+  },
+  {
+    "name": "Нива",
+    "grain": 29,
+    "wood": 23,
+    "iron": 19
+  },
+  {
+    "name": "Морж",
+    "grain": 30,
+    "wood": 24,
+    "iron": 20
+  },
+  {
+    "name": "Далёк",
+    "grain": 31,
+    "wood": 25,
+    "iron": 21
+  },
+  {
+    "name": "Маяк",
+    "grain": 32,
+    "wood": 26,
+    "iron": 22
+  },
+  {
+    "name": "Бугор",
+    "grain": 33,
+    "wood": 27,
+    "iron": 23
+  },
+  {
+    "name": "Остров",
+    "grain": 34,
+    "wood": 28,
+    "iron": 24
+  },
+  {
+    "name": "Медь",
+    "grain": 35,
+    "wood": 29,
+    "iron": 25
+  },
+  {
+    "name": "Бор",
+    "grain": 36,
+    "wood": 30,
+    "iron": 12
+  },
+  {
+    "name": "Роса",
+    "grain": 37,
+    "wood": 31,
+    "iron": 13
+  },
+  {
+    "name": "Ловец",
+    "grain": 38,
+    "wood": 32,
+    "iron": 14
+  },
+  {
+    "name": "Кремень",
+    "grain": 39,
+    "wood": 33,
+    "iron": 15
+  },
+  {
+    "name": "Липа",
+    "grain": 40,
+    "wood": 16,
+    "iron": 16
+  },
+  {
+    "name": "Арка",
+    "grain": 41,
+    "wood": 17,
+    "iron": 17
+  },
+  {
+    "name": "Зной",
+    "grain": 42,
+    "wood": 18,
+    "iron": 18
+  },
+  {
+    "name": "Рассвет",
+    "grain": 22,
+    "wood": 19,
+    "iron": 19
+  },
+  {
+    "name": "Луч",
+    "grain": 23,
+    "wood": 20,
+    "iron": 20
+  },
+  {
+    "name": "Факел",
+    "grain": 24,
+    "wood": 21,
+    "iron": 21
+  },
+  {
+    "name": "Уголёк",
+    "grain": 25,
+    "wood": 22,
+    "iron": 22
+  },
+  {
+    "name": "Полдень",
+    "grain": 26,
+    "wood": 23,
+    "iron": 23
+  },
+  {
+    "name": "Соты",
+    "grain": 27,
+    "wood": 24,
+    "iron": 24
+  },
+  {
+    "name": "Заря",
+    "grain": 28,
+    "wood": 25,
+    "iron": 25
+  },
+  {
+    "name": "Струна",
+    "grain": 29,
+    "wood": 26,
+    "iron": 12
+  },
+  {
+    "name": "Тёплый",
+    "grain": 30,
+    "wood": 27,
+    "iron": 13
+  },
+  {
+    "name": "Клин",
+    "grain": 31,
+    "wood": 28,
+    "iron": 14
+  },
+  {
+    "name": "Хребет",
+    "grain": 32,
+    "wood": 29,
+    "iron": 15
+  },
+  {
+    "name": "Склон",
+    "grain": 33,
+    "wood": 30,
+    "iron": 16
+  },
+  {
+    "name": "Ольха",
+    "grain": 34,
+    "wood": 31,
+    "iron": 17
+  },
+  {
+    "name": "Молот",
+    "grain": 35,
+    "wood": 32,
+    "iron": 18
+  },
+  {
+    "name": "Карст",
+    "grain": 36,
+    "wood": 33,
+    "iron": 19
+  },
+  {
+    "name": "Сосны",
+    "grain": 37,
+    "wood": 16,
+    "iron": 20
+  },
+  {
+    "name": "Ручей",
+    "grain": 38,
+    "wood": 17,
+    "iron": 21
+  },
+  {
+    "name": "Кедр",
+    "grain": 39,
+    "wood": 18,
+    "iron": 22
+  },
+  {
+    "name": "Утёс",
+    "grain": 40,
+    "wood": 19,
+    "iron": 23
+  }
+]

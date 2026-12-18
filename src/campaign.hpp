@@ -1,0 +1,237 @@
+#pragma once
+#include "world.hpp"
+#include <array>
+struct Leader {
+    std::string name, title;
+    int power, gold, troops, age;
+    std::string trait, talent;
+    std::array<int, 5> skills;
+};
+struct Choice {
+    std::string label;
+    int gold, loyalty, troops, stress, future;
+};
+struct Story {
+    std::string title, body;
+    Choice options[2];
+    std::vector<int> months;
+};
+struct Battle {
+    int land = 0, attacker = 0, order = 0, step = 0, enemyOrder = 0;
+    std::array<int, 6> men{}, initial{}, spirit{100, 100, 100, 100, 100, 100};
+    double time = 0;
+};
+struct Town {
+    std::string name;
+    std::array<int, 3> stock, level{}, net{};
+    int project = -1, due = 0, ruin = 0, revenue = 0;
+};
+struct Promise {
+    int due, site, effect;
+    std::string title;
+};
+struct Noble {
+    std::string name;
+    int realm, house, born, sex, spouse = -1, parent = -1, job = -1, due = 0, birth = 0;
+};
+struct Relations {
+    int opinion = 0, pact = 0, peace = 0, conflict = 0, offer = 0;
+};
+struct Unit {
+    std::string name;
+    int price, wage, power;
+};
+struct Column {
+    int side = 0, kind = 0, type = 0, from = 0, duration = 0, left = 0;
+    std::vector<int> route;
+};
+struct Force {
+    std::array<int, 5> men{}, xp{};
+    int pos = 0, food = 40, training = -1, until = 0;
+};
+struct Operations {
+    std::array<Force, 6> army{};
+    std::vector<Column> columns;
+    std::array<int, 60> muster{};
+    int cargo = -1, notice = 0;
+};
+struct Illness {
+    std::string name;
+    int days, loss, fatal, spread, penalty;
+};
+struct Climate {
+    int degrees = 0, snow = 0, kind = 0;
+    std::string name;
+};
+struct Soul {
+    int died = -1, illness = -1, recovery = 0, immune = 0, regard = 55, grudge = 0, parent2 = -1,
+        office = -1, land = 0;
+    std::string memory, cause;
+};
+struct District {
+    int illness = -1, until = 0, immune = 0, lockdown = 0, toll = 0;
+};
+struct Lineage {
+    std::vector<Soul> people;
+    std::array<int, 6> throne{}, choices{-1, -1, -1, -1, -1, -1}, reign{};
+    std::array<District, 60> place{};
+    int nextPlague = 0, medicine = 0, nextPlot = 0, target = -1, due = 0, plot = 0, alarm = 0,
+        conspirator = -1, threat = 0;
+    int casualties = 0, lastLoss = 0, expenses = 0;
+    long long opening = 0;
+    std::vector<long long> history;
+    std::string herald;
+};
+struct Campaign {
+    Lineage line;
+    std::vector<Illness> diseases;
+    void initLine(World&);
+    void growLine();
+    void refresh(World&);
+    void seasons(World&);
+    Climate climate(const World&, int) const;
+    int age(const World&, int) const;
+    int next(int) const;
+    int office(int) const;
+    int overhead() const;
+    int income(const World&) const;
+    int revenue(const World&, int) const;
+    int plotChance() const;
+    bool scheme(World&, int, int);
+    bool appointRole(World&, int, int);
+    bool grant(World&, int, int);
+    bool nominate(World&, int);
+    void remember(int, int, std::string);
+    bool contain(World&, int);
+    bool cure(World&);
+    bool outbreak(World&, int, int);
+    void demise(World&, int, std::string);
+    void enthrone(World&, int, int);
+    void account(World&);
+    int baron(int) const;
+    bool living(int i) const {
+        return i >= 0 && i < int(line.people.size()) && line.people[i].died < 0;
+    }
+
+    Operations ops;
+    std::vector<Unit> units;
+    void deploy(const World&);
+    void sync(int);
+    int wagesFor(int) const;
+    int quote(int) const;
+    int quality(int, const Province&, int) const;
+    int typeAt(int, int, int) const;
+    bool moving(int) const;
+    int incoming(int side = -1) const;
+    bool muster(World&, int, int, int);
+    int proceeds(const World&, int, int) const;
+    std::vector<int> path(const World&, int, int, int) const;
+    bool march(World&, int, int);
+    int travelDays(const World&, int) const;
+    void leg(const World&, Column&) const;
+    bool hire(World&, int, int);
+    bool drill(World&, int);
+    bool promote(World&, int);
+    bool caravan(World&, int, int);
+    void advance(World&);
+    void aggression(World&);
+
+    unsigned key = 0;
+    std::vector<Noble> court;
+    std::vector<std::string> houses, letters;
+    std::array<Relations, 36> ties{};
+    Relations& link(int a, int b) {
+        return ties[std::min(a, b) * 6 + std::max(a, b)];
+    }
+    std::vector<int> held, lost;
+    int offer = 0, deadline = 0, begin = 0, enemyStart = 0, ownStart = 0, victor = 0, steward = -1,
+        revision = 0;
+    int count(const World&, int) const;
+    std::vector<int> options(const World&) const;
+    int limit(const World&) const;
+    std::array<int, 12> trust{};
+    int banquet = 0;
+    bool feast(World&);
+    bool sign(World&, std::vector<int>);
+    void transfer(World&, int, int);
+    void politics(World&);
+    void terms(World&);
+    void letter(const World&, int, int, std::string);
+    bool message(World&, int, int);
+    bool train(World&, int, int);
+    bool marry(World&, int, int);
+    bool appoint(World&, int);
+    void family(World&);
+    void founding();
+    bool busy(int) const;
+    int ruler(int a) const {
+        return a == player ? hero : a * 2;
+    }
+    int job() const {
+        return steward < 0 || trust[court[steward].house] < 30 ? -1 : court[steward].job;
+    }
+
+    std::vector<Town> towns;
+    std::vector<Promise> pending;
+    std::vector<int> seen;
+    std::array<int, 3> goods{};
+    int stress = 0, glory = 0;
+    std::array<int, 6> fees{}, wages{}, starved{};
+    int price(const World&, int, int, int extra = 0) const;
+    int flow(const World&, int, int) const;
+    bool trade(World&, int, int, bool);
+    bool build(World&, int, int);
+    void settle(World&);
+    void daily(World&);
+    int tension(const Choice&) const;
+    int prestige(const Choice&) const;
+
+    std::vector<Leader> leaders;
+    std::vector<Story> stories;
+    std::vector<std::string> log;
+    bool near[61][61]{};
+    int hero = 0, player = 0, enemy = 1;
+    std::array<int, 6> troops{120, 120, 120, 120, 120, 120};
+    int truce = 0, nextEvent = 12, event = -1, site = 0, last = -1, raid = 0, ready = 0;
+    bool war = false, finished = false;
+    Battle b;
+    std::string report;
+    Campaign(unsigned seed = 847);
+
+    int marchCost() const {
+        return hero == 3 ? 25 : 45;
+    }
+    int buildCost(int level, int side) const {
+        return 75 + 45 * level - (side == player && job() == 1 ? 15 : 0) -
+               (side == player && hero == 11 ? 25 : 0);
+    }
+    int response() const {
+        return 3 + leaders[hero].skills[3] / 5 + (hero == 7 ? 2 : 0);
+    }
+    bool captured = false;
+    int oldOwner = -1;
+
+    int peaceCost() const {
+        return 116 - (hero == 6 ? 35 : 0) - 2 * leaders[hero].skills[0];
+    }
+    void start(World&, int);
+    void note(const World&, std::string);
+    bool border(const World&, int, int) const;
+    bool declare(World&, int target = -1, bool incomingWar = false);
+
+    bool recruit(World&, int);
+    void day(World&);
+    bool choose(World&, int);
+    bool invade(World&, int, int);
+    void fight(World&, double);
+    void finish(World&, int);
+};
+
+struct ViewState {
+    int selected = 1, speed = 1;
+    double zoom = 1, x = 0, y = 0, fraction = 0;
+    bool terrain = false;
+};
+void saveGame(const std::string&, const World&, const Campaign&, const ViewState&);
+void loadGame(const std::string&, World&, Campaign&, ViewState&);
+std::string slotTitle(const std::string&);

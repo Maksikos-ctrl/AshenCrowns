@@ -1,0 +1,272 @@
+// Perspective software rasterizer. Depth stores reciprocal camera distance.
+#pragma once
+#include <cmath>
+struct Field {
+    static constexpr int width = 960, height = 620;
+    struct V {
+        double x, y, z;
+    };
+    vector<C> pixels = vector<C>(width * height);
+    vector<float> depth = vector<float>(width * height);
+    SDL_Texture* tex =
+        SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
+    double angle = .44, dist = 36, cs, sn, up, forward;
+    ~Field() {
+        if (tex)
+            SDL_DestroyTexture(tex);
+    }
+    C tint(C c, double k) {
+        auto f = [&](int n) { return min(255, int((n & 255) * k)); };
+        return f(c >> 16) * 65536 + f(c >> 8) * 256 + f(c);
+    }
+    V project(V a) {
+        a.x -= focusX;
+        a.z -= focusZ;
+        double x = a.x * cs - a.z * sn, z = a.x * sn + a.z * cs;
+        double d = dist + forward * z - up * a.y;
+        if (d < .15)
+            return {0, 0, -1};
+        return {480 + 790 * x / d, 320 - 790 * (up * z + forward * a.y) / d, 1 / d};
+    }
+    void triangle(V a, V b, V c, C color) {
+        if (min({a.z, b.z, c.z}) <= 0)
+            return;
+        double bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y,
+               det = bx * cy - by * cx;
+        if (abs(det) < .01)
+            return;
+        int l = max(0, int(min({a.x, b.x, c.x}))), h = min(width - 1, int(max({a.x, b.x, c.x})));
+        int top = max(0, int(min({a.y, b.y, c.y}))),
+            bottom = min(height - 1, int(max({a.y, b.y, c.y})));
+        double dx = cy / det, dy = -by / det;
+        for (int y = top; y <= bottom; y++) {
+            double u = ((l - a.x) * cy - (y - a.y) * cx) / det,
+                   v = ((y - a.y) * bx - (l - a.x) * by) / det;
+            for (int x = l; x <= h; x++, u += dx, v += dy)
+                if (u >= 0 && v >= 0 && u + v <= 1) {
+                    float z = a.z + u * (b.z - a.z) + v * (c.z - a.z);
+                    int idx = y * width + x;
+                    if (depth[idx] < z) {
+                        pixels[idx] = color;
+                        depth[idx] = z;
+                    }
+                }
+        }
+    }
+    void block(double x, double y, double z, double w, double h, double d, C col, double taper = 1,
+               double lean = 0) {
+        V p[8];
+        for (int i = 0; i < 8; i++) {
+            double t = i >= 4 ? taper : 1;
+            p[i] = project({x + (i & 1 ? 1 : -1) * w * t / 2 + (i >= 4 ? lean : 0),
+                            y + (i >= 4 ? h : 0), z + (i & 2 ? 1 : -1) * d * t / 2});
+        }
+        auto face = [&](int a, int b, int c, int d, double k) {
+            C color = tint(col, k);
+            triangle(p[a], p[b], p[c], color);
+            triangle(p[c], p[d], p[a], color);
+        };
+        face(0, 1, 5, 4, .83);
+        face(2, 3, 7, 6, .68);
+        face(0, 2, 6, 4, .64);
+        face(1, 3, 7, 5, .96);
+        face(4, 5, 7, 6, 1.18);
+    }
+#include "settlement.inc"
+    void draw(const Battle& b, int player, int enemy, const World& w, const Campaign& g) {
+        auto& land = w.lands.at(b.land - 1);
+        auto sky = g.climate(w, land.id - 1);
+        bool snow = sky.snow >= 43;
+        C ground = sky.kind == 4             ? 0xbba054
+                   : snow                    ? 0xcad4d9
+                   : land.terrain == "Степь" ? 0xc0a354
+                   : land.terrain == "Леса"  ? 0x597447
+                   : land.terrain == "Горы"  ? 0x777e70
+                                             : 0x889954;
+        focusX = focusZ = 0;
+        dist = clamp(dist, 22., 54.);
+        if (!tex)
+            throw runtime_error(SDL_GetError());
+        fill(depth.begin(), depth.end(), 0);
+        fill(pixels.begin(), pixels.end(), 0xadc2bb);
+        cs = cos(angle);
+        sn = sin(angle);
+        up = .44;
+        forward = sqrt(1 - up * up);
+        for (int j = -12; j < 28; j++)
+            for (int i = -24; i < 24; i++) {
+                double x = i * 3, z = j * 3;
+                auto a = project({x, 0, z}), e = project({x + 3, 0, z}),
+                     c = project({x + 3, 0, z + 3}), d = project({x, 0, z + 3});
+                C color = tint(abs(j) < 2 ? 0xa89865 : ground,
+                               .93 + .013 * ((i * i + 17 * j * j + 31 * i * j + 100000) % 11));
+                triangle(a, e, c, color);
+                triangle(a, c, d, tint(color, 1.018));
+            }
+        mt19937 gen(753 + land.id);
+        for (int i = 0; i < (land.terrain == "Степь"  ? 45
+                             : land.terrain == "Леса" ? 340
+                                                      : 190);
+             i++) {
+            double x = int(gen() % 70) - 35, z = int(gen() % 40) - 13;
+            if (abs(x) < 17 && z < 11)
+                continue;
+            if (z > 19 && land.terrain == "Горы") {
+                block(x, 0, z, 12, 5 + gen() % 11, 12, 0x697f78, .13);
+                continue;
+            }
+            double h = 2 + gen() % 4;
+            block(x, 0, z, .35, 1, .35, 0x604331);
+            block(x, .6, z, 2, h * .75, 2, 0x305947, .04);
+            block(x, h * .38, z, 1.6, h * .68, 1.6, snow ? 0xdbe4ec : 0x467250, .04);
+        }
+        if (land.building == "Крепость" || land.terrain == "Горы") {
+            for (int i = -3; i <= 3; i++) {
+                double x = i * 3;
+                bool tower = abs(i) == 3 || abs(i) == 1;
+                double h = tower ? 6 : 3;
+                block(x, 0, 17, 3, h, 2, 0xb7ad94);
+                if (tower) {
+                    block(x, h, 17, 3.8, 3, 3.8, 0x764239, .02);
+                    block(x - .15, h - 2, 15.95, .32, 1, .1, 0x292f33);
+                } else
+                    for (int k = -1; k <= 1; k++)
+                        block(x + k, h, 17, .6, .7, 2, 0xc0b297);
+            }
+            block(0, 0, 15.95, 1.6, 2.7, .1, 0x513827);
+        } else {
+            for (int i = -3; i <= 3; i++) {
+                double x = i * 4;
+                block(x, 0, 15, 3, 2, 2.7, 0xdcbf97);
+                block(x, 2, 15, 3.8, 2, 3.3, snow ? 0xe1e6e8 : 0x984932, .09);
+                block(x, 0, 13.55, .85, 1.45, .16, 0x533522);
+            }
+        }
+        for (int side : {player, enemy}) {
+            int s = side == enemy ? -1 : 1, order = side == player ? b.order : b.enemyOrder;
+            C cloth = w.states[side].color;
+            double march = max(0., 1 - b.time / 4), front = .94 + 10 * march;
+            double pulse = max(0., sin((b.time - 4) * 7.854));
+            for (int k = 0; k < b.initial[side] - b.men[side]; ++k) {
+                double x = -s * (1.9 + (k / 14) * .82), z = (k % 14 - 6.5) * 1.1;
+                block(x, .035, z, .88, .13, .41, tint(cloth, .72));
+                block(x + s * .5, .04, z, .25, .22, .27, 0x849397);
+            }
+            for (int k = 0; k < b.men[side]; k++) {
+                int file = k % 14, row = k / 14;
+                double t = b.time * 9 + k * .67, step = sin(t),
+                       z = (file - 6.5) * (order == 1 ? .96 : 1.15);
+                double x = -s * (front + row * 1.14 + (order == 2 ? abs(z) * .21 : 0)) + .09 * step;
+                if (order == 0 && abs(z) > 5)
+                    x += s * .68 * (1 - march);
+                double lunge = (1 - march) * pulse * (order == 2 ? .48 : .22);
+                x += s * lunge;
+                if (row == 0 && march == 0 && pulse > .6) {
+                    for (int spark = 0; spark < 3; spark++)
+                        block(.12 * s * spark, 1 + .32 * spark * pulse, z + .09 * spark, .06, .08,
+                              .07, 0xffd675);
+                }
+                double bob = .045 * abs(step), stride = step * (march > .01 ? .23 : .07);
+                block(x + .18, .012, z + .09, .98, .014, .61, 0x605e40);
+                int type = g.typeAt(side, k, b.men[side]);
+                bool mounted = type == 3 || (type == 4 && side <= 1),
+                     bow = type == 2 || (type == 4 && (side == 1 || side == 5));
+                C trim[] = {0xffd468, 0xf6d598, 0xf2f0db, 0x563027, 0xffdb51, 0xd4e0ea};
+                C helm[] = {0xb9c2ca, 0x844b30, 0x82919e, 0x65342b, 0xf2bc59, 0x65727a};
+                double lift = mounted ? .68 : 0;
+                if (mounted) {
+                    x -= s * (row * .47 - 1);
+                    z *= 1.14;
+                    C horse = k % 3 ? 0x70442c : 0xb18a61;
+                    block(x, .72 + bob, z, 1.42, .61, .57, horse, .9);
+                    block(x, 1.2 + bob, z, .75, .19, .68, cloth);
+                    block(x + s * .62, 1.04 + bob, z, .45, .72, .44, horse, .71, s * .26);
+                    block(x + s * .96, 1.52 + bob, z, .61, .37, .36, horse, .86);
+                    block(x + s * 1.14, 1.47 + bob, z, .12, .43, .39, 0x352421);
+                    block(x - s * .68, .56, z, .14, .56, .14, 0x32221b, 1, s * .19);
+                    for (int j : {-1, 1})
+                        for (int l : {-1, 1}) {
+                            double gait = sin(t + j * 1.3 + l * 2.7) * .23;
+                            block(x + j * .5 + gait, .04, z + l * .18, .14, .83, .14, horse, 1,
+                                  -gait);
+                        }
+                }
+                for (int j : {-1, 1})
+                    block(x + j * stride, .04 + lift, z + j * (mounted ? .34 : .139), .22, .59, .19,
+                          0x463832, 1, -j * stride);
+                C tunic = type == 0 ? 0x947652 : type == 4 ? tint(cloth, 1.3) : cloth;
+                block(x, .53 + bob + lift, z, .54, .73, .61, tunic, .83);
+                block(x, .76 + bob + lift, z, .57, .10, .62, type == 4 ? trim[side] : 0x553321);
+                block(x, 1.23 + bob + lift, z, .43, .32, .4, 0xc59069);
+                block(x, 1.42 + bob + lift, z, .52, .27, .5, type == 0 ? 0x603824 : helm[side],
+                      side == 1 ? .09 : .74);
+                if (type != 0) {
+                    if (side == 0 || side == 4)
+                        block(x, 1.65 + bob + lift, z, .36, .25, .11,
+                              side == 0 ? cloth : trim[side], .44, -s * .2);
+                    if (side == 2 || side == 5)
+                        block(x, 1.16 + bob + lift, z, .63, .18, .72,
+                              side == 2 ? 0x78583c : 0x879aab);
+                    if (side == 3 || side == 1)
+                        block(x, 1.45 + bob + lift, z, .67, .085, .65, trim[side]);
+                    block(x + s * .22, 1.28 + bob + lift, z, .075, .15, .41, 0x333943);
+                }
+                block(x + s * .12, .97 + bob + lift, z + s * .32, .23, .27, .25, tunic, 1,
+                      s * (.22 + lunge));
+                if (bow) {
+                    double bx = x + s * .54, by = 1.08 + lift + bob;
+                    if (side == 5) {
+                        block(bx, by, z, .86, .12, .12, 0x623b22);
+                        block(bx + s * .22, by, z, .10, .095, .81, 0xd2c7af);
+                    } else {
+                        for (int l : {-1, 1})
+                            block(bx + (l < 0 ? 0 : s * .22), by + (l < 0 ? -.63 : 0), z, .072, .63,
+                                  .066, 0xd49d59, 1, -s * l * .22);
+                        block(bx, by - .63, z, .024, 1.26, .024, 0xefdfbc);
+                    }
+                    block(bx, by, z, .88, .036, .036, 0xeccba3);
+                } else if (type) {
+                    double shield = side == 3 ? 1.13 : side == 5 ? .92 : .74;
+                    double sx = x + s * .31, sy = .55 + bob + lift, sz = z - s * .31;
+                    block(sx, sy, sz, .14, shield, .55, side == 2 ? 0x6a4633 : cloth,
+                          side == 0 ? 1.36 : 1);
+                    block(sx + s * .08, sy + .14, sz, .06, shield - .23, .095, trim[side]);
+                    block(sx + s * .08, sy + shield * .54, sz, .06, .085, .5, trim[side]);
+                    if (side == 2)
+                        block(sx + s * .12, sy + .27, sz, .13, .24, .24, 0xb5c4c6);
+                }
+                if (!bow) {
+                    double lean = s * (march > .01 ? .4 : 1.14 + .63 * step + lunge),
+                           len = side == 2 || type == 0 ? .97 : 1.52;
+                    block(x, .68 + bob + lift, z + s * .34, .068, len, .068, 0x603e21, 1, lean);
+                    block(x + lean, .68 + len + bob + lift, z + s * .34, side == 2 ? .4 : .14, .27,
+                          .14, 0xe2e4d7, side == 2 ? .96 : .03, lean * .18);
+                }
+            }
+            if (b.time > 1 && b.men[side] > 15 &&
+                (g.ops.army[side].men[2] || ((side == 5 || side == 1) && g.ops.army[side].men[4])))
+                for (int arrow = 0; arrow < 13; arrow++) {
+                    double t = fmod(.56 * b.time + arrow * .078, 1.);
+                    double x = s * (2 * t - 1) * (front + 4), z = arrow - 6;
+                    block(x, 1.3 + 18 * t * (1 - t), z, .09, .38, .08, 0x3f261c, 1,
+                          s * (t < .5 ? .7 : -.7));
+                }
+            for (int file : {-1, 1})
+                if (b.men[side]) {
+                    double x = -s * (front + 2.6), z = file * 5.5;
+                    block(x, 0, z, .09, 4.35, .09, 0x413221);
+                    block(x, 4.3, z, .21, .33, .21, 0xfbc45d, 0);
+                    for (int j = 0; j < 10; j++) {
+                        double dz = .15 * sin(b.time * 4 + j * .44);
+                        block(x - s * (.1 + j * .21), 3.02 + .03 * j, z + dz, .23, 1.14 - .03 * j,
+                              .085, j == 1 || j == 8 ? 0xffcc63 : cloth);
+                        if (j >= 3 && j <= 6)
+                            block(x - s * (.1 + j * .21), 3.6 - abs(4.5 - j) * -.08, z + dz - .055,
+                                  .24, .63 - abs(4.5 - j) * .27, .05, 0xffe6a3);
+                    }
+                }
+        }
+        SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
+        SDL_RenderCopy(r, tex, nullptr, nullptr);
+    }
+};

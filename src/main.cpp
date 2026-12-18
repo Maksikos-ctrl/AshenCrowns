@@ -1,0 +1,1470 @@
+#define SDL_MAIN_HANDLED
+#include "music.hpp"
+#include <SDL.h>
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#include <stb_image.h>
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "world.hpp"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stb_truetype.h>
+using namespace std;
+using C = uint32_t;
+constexpr int W = 1440, H = 930, M = 1080, N = 792, T = 82;
+constexpr C bg = 0x172326, mid = 0x253537, gold = 0xecc17b, ink = 0xf6ecd6, dim = 0xb3bdb5,
+            green = 0x9bd3a5, line = 0x51605a;
+SDL_Renderer* r;
+void pen(C c, int a = 255) {
+    SDL_SetRenderDrawColor(r, c >> 16, c >> 8, c, a);
+}
+void box(int x, int y, int w, int h, C c, int a = 255, bool edge = false) {
+    pen(c, a);
+    SDL_Rect d{x, y, w, h};
+    if (edge)
+        SDL_RenderDrawRect(r, &d);
+    else
+        SDL_RenderFillRect(r, &d);
+}
+struct Font {
+    vector<unsigned char> data;
+    stbtt_fontinfo f{};
+    struct Glyph {
+        SDL_Texture* im;
+        int w, h, x, y, advance;
+    };
+    map<pair<int, int>, Glyph> glyphs;
+    Font(string path) {
+        ifstream file(path, ios::binary);
+        data.assign(istreambuf_iterator<char>(file), {});
+        if (data.empty() || !stbtt_InitFont(&f, data.data(), 0))
+            throw runtime_error(path);
+    }
+    ~Font() {
+        for (auto& [k, g] : glyphs)
+            SDL_DestroyTexture(g.im);
+    }
+    Glyph& get(int size, int code) {
+        auto key = make_pair(size, code);
+        if (glyphs.count(key))
+            return glyphs.at(key);
+        auto& g = glyphs[key];
+        float scale = stbtt_ScaleForMappingEmToPixels(&f, size);
+        int adv;
+        stbtt_GetCodepointHMetrics(&f, code, &adv, nullptr);
+        g.advance = lround(adv * scale);
+        auto b = stbtt_GetCodepointBitmap(&f, scale, scale, code, &g.w, &g.h, &g.x, &g.y);
+        if (b) {
+            vector<C> pixels(g.w * g.h);
+            for (int i = 0; i < g.w * g.h; i++)
+                pixels[i] = 0xffffff | (C(b[i]) << 24);
+            g.im =
+                SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, g.w, g.h);
+            SDL_UpdateTexture(g.im, nullptr, pixels.data(), 4 * g.w);
+            SDL_SetTextureBlendMode(g.im, SDL_BLENDMODE_BLEND);
+            stbtt_FreeBitmap(b, nullptr);
+        }
+        return g;
+    }
+};
+struct Image {
+    int w, h, n;
+    unsigned char* data;
+    Image(string file, int channels) {
+        data = stbi_load(file.c_str(), &w, &h, &n, channels);
+        if (!data || w != M || h != N)
+            throw runtime_error(file);
+    }
+    ~Image() {
+        stbi_image_free(data);
+    }
+};
+#include "campaign.hpp"
+#include "field.hpp"
+struct UI {
+    Font sans{"assets/DejaVuSans.ttf"}, serif{"assets/DejaVuSerif-Bold.ttf"};
+    Image mask{"assets/regions.png", 1}, political{"assets/political.png", 3},
+        terrain{"assets/terrain.png", 3};
+    World w;
+    Clock timer;
+    unsigned seed;
+    SDL_Texture* atlas =
+        SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, M, N);
+    int sel = 7, hover = 0, mx = 0, my = 0, player = 0;
+    bool menu = true, started = false, geo = false, dirty = true, quit = false, drag = false;
+    double zoom = 1, ox = 0, oy = 0;
+    struct Button {
+        SDL_Rect d;
+        function<void()> action;
+    };
+    vector<Button> buttons;
+    UI(unsigned s) : w(s), seed(s) {
+        if (!atlas)
+            throw runtime_error(SDL_GetError());
+        for (auto& p : w.lands)
+            if (region(p.x, p.y) != p.id)
+                throw runtime_error("Метка вне провинции " + p.name);
+        for (int i = 0; i < M * N; i++)
+            if (mask.data[i] > 60)
+                throw runtime_error("Некорректная маска");
+    }
+    ~UI() {
+        SDL_DestroyTexture(atlas);
+    }
+    void text(int x, int y, string s, int size = 18, C c = ink, int align = 0, bool title = false) {
+        auto& f = title ? serif : sans;
+        vector<Font::Glyph*> chars;
+        int width = 0;
+        for (size_t i = 0; i < s.size();) {
+            int k = (unsigned char)s[i++];
+            if (k >= 192) {
+                int n = k >= 240 ? 3 : k >= 224 ? 2 : 1;
+                k &= 127 >> (n + 1);
+                while (n-- && i < s.size())
+                    k = k * 64 + (s[i++] & 63);
+            }
+            auto& g = f.get(size, k);
+            width += g.advance;
+            chars.push_back(&g);
+        }
+        x -= width * align / 2;
+        for (auto* g : chars) {
+            if (g->im) {
+                SDL_SetTextureColorMod(g->im, c >> 16, c >> 8, c);
+                SDL_Rect d{x + g->x, y + size + g->y, g->w, g->h};
+                SDL_RenderCopy(r, g->im, nullptr, &d);
+            }
+            x += g->advance;
+        }
+    }
+    void button(int x, int y, int width, int h, string label, function<void()> fn,
+                bool active = false, int size = 16) {
+        SDL_Rect d{x, y, width, h};
+        SDL_Point mouse{mx, my};
+        bool over = SDL_PointInRect(&mouse, &d);
+        buttons.push_back({d, fn});
+        box(x, y, width, h, active ? (over ? 0xffdb94 : gold) : (over ? 0x415858 : mid));
+        box(x, y, width, h, active ? gold : line, 255, true);
+        text(x + width / 2, y + (h - size) / 2 - 2, label, size, active ? bg : ink, 1);
+    }
+    int region(int x, int y) {
+        return x >= 0 && x < M && y >= 0 && y < N ? mask.data[y * M + x] : 0;
+    }
+    int pick(int x, int y) {
+        return x >= 0 && x < M && y >= T && y < T + N
+                   ? region(int((x - ox) / zoom), int((y - T - oy) / zoom))
+                   : 0;
+    }
+    void bake() {
+        vector<C> pixels(M * N);
+        Climate skies[61]{};
+        for (int i = 1; i <= 60; i++)
+            skies[i] = game.climate(w, i - 1);
+        auto img = geo ? terrain.data : political.data;
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < M; x++) {
+                int i = y * M + x, id = mask.data[i];
+                C value = 0;
+                bool front = false, edge = false, border = false, selected = false;
+                if (id)
+                    for (int delta : {-1, 1, -M, M}) {
+                        int other =
+                            (i + delta >= 0 && i + delta < M * N) ? mask.data[i + delta] : 0;
+                        if (other != id) {
+                            edge = true;
+                            selected |= id == sel || other == sel;
+                            if (other && game.war) {
+                                int side = w.lands[id - 1].owner,
+                                    otherSide = w.lands[other - 1].owner;
+                                front |= (side == player && otherSide == game.enemy) ||
+                                         (side == game.enemy && otherSide == player);
+                            }
+                            border |= other && w.lands[id - 1].owner != w.lands[other - 1].owner;
+                        }
+                    }
+                for (int j = 0; j < 3; j++) {
+                    int k = img[i * 3 + j];
+                    if (id) {
+                        if (!geo) {
+                            int dye = (w.states[w.lands[id - 1].owner].color >> (16 - 8 * j)) & 255;
+                            k += int((dye - (j == 0   ? 206
+                                             : j == 1 ? 183
+                                                      : 140)) *
+                                     .64 * min(1.0, k / 115.));
+                        }
+                        int snow = skies[id].snow;
+                        if (snow > 0) {
+                            int amount = clamp(snow + ((x * 13 + y * 11) % 23) - 11, 0, 100);
+                            k += ((j == 2 ? 254 : 230) - k) * amount / (geo ? 145 : 225);
+                        } else if (w.month >= 9 && w.month <= 11)
+                            k += j == 0 ? 16 : j == 2 ? -16 : 0;
+                        else if (skies[id].kind == 4)
+                            k += j == 0 ? 22 : -7;
+                        if (id == sel)
+                            k += (j == 2 ? 4 : 37);
+                        else if (id == hover)
+                            k += 20;
+                    }
+                    value = value * 256 + clamp(k, 0, 255);
+                }
+                if (edge)
+                    value = selected ? 0xffdf82 : border ? (front ? 0xa7251d : 0x33231e) : 0x59483b;
+                pixels[i] = 0xff000000 | value;
+            }
+        SDL_UpdateTexture(atlas, nullptr, pixels.data(), 4 * M);
+        dirty = false;
+    }
+    void castle(int x, int y, int owner, bool cap) {
+        C color = w.states[owner].color;
+        box(x - 14, y - 11, 28, 15, 0x382e27);
+        box(x - 12, y - 10, 24, 12, 0xe9d5a5);
+        for (int a : {-10, 0, 10}) {
+            int h = a == 0 ? 21 : 15;
+            box(x + a - 5, y - h, 10, h, 0x392d24);
+            box(x + a - 4, y - h + 1, 8, h - 1, 0xf2dab0);
+            box(x + a - 1, y - h + 4, 2, 4, 0x49362a);
+            for (int k = 0; k < 6; k++)
+                box(x + a - k, y - h - 5 + k, 1 + 2 * k, 1, color);
+        }
+        box(x - 3, y - 6, 6, 9, 0x493529);
+        if (cap) {
+            box(x, y - 42, 2, 17, 0x352e22);
+            box(x + 2, y - 42, 23, 13, 0x382d21);
+            box(x + 3, y - 41, 21, 11, color);
+            text(x + 13, y - 43, "✦", 12, gold, 1);
+        }
+    }
+    void mapview() {
+        if (dirty)
+            bake();
+        SDL_Rect clip{0, T, M, N};
+        SDL_RenderSetClipRect(r, &clip);
+        SDL_Rect d{int(ox), T + int(oy), int(M * zoom), int(N * zoom)};
+        SDL_RenderCopy(r, atlas, nullptr, &d);
+        for (auto& p : w.lands) {
+            int x = ox + p.x * zoom, y = T + oy + p.y * zoom;
+            bool cap = p.id == w.states[p.owner].capital;
+            village(p);
+            bool occupied = find(game.held.begin(), game.held.end(), p.id) != game.held.end() ||
+                            find(game.lost.begin(), game.lost.end(), p.id) != game.lost.end();
+            castle(x, y, occupied ? (p.owner == player ? game.enemy : player) : p.owner, cap);
+            if (occupied) {
+                box(x - 19, y - 22, 38, 28, gold, 255, true);
+                text(x + 20, y - 25, "⚔", 15, gold);
+            }
+            if (game.line.place[p.id - 1].illness >= 0) {
+                box(x - 32, y - 23, 19, 19, 0x972d35);
+                box(x - 25, y - 20, 5, 13, ink);
+                box(x - 29, y - 16, 13, 5, ink);
+            }
+            int size = zoom > 1.3 ? (cap ? 18 : 16) : (cap ? 14 : 12);
+            text(x + 1, y + 9, p.name, size, 0xffe6bd, 1, true);
+            text(x, y + 8, p.name, size, 0x261e19, 1, true);
+        }
+        routes();
+        SDL_RenderSetClipRect(r, nullptr);
+    }
+    void reset() {
+        ox = oy = 0;
+        zoom = 1;
+    }
+    void move() {
+        ox = clamp(ox, M * (1 - zoom), 0.);
+        oy = clamp(oy, N * (1 - zoom), 0.);
+    }
+    void magnify(double factor, int x, int y) {
+        double z = clamp(zoom * factor, 1., 3.);
+        ox = x - (x - ox) * z / zoom;
+        oy = y - (y - oy) * z / zoom;
+        zoom = z;
+        move();
+    }
+    Campaign game;
+#include "court.inc"
+    Field field;
+    bool chronicle = false, halt = false;
+    string num(int x) {
+        return (x >= 0 ? "+" : "") + to_string(x);
+    }
+    bool modal() {
+        return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
+    }
+    void start(int h) {
+        selecting = false;
+        demands.clear();
+        w = World(seed);
+        game = Campaign(seed);
+        cinema = -1;
+        ledger = 0;
+        game.start(w, h);
+        for (int y = 1; y < N; y++)
+            for (int x = 1; x < M; x++) {
+                int a = region(x, y);
+                for (int b : {region(x - 1, y), region(x, y - 1)})
+                    if (a && b && a != b)
+                        game.near[a][b] = game.near[b][a] = true;
+            }
+        panel = 0;
+        for (auto& p : w.lands) {
+            int i = p.id - 1;
+            tx[i] = p.x + 36;
+            ty[i] = p.y - 36;
+            int best = -1;
+            for (int dx : {-42, 42, 0, -34, 34, -53, 53})
+                for (int dy : {-39, 52, -29, 46}) {
+                    int x = p.x + dx, y = p.y + dy;
+                    if (region(x, y) != p.id || (!dx && dy < 0))
+                        continue;
+                    int score = 0;
+                    for (int a = -22; a <= 22; a += 4)
+                        for (int b = -19; b <= 19; b += 4)
+                            score += region(x + a, y + b) == p.id;
+                    if (score > best) {
+                        best = score;
+                        tx[i] = x;
+                        ty[i] = y;
+                    }
+                }
+        }
+        player = game.player;
+        sel = w.states[player].capital;
+        timer = {};
+        menu = chronicle = halt = geo = drag = false;
+        started = dirty = true;
+        reset();
+    }
+    int page = 0, ledger = 0;
+    Campaign preview{seed};
+    double moment = 0, cinema = -1;
+    string effect(int h) {
+        static string names[] = {
+            "−1 к потерям за раунд", "+3 пошлины с города",           "+3 к удару в атаке",
+            "Поход за 25 монет",     "Наём дешевле на 20%",           "+3 дерева в месяц",
+            "Мир дешевле на 35",     "Ответ врага на 2 раунда позже", "+4 к урону при натиске",
+            "−6 стресса в месяц",    "−3 к потерям в обороне",        "Стройки дешевле на 25"};
+        return names[h];
+    }
+#include "army.inc"
+#include "legacy.inc"
+#include "palace.inc"
+    void menuview() {
+        if (!selecting) {
+            home();
+            return;
+        }
+        box(0, 0, W, H, 0x081518, 178);
+        box(90, 53, 1260, 820, bg);
+        box(101, 64, 1238, 798, 0x94744c, 255, true);
+        text(720, 86, "Пепельные короны", 40, gold, 1, true);
+        text(720, 153, "ЭЙРАВЕЛЬ    /    847 ГОД      •      ШЕСТЬ ДЕРЖАВ", 16, dim, 1);
+        for (int i = 0; i < 6; i++) {
+            int x = 133 + (i % 3) * 396, y = 205 + i / 3 * 66;
+            button(x, y, 380, 55, w.states[i].name, [this, i] { page = i; }, i == page, 19);
+            box(x, y, 9, 55, w.states[i].color);
+        }
+        auto& f = w.states[page];
+        text(720, 353,
+             f.law + "    •    Налоги +" + to_string(f.bonus) + "%    •    Вера: " + f.faith, 18,
+             gold, 1);
+        for (int k : {0, 1}) {
+            int h = 2 * page + k, x = 138 + 592 * k;
+            auto& l = preview.leaders[h];
+            box(x, 404, 572, 287, mid);
+            portrait(h, x + 18, 423, 128);
+            text(x + 165, 421, l.name, 25, ink, 0, true);
+            text(x + 165, 465, l.talent, 19, gold);
+            text(x + 165, 499, effect(h), 17, dim);
+            text(x + 20, 574,
+                 "Дипл.  " + to_string(l.skills[0]) + "      Война  " + to_string(l.skills[1]) +
+                     "      Казна  " + to_string(l.skills[2]) + "      Тайны  " +
+                     to_string(l.skills[3]) + "      Бой  " + to_string(l.skills[4]),
+                 16);
+            button(
+                x + 18, 622, 536, 49,
+                "Играть   •   " + to_string(120 + l.troops) + " воинов   /   " +
+                    to_string((page == 0   ? 480
+                               : page == 1 ? 390
+                                           : 420 + page * 15) +
+                              l.gold) +
+                    " зол.",
+                [this, h] { start(h); }, true, 18);
+        }
+        button(
+            149, 736, 367, 50, "Перебросить навыки",
+            [this] {
+                seed = seed * 1664525u + 1013904223u;
+                preview = Campaign(seed);
+            },
+            false, 18);
+        text(719, 746, "Мир " + to_string(seed), 17, dim, 1);
+        button(918, 736, 365, 50, "В главное меню", [this] { selecting = false; }, false, 18);
+        text(720, 811, "При выборе правителя начнётся новая партия", 15, dim, 1);
+    }
+    void showTown(bool capture) {
+        auto& p = w.lands[sel - 1];
+        auto& t = game.towns[sel - 1];
+        field.town(t, p, w.states[capture ? game.victor : p.owner].color,
+                   capture ? w.states[game.oldOwner].color : 0, moment,
+                   capture ? min(1., cinema / 4.) : -1, game.climate(w, sel - 1), w.month);
+        precipitation(game.climate(w, sel - 1));
+        box(0, 0, W, 92, bg, 243);
+        box(0, 92, W, 2, gold);
+        text(34, 17, t.name, 30, gold, 0, true);
+        text(1021, 34, skyName(game.climate(w, sel - 1)), 18, ink, 1);
+        text(36, 58, p.name + "   /   " + p.terrain, 16, dim);
+        text(720, 31, capture ? "Смена знамени" : w.states[p.owner].name, 22, ink, 1, true);
+        button(
+            1198, 24, 202, 45, capture ? "К итогам" : "К рынку  Esc",
+            [this, capture] {
+                if (capture)
+                    cinema = -1;
+                else
+                    panel = 1;
+            },
+            true);
+        box(0, 855, W, 75, bg, 240);
+        if (capture) {
+            text(720, 874, w.states[game.victor].name + "    •    Временная оккупация", 22, gold,
+                 1);
+            box(0, 855, int(W * min(1., cinema / 4.)), 3, gold);
+        } else {
+            text(32, 874,
+                 "WASD — движение    •    Q / E — поворот    •    Колесо — масштаб   "
+                 " •    ↑ ↓ — наклон",
+                 17, ink);
+            text(1405, 874,
+                 "Поля " + to_string(t.level[0]) + "    Лес " + to_string(t.level[1]) +
+                     "    Кузница " + to_string(t.level[2]),
+                 17, gold, 2);
+        }
+    }
+    void beginCapture() {
+        if (game.captured) {
+            cinema = 0;
+            field.angle = -.6;
+            field.dist = 32;
+            field.tilt = .45;
+            field.focusX = 0;
+            field.focusZ = 2.9;
+        }
+    }
+    void update(double dt) {
+        if (menu)
+            return;
+        moment += dt;
+        if (cinema >= 0) {
+            cinema += dt;
+            field.angle += dt * .32;
+            if (cinema >= 4.5)
+                cinema = -1;
+            return;
+        }
+        if (panel == 4) {
+            auto keys = SDL_GetKeyboardState(nullptr);
+            field.angle += (keys[SDL_SCANCODE_E] - keys[SDL_SCANCODE_Q]) * dt * 1.4;
+            field.tilt = clamp(
+                field.tilt + (keys[SDL_SCANCODE_UP] - keys[SDL_SCANCODE_DOWN]) * dt * .5, .29, .86);
+            double v = dt * 13, dx = v * (keys[SDL_SCANCODE_D] - keys[SDL_SCANCODE_A]),
+                   dz = v * (keys[SDL_SCANCODE_W] - keys[SDL_SCANCODE_S]);
+            field.focusX =
+                clamp(field.focusX + cos(field.angle) * dx + sin(field.angle) * dz, -19., 19.);
+            field.focusZ =
+                clamp(field.focusZ - sin(field.angle) * dx + cos(field.angle) * dz, -17., 17.);
+            return;
+        }
+        if (menu || modal())
+            return;
+        if (game.b.land) {
+            if (!halt)
+                game.fight(w, dt);
+            if (!game.b.land) {
+                beginCapture();
+                dirty = true;
+                timer.paused = true;
+            }
+            return;
+        }
+        if (timer.paused)
+            return;
+        timer.fraction += dt * (1 << (timer.speed - 1));
+        while (timer.fraction >= 1) {
+            timer.fraction--;
+            int revision = game.revision, offer = game.offer;
+            game.day(w);
+            if (game.ops.notice) {
+                game.ops.notice = 0;
+                dirty = true;
+                openPanel(12);
+            }
+            if (game.revision != revision || w.elapsed % 7 == 0 || w.day == 1)
+                dirty = true;
+            if (w.day == 1)
+                saveSlot(0);
+            if (!game.b.land && game.event < 0 && game.offer > offer)
+                council(8);
+            if (game.line.alarm && !modal() && !game.b.land)
+                openPanel(16);
+            if (game.b.land || modal()) {
+                timer.fraction = 0;
+                timer.paused = true;
+                drag = false;
+                halt = false;
+                if (game.b.land) {
+                    sel = game.b.land;
+                    dirty = true;
+                }
+                break;
+            }
+        }
+    }
+    void battleview() {
+        auto& b = game.b;
+        field.draw(b, player, game.enemy, w, game);
+        precipitation(game.climate(w, b.land - 1));
+        box(0, 0, W, 121, bg, 242);
+        box(0, 120, W, 2, gold);
+        text(720, 16, w.lands[b.land - 1].name, 26, gold, 1, true);
+        text(720, 64, b.attacker == player ? "Вторжение" : "Оборона земель", 17, ink, 1);
+        string orders[] = {"Охват", "Щиты", "Натиск"};
+        for (int i : {player, game.enemy}) {
+            int x = 37 + 1015 * (i != player);
+            text(x, 13, w.states[i].name + (player == i ? "   /   ВЫ" : ""), 18, ink, 0, true);
+            text(x, 49,
+                 to_string(b.men[i]) + " воинов    •    дух " + to_string(b.spirit[i]) +
+                     "%    •    " + orders[i == player ? b.order : b.enemyOrder],
+                 16, ink);
+            box(x, 86, 350, 8, line);
+            box(x, 86, 350 * b.spirit[i] / 100, 8, w.states[i].color);
+        }
+        box(0, 792, W, 138, bg, 245);
+        text(720, 802, "Охват бьёт натиск   •   Щиты держат охват   •   Натиск ломает щиты", 17,
+             gold, 1);
+        button(30, 840, 180, 44, halt ? "Продолжить" : "Пауза", [this] { halt = !halt; });
+        for (int i = 0; i < 3; i++)
+            button(
+                357 + i * 245, 840, 230, 44, to_string(i + 1) + "   " + orders[i],
+                [this, i] { game.b.order = i; }, b.order == i, 18);
+        button(1225, 840, 180, 44, "Отступить", [this] {
+            game.finish(w, game.enemy);
+            beginCapture();
+            dirty = true;
+        });
+        text(720, 895, "Q / E — поворот     •     Колесо — масштаб     •     Пробел — пауза", 15,
+             dim, 1);
+    }
+    void popup() {
+        buttons.clear();
+        box(0, 0, W, H, 0x051216, 167);
+        box(245, 193, 950, 543, bg);
+        box(254, 202, 932, 525, gold, 255, true);
+        auto& g = game;
+        if (g.event >= 0) {
+            auto& s = g.stories[g.event];
+            auto& p = w.lands[g.site];
+            text(720, 235, "ВЕСТИ ИЗ ПРОВИНЦИИ    /    " + p.name, 18, dim, 1);
+            text(720, 284, s.title, 35, gold, 1, true);
+            text(720, 350, s.body, 20, ink, 1);
+            crown(player, 279, 218, 87);
+            for (int i : {0, 1}) {
+                auto& c = s.options[i];
+                int y = 411 + i * 135;
+                bool ok = w.states[player].gold + c.gold >= 0 && g.troops[player] + c.troops >= 0;
+                if (ok)
+                    button(
+                        337, y, 766, 54, c.label,
+                        [this, i] {
+                            if (game.choose(w, i)) {
+                                timer.paused = false;
+                                if (game.offer >= 2)
+                                    council(8);
+                            }
+                        },
+                        false, 20);
+                else
+                    text(720, y + 10, c.label + " • недостаточно ресурсов", 18, dim, 1);
+                text(720, y + 62,
+                     "Казна " + num(c.gold) + "     •     Лояльность " + num(c.loyalty) +
+                         "     •     Воины " + num(c.troops),
+                     16, gold, 1);
+                text(720, y + 87,
+                     "Стресс " + num(g.tension(c)) + "    •    Слава " + num(g.prestige(c)) +
+                         "    •    Через 60 дней лояльность " + num(c.future),
+                     15, dim, 1);
+            }
+            text(720, 683, "После решения время продолжит идти", 16, dim, 1);
+        } else if (chronicle) {
+            text(720, 227, "Летопись", 29, gold, 1, true);
+            int y = 288;
+            for (auto& s : g.log) {
+                text(298, y, s, 17);
+                y += 36;
+            }
+            button(540, 648, 360, 48, "К карте", [this] { chronicle = false; }, true);
+        } else {
+            auto& b = g.b;
+            bool won = g.finished ? w.states[player].capital != 0 : g.victor == player;
+            text(720, 262,
+                 g.finished ? (won ? "Континент объединён" : "Держава пала")
+                            : (won ? "Победа" : "Поражение"),
+                 38, gold, 1, true);
+            text(720, 351, g.report, 24, ink, 1);
+            for (int i : {player, g.enemy})
+                text(720, 435 + 52 * (i != player),
+                     w.states[i].name + "    •    потери " + to_string(b.initial[i] - g.troops[i]) +
+                         "    •    в строю " + to_string(g.troops[i]),
+                     20, ink, 1);
+            button(
+                528, 616, 384, 52,
+                g.finished ? "Главное меню"
+                : g.offer  ? "Обсудить договор"
+                           : "Вернуться на карту",
+                [this] {
+                    game.report.clear();
+                    if (game.finished) {
+                        menu = true;
+                        slots();
+                    } else if (game.offer)
+                        council(8);
+                },
+                true);
+        }
+    }
+    void cabinet(Province& p) {
+        auto& g = game;
+        int a = g.war ? g.enemy : p.owner;
+        box(1108, 495, 303, 1, line);
+        text(1108, 512, "Дружина  " + to_string(g.troops[player]) + " / 240", 19, gold, 0, true);
+        text(1108, 548,
+             "Жалованье " + to_string(g.wagesFor(player)) + "   •   Провиант " +
+                 to_string(g.ops.army[player].food),
+             16, dim);
+        button(1108, 584, 184, 40, "Армия и набор", [this] { openPanel(10); }, false, 17);
+        button(1299, 584, 112, 40, "Обоз", [this] { openPanel(11); });
+        for (auto& c : g.ops.columns)
+            if (g.war && c.side == g.enemy && !c.kind && c.type && !c.route.empty()) {
+                text(1108, 664, "Враг идёт на " + w.lands[c.route.back() - 1].name, 15, 0xff9070);
+            }
+        text(1108, 642,
+             g.war ? "Война   /   " + w.states[a].name
+                   : (a == player ? "Выберите соседа на карте"
+                                  : "Войска соседа    " + to_string(g.troops[a])),
+             15);
+        if (!g.war) {
+            if (a == player || !g.border(w, player, sel))
+                text(1108, 699, "Нужна земля на вашей границе", 16, dim);
+            else if (g.busy(a))
+                text(1108, 699, "Держава уже ведёт войну", 16, dim);
+            else if (g.link(player, a).pact > w.elapsed)
+                text(1108, 699, "Действует пакт о ненападении", 16, dim);
+            else if (w.elapsed < g.truce)
+                text(1108, 699, "Перемирие ещё " + to_string(g.truce - w.elapsed) + " дн.", 17,
+                     gold);
+            else if (w.states[player].gold >= 60)
+                button(
+                    1108, 688, 303, 44, "Объявить войну   •   60 зол.",
+                    [this] {
+                        game.declare(w, w.lands[sel - 1].owner);
+                        dirty = true;
+                        timer.paused = true;
+                    },
+                    true);
+            else
+                text(1108, 701, "Для войны нужно 60 зол.", 16, dim);
+        } else {
+            button(
+                1108, 688, 303, 40, g.offer ? "Предложение мира" : "Мирный договор",
+                [this] { council(8); }, g.offer > 0);
+        }
+        auto& f = g.ops.army[player];
+        string hint = "Выберите землю для похода";
+        if (g.moving(player)) {
+            for (auto& c : g.ops.columns)
+                if (!c.kind && c.side == player && !c.route.empty())
+                    hint = "Марш • " + w.lands[c.route.back() - 1].name;
+        } else if (f.training >= 0)
+            hint = "Учения • ещё " + to_string(f.until - w.elapsed) + " дн.";
+        else if (sel == f.pos)
+            hint = "Армия здесь • " + p.name;
+        else if (g.incoming())
+            hint = "Ждём ещё " + to_string(g.incoming()) + " бойцов";
+        else if (p.owner == player || (g.war && p.owner == g.enemy)) {
+            if (p.owner != player && find(g.held.begin(), g.held.end(), p.id) != g.held.end())
+                hint = "Земля уже занята";
+            else if (p.owner != player && w.elapsed < g.ready)
+                hint = "Отдых ещё " + to_string(g.ready - w.elapsed) + " дн.";
+            else if (p.owner != player && !g.border(w, player, sel))
+                hint = "Нет общей границы";
+            else {
+                button(
+                    1108, 751, 303, 49,
+                    p.owner == player ? "Переместить армию"
+                                      : "В поход   •   " + to_string(g.marchCost()) + " зол.",
+                    [this] { marchOrder(); }, true, 17);
+                hint = "";
+            }
+        }
+        text(1108, 761, hint, 15, gold);
+        button(1108, 817, 145, 39, "Письма " + to_string(g.letters.size()), [this] { council(7); });
+        button(1261, 817, 150, 39, "Летопись", [this] { council(9); });
+    }
+    void frame() {
+        buttons.clear();
+        pen(bg);
+        SDL_RenderClear(r);
+        if (menu) {
+            if (dirty)
+                bake();
+            SDL_RenderCopy(r, atlas, nullptr, nullptr);
+            menuview();
+            return;
+        }
+        if (panel == 4 || cinema >= 0) {
+            showTown(cinema >= 0);
+            return;
+        }
+        if (game.b.land) {
+            battleview();
+            return;
+        }
+        mapview();
+        auto& f = w.states[player];
+        auto& p = w.lands.at(sel - 1);
+        auto& own = w.states[p.owner];
+        static const string months[] = {"января",   "февраля", "марта",  "апреля",
+                                        "мая",      "июня",    "июля",   "августа",
+                                        "сентября", "октября", "ноября", "декабря"};
+        box(0, T - 2, W, 2, 0xa38a5b);
+        box(0, T + N, W, 1, line);
+        button(14, 18, 146, 45, "Дома", [this] { council(5); });
+        button(168, 18, 166, 45, "Дипломатия", [this] { council(6); });
+        box(350, 16, 1, 48, line);
+        crown(player, 359, 9, 62);
+        buttons.push_back({{356, 5, 316, 68}, [this] { openPanel(2); }});
+        text(431, 10, game.leaders[game.hero].name, 20);
+        text(431, 40, f.name, 15, dim);
+        text(686, 10, "КАЗНА", 14, dim);
+        text(686, 32, to_string(f.gold), 23, gold, 0, true);
+        int net = game.income(w);
+        text(825, 6, "ПРОГНОЗ / МЕС.", 14, dim);
+        text(825, 23, num(net), 23, net < 0 ? red7 : green, 0, true);
+        if (!game.line.history.empty()) {
+            auto actual = game.line.history.back();
+            text(825, 53, string("Было  ") + (actual >= 0 ? "+" : "") + to_string(actual), 14,
+                 actual < 0 ? red7 : green);
+        }
+        buttons.push_back({{683, 4, 270, 66}, [this] { openPanel(3); }});
+        text(1111, 24, to_string(w.day) + " " + months[w.month - 1] + " " + to_string(w.year), 20,
+             ink, 1);
+        button(
+            1243, 18, 170, 45, timer.paused ? "Продолжить" : "Пауза",
+            [this] { timer.paused = !timer.paused; }, timer.paused, 18);
+        box(M, T, 1, N, line);
+        box(1108, 116, 7, 55, own.color);
+        text(1130, 110, p.id == own.capital ? "СТОЛИЦА" : "ПРОВИНЦИЯ", 14, gold);
+        text(1128, 134, p.name, 26, ink, 0, true);
+        button(
+            1108, 182, 303, 41, "Городок  •  " + game.towns[sel - 1].name, [this] { openPanel(1); },
+            false, 17);
+        box(1108, 234, 300, 1, line);
+        auto row = [&](int y, string name, string val, C c = ink) {
+            text(1108, y, name, 17, dim);
+            text(1411, y, val, 17, c, 2);
+        };
+        auto sky = game.climate(w, sel - 1);
+        row(246, p.terrain, skyName(sky));
+        int sick = game.line.place[sel - 1].illness;
+        button(
+            1108, 462, 303, 29,
+            sick >= 0 ? game.diseases[sick].name + " • Управа"
+                      : "Здоровье   /   Снег " + to_string(sky.snow) + "%",
+            [this] { openPanel(15); }, sick >= 0, 15);
+        row(283, "Население", to_string(p.pop));
+        row(315, "Лояльность", to_string(p.loyalty) + "%", green);
+        row(347, p.resource, p.building);
+        if (player == p.owner) {
+            button(1108, 391, 45, 38, "−", [this] { rate(-1); });
+            button(1366, 391, 45, 38, "+", [this] { rate(1); });
+        }
+        text(1258, 395, "Подать " + to_string(p.rate) + "%", 18, gold, 1);
+        row(434, "Сбор в месяц", "+" + to_string(w.tax(p)) + " зол.");
+        cabinet(p);
+        button(
+            20, 888, 144, 31, "Владения",
+            [this] {
+                geo = false;
+                dirty = true;
+            },
+            !geo);
+        button(
+            171, 888, 142, 31, "Местность",
+            [this] {
+                geo = true;
+                dirty = true;
+            },
+            geo);
+        button(341, 888, 40, 31, "−", [this] { magnify(.8, 540, 396); });
+        button(386, 888, 82, 31, to_string(int(zoom * 100)) + "%", [this] { reset(); });
+        button(473, 888, 40, 31, "+", [this] { magnify(1.25, 540, 396); });
+        button(529, 888, 148, 31, "Правитель", [this] { openPanel(2); });
+        button(684, 888, 118, 31, "Бюджет", [this] { openPanel(3); });
+        text(860, 891, timer.paused ? "На паузе" : to_string(1 << (timer.speed - 1)) + " дн/с", 17,
+             gold, 1);
+        for (int i = 1; i <= 5; i++)
+            button(
+                930 + i * 50, 887, 44, 33, to_string(i), [this, i] { timer.speed = i; },
+                timer.speed == i);
+        button(1282, 887, 130, 33, "Меню  Esc", [this] {
+            menu = true;
+            slots();
+        });
+        if (panel == 13 || panel == 14)
+            lineView();
+        else if (panel == 15)
+            healthView();
+        else if (panel == 16) {
+            bool succession = game.line.alarm == 1, intrigue = game.line.alarm == 3;
+            buttons.clear();
+            box(0, 0, W, H, bg, 190);
+            box(231, 237, 978, 456, bg);
+            box(241, 247, 958, 436, gold, 255, true);
+            crown(player, 300, 322, 153);
+            text(492, 326,
+                 succession ? "Смена правителя"
+                 : intrigue ? "Угроза короне"
+                            : "Вести лекарей",
+                 30, gold, 0, true);
+            text(492, 392, game.line.herald, 17);
+            text(492, 443,
+                 succession ? "Земли и войска перешли преемнику."
+                 : intrigue ? "Заручитесь поддержкой знати или начните расследование."
+                            : "Проверьте здоровье двора и заражённые земли.",
+                 17, dim);
+            button(309, 552, 401, 52,
+                   succession ? "К родословной"
+                   : intrigue ? "В совет"
+                              : "Открыть управу",
+                   [this, succession, intrigue] {
+                       game.line.alarm = 0;
+                       if (intrigue) {
+                           council(5);
+                           member = max(0, game.line.conspirator);
+                           panel = 14;
+                       } else if (succession) {
+                           council(5);
+                           panel = 13;
+                           treePage = 0;
+                       } else
+                           openPanel(15);
+                   });
+            button(
+                739, 552, 382, 52, "Продолжить",
+                [this] {
+                    game.line.alarm = 0;
+                    panel = 0;
+                    timer.paused = false;
+                },
+                true);
+        } else if (panel == 10)
+            barracks();
+        else if (panel == 11)
+            tradeView();
+        else if (panel == 12) {
+            buttons.clear();
+            box(0, 0, W, H, bg, 180);
+            box(270, 241, 900, 450, bg);
+            box(280, 251, 880, 430, gold, 255, true);
+            crown(game.enemy, 351, 323, 149);
+            text(540, 328, "Объявлена война", 32, gold, 0, true);
+            text(540, 389,
+                 w.states[game.enemy].name + "   •   " + to_string(game.troops[game.enemy]) +
+                     " воинов",
+                 22);
+            text(540, 443, "Враг готовит поход. Проверьте границы.", 18, dim);
+            button(
+                380, 550, 322, 54, "Открыть карту",
+                [this] {
+                    panel = 0;
+                    game.ops.notice = 0;
+                },
+                true, 19);
+            button(736, 550, 322, 54, "Военный совет", [this] {
+                game.ops.notice = 0;
+                openPanel(10);
+            });
+        } else if (panel >= 5)
+            palace();
+        else if (panel)
+            dashboard();
+        else if (modal())
+            popup();
+    }
+    void rate(int d) {
+        w.set_rate(player, sel, w.lands[sel - 1].rate + d);
+    }
+    void click(int x, int y) {
+        SDL_Point pt{x, y};
+        for (auto& b : buttons)
+            if (SDL_PointInRect(&pt, &b.d)) {
+                auto fn = b.action;
+                buttons.clear();
+                fn();
+                return;
+            }
+        if (!menu && !modal() && !game.b.land && pick(x, y)) {
+            sel = pick(x, y);
+            dirty = true;
+        }
+    }
+    void event(const SDL_Event& e) {
+        if (e.type == SDL_QUIT)
+            quit = true;
+        if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+            auto k = e.key.keysym.sym;
+            if (k == SDLK_m) {
+                if (!e.key.repeat)
+                    music.toggle();
+                return;
+            }
+            if (k == SDLK_F5 && started && !game.finished) {
+                saveSlot(1);
+                if (status == "Игра сохранена")
+                    game.note(w, "Быстрое сохранение • глава 01");
+                return;
+            }
+            if (k == SDLK_F9) {
+                restore(1);
+                return;
+            }
+            if (k == SDLK_ESCAPE && menu && selecting) {
+                selecting = false;
+                return;
+            }
+            if (k == SDLK_ESCAPE && !menu && game.b.land) {
+                menu = true;
+                slots();
+                return;
+            }
+            if (k == SDLK_ESCAPE && panel == 8 && game.offer >= 2)
+                return;
+        }
+        if (cinema >= 0 || panel == 4) {
+            if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) {
+                if (cinema >= 0)
+                    cinema = -1;
+                else
+                    panel = 1;
+            }
+            if (e.type == SDL_MOUSEWHEEL)
+                field.dist = clamp(field.dist - e.wheel.y * 2, 12., 69.);
+            if (e.type == SDL_MOUSEMOTION) {
+                mx = e.motion.x;
+                my = e.motion.y;
+            }
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
+                click(e.button.x, e.button.y);
+            return;
+        }
+        if (!menu && (game.b.land || modal())) {
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
+                click(e.button.x, e.button.y);
+            if (e.type == SDL_MOUSEMOTION) {
+                mx = e.motion.x;
+                my = e.motion.y;
+            }
+            if (game.b.land) {
+                if (e.type == SDL_MOUSEWHEEL)
+                    field.dist = clamp(field.dist - e.wheel.y * 2, 22., 54.);
+                if (e.type == SDL_KEYDOWN) {
+                    auto k = e.key.keysym.sym;
+                    if (k == SDLK_SPACE && !e.key.repeat)
+                        halt = !halt;
+                    if (k >= SDLK_1 && k <= SDLK_3)
+                        game.b.order = k - SDLK_1;
+                    if (k == SDLK_q || k == SDLK_e)
+                        field.angle += (k == SDLK_q ? -.12 : .12);
+                }
+            } else if ((chronicle || panel) && e.type == SDL_KEYDOWN &&
+                       e.key.keysym.sym == SDLK_ESCAPE) {
+                chronicle = false;
+                if (panel == 16)
+                    game.line.alarm = 0;
+                panel = 0;
+            }
+            return;
+        }
+        if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+            auto k = e.key.keysym.sym;
+            if (k == SDLK_ESCAPE) {
+                if (menu && (!started || game.finished))
+                    quit = true;
+                else {
+                    menu = !menu;
+                    if (menu)
+                        slots();
+                }
+                drag = false;
+            } else if (menu && k == SDLK_RETURN) {
+                if (started && !game.finished)
+                    menu = false;
+                else {
+                    if (selecting)
+                        start(page * 2);
+                    else
+                        selecting = true;
+                }
+            } else if (!menu) {
+                if (k == SDLK_SPACE)
+                    timer.paused = !timer.paused;
+                if (k >= SDLK_1 && k <= SDLK_5)
+                    timer.speed = k - SDLK_0;
+                if (k == SDLK_TAB) {
+                    geo = !geo;
+                    dirty = true;
+                }
+                if (k == SDLK_HOME)
+                    reset();
+            }
+        }
+        if (e.type == SDL_MOUSEMOTION) {
+            mx = e.motion.x;
+            my = e.motion.y;
+            if (drag && !menu) {
+                ox += e.motion.xrel;
+                oy += e.motion.yrel;
+                move();
+            }
+            int id = pick(mx, my);
+            if (id != hover) {
+                dirty = true;
+                hover = id;
+            }
+        }
+        if (e.type == SDL_MOUSEBUTTONDOWN) {
+            if (e.button.button == SDL_BUTTON_LEFT)
+                click(e.button.x, e.button.y);
+            else if (e.button.button == SDL_BUTTON_RIGHT && e.button.x < M)
+                drag = true;
+        }
+        if (e.type == SDL_MOUSEBUTTONUP && e.button.button == SDL_BUTTON_RIGHT)
+            drag = false;
+        if (e.type == SDL_MOUSEWHEEL && !menu && mx < M && my >= T && my < T + N)
+            magnify(e.wheel.y > 0 ? 1.2 : 1 / 1.2, mx, my - T);
+    }
+};
+#define require(x) checkUI((x), __LINE__)
+void checkUI(bool ok, int lineNumber) {
+    if (!ok)
+        throw runtime_error("Ошибка проверки интерфейса " + to_string(lineNumber));
+}
+void snap(const char* name) {
+    auto s = SDL_CreateRGBSurfaceWithFormat(0, W, H, 32, SDL_PIXELFORMAT_ARGB8888);
+    require(s && SDL_RenderReadPixels(r, nullptr, s->format->format, s->pixels, s->pitch) == 0 &&
+            SDL_SaveBMP(s, name) == 0);
+    SDL_FreeSurface(s);
+}
+void test_ui(UI& u) {
+    u.frame();
+    snap("menu.bmp");
+    u.selecting = true;
+    u.frame();
+    snap("start.bmp");
+    u.click(490, 646);
+    require(!u.menu && u.player == 0);
+    u.frame();
+    snap("map.bmp");
+    for (auto& p : u.w.lands) {
+        u.click(p.x, T + p.y);
+        require(u.sel == p.id);
+    }
+    auto cap = u.w.lands[6];
+    u.click(cap.x, T + cap.y);
+    u.frame();
+    u.click(1380, 404);
+    require(u.w.lands[6].rate == 11);
+    u.frame();
+    u.click(240, 901);
+    require(u.geo);
+    u.frame();
+    snap("terrain.bmp");
+    u.click(1310, 40);
+    u.frame();
+    u.click(1195, 900);
+    u.timer.advance(u.w, 2);
+    require(u.w.elapsed == 32);
+    u.magnify(2, cap.x, cap.y);
+    require(u.pick(cap.x, T + cap.y) == 7);
+    u.frame();
+    u.menu = true;
+    u.selecting = true;
+    u.frame();
+    u.click(610, 225);
+    u.frame();
+    u.click(490, 646);
+    require(u.player == 1 && u.sel == 14);
+    u.frame();
+    u.start(0);
+    for (int i = 0; i < 60; i++)
+        require(u.region(u.tx[i], u.ty[i]) == i + 1);
+    u.frame();
+    u.click(u.w.lands[8].x, T + u.w.lands[8].y);
+    u.frame();
+    u.click(1150, 705);
+    require(u.game.war);
+
+    u.frame();
+    require(u.sel == 9);
+    snap("war.bmp");
+    u.click(1180, 774);
+    require(u.game.moving(0) && !u.game.b.land);
+    u.update(2);
+    u.frame();
+    snap("march.bmp");
+    for (int k = 0; k < 30 && !u.game.b.land; k++) {
+        if (u.game.event >= 0)
+            u.game.choose(u.w, 1);
+        u.timer.paused = false;
+        u.update(1);
+    }
+    require(u.game.b.land == 9);
+    u.update(2.5);
+    u.frame();
+    snap("battle.bmp");
+    u.click(660, 863);
+    require(u.game.b.order == 1);
+    u.update(3);
+    u.frame();
+    snap("melee.bmp");
+    u.update(45);
+    require(!u.game.b.land && !u.game.report.empty());
+    u.frame();
+    if (u.cinema >= 0) {
+        u.update(3.2);
+        u.frame();
+        snap("capture.bmp");
+        u.update(2);
+        u.frame();
+    }
+    u.click(660, 638);
+    if (u.panel != 8)
+        u.council(8);
+    u.frame();
+    if (u.game.limit(u.w) > 0) {
+        u.click(360, 489);
+        u.frame();
+    }
+    snap("treaty.bmp");
+    u.click(260, 754);
+    require(!u.game.war);
+    u.start(0);
+    u.timer.paused = false;
+    u.update(20);
+    require(u.game.event >= 0 && u.w.elapsed == 12);
+    u.frame();
+    snap("event.bmp");
+    u.click(660, 452);
+    require(u.game.event < 0 && !u.timer.paused);
+    u.update(1);
+    require(u.w.elapsed == 13);
+    u.start(1);
+    u.frame();
+    u.click(385, 40);
+    require(u.panel == 2);
+    u.frame();
+    snap("ruler.bmp");
+    u.click(245, 140);
+    require(u.panel == 1);
+    u.frame();
+    snap("town.bmp");
+    u.click(718, 235);
+    require(u.panel == 4);
+    u.update(1);
+    u.frame();
+    snap("village.bmp");
+    u.click(1290, 45);
+    u.frame();
+    u.click(850, 350);
+    require(u.game.goods[0] == 5);
+    u.frame();
+    u.click(220, 650);
+    require(u.game.towns[6].project == 0);
+    u.frame();
+    u.click(640, 150);
+    require(u.panel == 3);
+    u.frame();
+    snap("budget.bmp");
+    u.click(1150, 144);
+    require(!u.panel);
+    u.frame();
+    u.click(u.tx[6], T + u.ty[6]);
+    require(u.panel == 1);
+    for (int h = 0; h < 12; h++) {
+        u.start(h);
+        u.frame();
+        require(u.player == h / 2);
+        bool valid = false;
+        for (auto& p : u.w.lands)
+            if (u.game.border(u.w, u.player, p.id)) {
+                require(u.game.declare(u.w, p.owner));
+                u.sel = p.id;
+                require(u.game.invade(u.w, u.player, p.id));
+                u.frame();
+                u.update(50);
+                require(u.game.b.land == 0);
+                valid = true;
+                break;
+            }
+        require(valid);
+    }
+    u.start(4);
+    u.sel = 4;
+    u.panel = 4;
+    u.frame();
+    snap("steppe.bmp");
+    u.sel = 55;
+    u.w.month = 1;
+    u.frame();
+    snap("winter.bmp");
+    u.start(0);
+    u.council(5);
+    u.member = 2;
+    u.frame();
+    snap("houses.bmp");
+    u.click(480, 149);
+    u.frame();
+    snap("foreign.bmp");
+    for (int day = 0; day < 100; day++) {
+        u.game.day(u.w);
+        if (u.game.event >= 0)
+            u.game.choose(u.w, 1);
+    }
+    u.game.message(u.w, 1, 0);
+    u.council(7);
+    u.frame();
+    snap("letters.bmp");
+    u.panel = 0;
+    u.saveSlot(2);
+    u.menu = true;
+    u.slots();
+    u.frame();
+    snap("home.bmp");
+    u.restore(2);
+    require(!u.menu && u.game.letters.size() >= 2);
+    u.start(0);
+    u.sel = 8;
+    u.frame();
+    u.click(1150, 600);
+    require(u.panel == 10);
+    u.frame();
+    snap("army.bmp");
+    u.click(748, 267);
+    require(u.game.incoming() == 10);
+    u.panel = 11;
+    u.frame();
+    u.click(614, 725);
+    u.frame();
+    snap("caravan.bmp");
+    u.start(2);
+    u.sel = 25;
+    u.panel = 4;
+    u.field.focusZ = 15;
+    u.field.dist = 36;
+    u.field.angle = 2.79;
+    u.frame();
+    snap("coast.bmp");
+    u.sel = 45;
+    u.field.angle = -.38;
+    u.field.focusZ = -4;
+    u.frame();
+    snap("south.bmp");
+    if (SDL_getenv("SDL_AUDIODRIVER") && string(SDL_getenv("SDL_AUDIODRIVER")) == "dummy") {
+        require(u.music.device && u.music.playing);
+        u.music.toggle();
+        require(!u.music.playing);
+        u.music.toggle();
+    }
+    int attacked = 0;
+    for (int h = 0; h < 12; h++) {
+        u.start(h);
+        for (int days = 0; days < 540 && !u.game.war; days++) {
+            u.game.day(u.w);
+            if (u.game.event >= 0 && !u.game.choose(u.w, 1))
+                u.game.choose(u.w, 0);
+        }
+        if (u.game.war && u.game.ops.notice) {
+            attacked++;
+            if (attacked == 1) {
+                u.panel = 12;
+                u.frame();
+                snap("attack.bmp");
+                u.click(490, 576);
+                require(!u.panel && !u.game.ops.notice);
+                for (int i = 0; i < 100 && !u.game.moving(u.game.enemy); i++) {
+                    u.game.day(u.w);
+                    if (u.game.event >= 0)
+                        u.game.choose(u.w, 1);
+                }
+                require(u.game.moving(u.game.enemy));
+                u.frame();
+                snap("incoming.bmp");
+            }
+        }
+    }
+    cout << "Invasions on real map in 540 days: " << attacked << "/12" << endl;
+    require(attacked >= 6);
+    for (int a = 0; a < 6; a++) {
+        u.start(a * 2);
+        int target = 0;
+        for (auto& p : u.w.lands)
+            if (u.game.border(u.w, a, p.id)) {
+                target = p.id;
+                break;
+            }
+        require(target && u.game.declare(u.w, u.w.lands[target - 1].owner) &&
+                u.game.invade(u.w, a, target));
+        u.sel = target;
+        u.field.angle = 2.2;
+        u.field.dist = 25;
+        u.update(3);
+        u.frame();
+        auto name = "troops" + to_string(a) + ".bmp";
+        snap(name.c_str());
+    }
+    u.start(0);
+    u.council(5);
+    u.frame();
+    u.click(1120, 319);
+    require(u.panel == 13);
+    u.frame();
+    snap("family.bmp");
+    u.click(911, 639);
+    u.frame();
+    u.click(900, 120);
+    require(u.panel == 14);
+    u.member = 5;
+    u.frame();
+    u.click(650, 628);
+    require(u.game.office(4) == 5);
+    u.frame();
+    snap("council.bmp");
+    u.game.outbreak(u.w, 6, 2);
+    u.game.outbreak(u.w, 7, 0);
+    u.game.refresh(u.w);
+    u.panel = 15;
+    u.frame();
+    u.click(1070, 396);
+    require(u.game.line.place[6].lockdown);
+    u.frame();
+    snap("health.bmp");
+    u.game.demise(u.w, 0, "Серый мор");
+    u.panel = 16;
+    u.frame();
+    snap("succession.bmp");
+    u.click(864, 583);
+    require(u.timer.paused == false && u.game.line.throne[0] == 2);
+    u.w.month = 1;
+    u.dirty = true;
+    u.frame();
+    snap("frost.bmp");
+    u.sel = 25;
+    u.panel = 4;
+    u.field.angle = .53;
+    u.field.focusZ = 0;
+    u.field.dist = 39;
+    for (int k = 0; k < 200 && u.game.climate(u.w, 24).kind != 3; k++)
+        u.w.elapsed += 7;
+    u.frame();
+    snap("blizzard.bmp");
+    u.start(0);
+    for (int i = 0; i < 285; i++) {
+        if (i % 90 == 0) {
+            u.game.hire(u.w, 7, 4);
+            u.game.feast(u.w);
+        }
+        u.game.day(u.w);
+        if (u.game.event >= 0 && !u.game.choose(u.w, 1))
+            u.game.choose(u.w, 0);
+        if (u.game.b.land) {
+            u.game.fight(u.w, 100);
+            u.game.report.clear();
+        }
+    }
+    require(u.game.line.history.size() >= 8);
+    u.panel = 3;
+    u.frame();
+    snap("accounts.bmp");
+    cout << "Interface OK\n";
+}
+int main(int argc, char** argv) {
+    bool test = false;
+    unsigned seed = random_device{}();
+    try {
+        for (int i = 1; i < argc; i++) {
+            string arg = argv[i];
+            if (arg == "--test")
+                test = true;
+            else if (arg == "--seed" && i + 1 < argc)
+                seed = stoul(argv[++i]);
+        }
+        SDL_SetMainReady();
+        if (SDL_Init(SDL_INIT_VIDEO) != 0)
+            throw runtime_error(SDL_GetError());
+        if (!filesystem::exists("data/factions.json")) {
+            char* dir = SDL_GetBasePath();
+            if (dir) {
+                filesystem::current_path(dir);
+                SDL_free(dir);
+            }
+        }
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+        auto win = SDL_CreateWindow("Пепельные короны", SDL_WINDOWPOS_CENTERED,
+                                    SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
+                                    test ? SDL_WINDOW_HIDDEN
+                                         : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        if (!win)
+            throw runtime_error(SDL_GetError());
+        r = SDL_CreateRenderer(win, -1,
+                               test ? SDL_RENDERER_SOFTWARE
+                                    : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+        if (!r)
+            r = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
+        if (!r)
+            throw runtime_error(SDL_GetError());
+        SDL_RenderSetLogicalSize(r, W, H);
+        SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+        {
+            UI u(test ? 847 : seed);
+            u.music.open();
+            u.testing = test;
+            u.slots();
+            if (test)
+                test_ui(u);
+            else {
+                auto prev = SDL_GetPerformanceCounter();
+                while (!u.quit) {
+                    auto now = SDL_GetPerformanceCounter();
+                    double dt = double(now - prev) / SDL_GetPerformanceFrequency();
+                    prev = now;
+                    u.update(min(dt, .25));
+                    u.frame();
+                    SDL_RenderPresent(r);
+                    SDL_Event e;
+                    while (SDL_PollEvent(&e))
+                        u.event(e);
+                    SDL_Delay(6);
+                }
+            }
+        }
+        SDL_DestroyRenderer(r);
+        SDL_DestroyWindow(win);
+        SDL_Quit();
+        return 0;
+    } catch (exception& e) {
+        cerr << e.what() << "\n";
+        SDL_Quit();
+        return 1;
+    }
+}

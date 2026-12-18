@@ -1,0 +1,166 @@
+#include "campaign.hpp"
+#include <filesystem>
+#include <fstream>
+#include <json.hpp>
+#include <sstream>
+using namespace std;
+using J = nlohmann::json;
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Force, men, xp, pos, food, training, until)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Column, side, kind, type, from, duration, left, route)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Operations, army, columns, muster, cargo, notice)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Faction, id, name, culture, faith, law, capital, bonus, gold,
+                                   last, color)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Province, name, resource, terrain, building, id, owner, x, y,
+                                   pop, loyalty, rate, last)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Town, name, stock, level, net, project, due, ruin, revenue)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Promise, due, site, effect, title)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Noble, name, realm, house, born, sex, spouse, parent, job, due,
+                                   birth)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Relations, opinion, pact, peace, conflict, offer)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Battle, land, attacker, order, step, enemyOrder, men, initial,
+                                   spirit, time)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ViewState, selected, speed, zoom, x, y, fraction, terrain)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(World, states, lands, year, month, day, elapsed, weather)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Campaign, key, trust, banquet, court, letters, ties, held, lost,
+                                   offer, deadline, begin, enemyStart, ownStart, victor, steward,
+                                   revision, towns, pending, seen, goods, stress, glory, fees,
+                                   wages, starved, log, hero, player, enemy, troops, truce,
+                                   nextEvent, event, site, last, raid, ready, war, finished, b,
+                                   report, captured, oldOwner)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Soul, died, illness, recovery, immune, regard, grudge, parent2,
+                                   office, land, memory, cause)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(District, illness, until, immune, lockdown, toll)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Lineage, people, throne, choices, reign, place, nextPlague,
+                                   medicine, nextPlot, target, due, plot, alarm, conspirator,
+                                   threat, casualties, lastLoss, expenses, opening, history, herald)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Leader, name, title, power, gold, troops, age, trait, talent,
+                                   skills)
+void saveGame(const string& file, const World& w, const Campaign& g, const ViewState& v) {
+    auto dir = filesystem::path(file).parent_path();
+    if (!dir.empty())
+        filesystem::create_directories(dir);
+    ostringstream gen;
+    gen << w.rng;
+    string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
+                   to_string(w.month) + "." + to_string(w.year);
+    J data = {{"version", 7},        {"line", g.line}, {"leaders", g.leaders},
+              {"operations", g.ops}, {"title", title}, {"world", w},
+              {"campaign", g},       {"view", v},      {"rng", gen.str()}};
+    string tmp = file + ".tmp";
+    ofstream out(tmp);
+    out.exceptions(ios::badbit | ios::failbit);
+    out << data;
+    out.close();
+    if (filesystem::exists(file)) {
+        auto old = J::parse(ifstream(file), nullptr, false);
+        if (old.is_object() && old.contains("version") &&
+            (old["version"] == 5 || old["version"] == 6)) {
+            auto name = file + ".v" + old["version"].dump();
+            if (!filesystem::exists(name))
+                filesystem::copy_file(file, name);
+        }
+    }
+    filesystem::rename(tmp, file);
+}
+string slotTitle(const string& file) {
+    ifstream in(file);
+    if (!in)
+        return "";
+    try {
+        return J::parse(in).at("title").get<string>();
+    } catch (...) {
+        return "Ошибка чтения";
+    }
+}
+void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
+    auto data = J::parse(ifstream(file));
+    auto check = [](bool pass) {
+        if (!pass)
+            throw runtime_error("Сохранение повреждено");
+    };
+    check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7);
+    unsigned key = data.at("campaign").at("key");
+    Campaign temp(key);
+    World world(key);
+    data.at("world").get_to(world);
+    data.at("campaign").get_to(temp);
+    if (data.at("version") >= 6) {
+        data.at("operations").get_to(temp.ops);
+        for (auto& f : temp.ops.army) {
+            check(f.pos >= 0 && f.pos <= 60 && f.training >= -1 && f.training < 5);
+            for (int n : f.men)
+                check(n >= 0 && n <= 240);
+            for (int x : f.xp)
+                check(x >= 0 && x <= 200);
+        }
+        for (auto& c : temp.ops.columns) {
+            check(c.side >= 0 && c.side < 6 && c.kind >= 0 && c.kind <= 2 && c.from > 0 &&
+                  c.from <= 60 && c.duration > 0 && c.type >= 0 && c.type < (c.kind == 2 ? 3 : 5));
+            for (int id : c.route)
+                check(id > 0 && id <= 60);
+        }
+    }
+    if (data.at("version") >= 6)
+        for (int i = 0; i < 6; i++) {
+            auto& f = temp.ops.army[i];
+            check(f.food >= 0 && f.food <= 60 && (!world.states.at(i).capital || f.pos > 0));
+        }
+    auto view = data.at("view").get<ViewState>();
+    istringstream gen(data.at("rng").get<string>());
+    gen >> world.rng;
+    check(!gen.fail());
+    check(world.states.size() == 6 && world.lands.size() == 60 && temp.towns.size() == 60 &&
+          world.month >= 1 && world.month <= 12 && world.day >= 1 && world.day <= world.days());
+    check(view.selected >= 1 && view.selected <= 60 && view.speed >= 1 && view.speed <= 5 &&
+          view.zoom >= 1 && view.zoom <= 3 && abs(view.x) < 4000 && abs(view.y) < 4000 &&
+          view.fraction >= 0 && view.fraction < 10);
+    check(temp.hero >= 0 && temp.hero < 12 && temp.hero / 2 == temp.player && temp.enemy >= 0 &&
+          temp.enemy < 6 && temp.enemy != temp.player && temp.site >= 0 && temp.site < 60 &&
+          temp.event >= -1 && temp.event < int(temp.stories.size()));
+    check(temp.court.size() >= 36 && temp.steward >= -1 && temp.steward < int(temp.court.size()) &&
+          temp.b.land >= 0 && temp.b.land <= 60 && temp.b.order >= 0 && temp.b.order < 3 &&
+          temp.b.enemyOrder >= 0 && temp.b.enemyOrder < 3);
+    for (auto& n : temp.court)
+        check(n.house >= 0 && n.house < 12 && n.realm >= 0 && n.realm < 6 && n.spouse >= -1 &&
+              n.spouse < int(temp.court.size()) && n.parent >= -1 &&
+              n.parent < int(temp.court.size()) && n.job >= -1 && n.job < 3);
+    for (auto& f : world.states)
+        check(f.capital >= 0 && f.capital <= 60);
+    for (auto id : temp.held)
+        check(id > 0 && id <= 60);
+    for (auto id : temp.lost)
+        check(id > 0 && id <= 60);
+    for (auto& e : temp.pending)
+        check(e.site >= 0 && e.site < 60);
+    for (int i = 0; i < 60; i++) {
+        auto& p = world.lands[i];
+        check(p.owner >= 0 && p.owner < 6 && p.id == i + 1 && temp.towns[i].project >= -1 &&
+              temp.towns[i].project < 3);
+    }
+    for (int i = 0; i < 61; i++)
+        copy_n(g.near[i], 61, temp.near[i]);
+    if (data.at("version") == 5)
+        temp.deploy(world);
+    if (data.at("version") == 7) {
+        data.at("line").get_to(temp.line);
+        data.at("leaders").get_to(temp.leaders);
+        auto& z = temp.line;
+        int n = temp.court.size();
+        check(temp.leaders.size() == 12 && z.people.size() == temp.court.size() &&
+              z.history.size() <= 12);
+        check(z.target >= -1 && z.target < n && z.conspirator >= -1 && z.conspirator < n);
+        for (int a = 0; a < 6; a++)
+            check(temp.living(z.throne[a]) && temp.court[z.throne[a]].realm == a &&
+                  z.choices[a] >= -1 && z.choices[a] < n);
+        for (auto& s : z.people)
+            check(s.land >= 0 && s.land <= 60 && s.illness >= -1 && s.illness < 3 &&
+                  s.parent2 >= -1 && s.parent2 < n && s.office >= -1 && s.office < 5);
+        for (auto& d : z.place)
+            check(d.illness >= -1 && d.illness < 3);
+        temp.refresh(world);
+    } else
+        temp.initLine(world);
+    w = move(world);
+    g = move(temp);
+    v = view;
+}
