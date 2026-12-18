@@ -2,9 +2,24 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-1.0-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-1.1-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 1.1 · Living Kingdoms
+
+![The city square after dark](screenshots/square-night.png)
+
+Visit **Городок → Осмотреть в 3D**. The town clock follows the campaign at a slower pace. Workers leave home, merchants raise their awnings at 07:00, carts arrive with supplies, and guards stay on patrol when the market closes at 19:00. The **Совет города** panel offers grain relief, patrols and amnesty. A rebellion blocks taxes and closes the local market.
+
+| The morning fair | Council and local conditions |
+| --- | --- |
+| ![Market square](screenshots/fair.png) | ![Council](screenshots/hall.png) |
+
+- **Street life.** Small groups represent the residents. Their jobs and schedules determine their positions. The district's rank controls housing, paving, stalls and the new city gate. The atlas lets you compare growth stages and lighting without advancing a campaign.
+- **Trade.** Merchants choose neighboring markets by shortages, price, safety and travel time. Cargo leaves the warehouse on departure. The map shows its progress. Rival governors adjust taxes and pay for patrols, grain relief and construction.
+- **Graphics.** The CPU renderer skips hidden block faces and narrows scanlines for wide triangles. Torch and window lighting uses projected light sources tested against scene depth.
+- **Save upgrade.** The game reads formats 5–10 and writes 10. The first overwrite of a 1.0 slot preserves a sibling .v9 file. Keep that file for rollback. Older executables cannot read format 10.
 
 ## 1.0 · Voices of the Kingdoms
 
@@ -17,7 +32,7 @@ Ashen Crowns is a single-player strategy game set on an original fictional conti
 - Visit **Атлас 3D** from the main menu. Browse twelve examples of regional architecture. Try six weather presets, rotate with Q and E and zoom with the wheel. The tour leaves your campaign untouched.
 - Listen to five original themes and fifteen effects. Open **Музыка и звук** for music, effects and ambient levels, device reconnection and track previews. Settings persist between sessions. If there is no device, use **Настроить звук** after connecting a headset.
 - Watch wind catch flags, smoke drift and horses gallop as arrows arc overhead. Fog and thunderstorms reduce archer effectiveness. The same combat calculations apply during auto-resolution.
-- Continue a 0.9 save, including active sieges. Save format 9 is unchanged. Back up slots before overwriting them.
+- Version 1.0 introduced the audio settings and 3D atlas. Active sieges from 0.9 and 1.0 can continue in 1.1.
 
 See the [Russian guide](docs/GAMEPLAY.ru.md) for controls and troubleshooting. The new WAV files are generated offline with `python3 tools/score.py` using NumPy and SciPy. Playing the game requires no Python installation.
 
@@ -105,9 +120,9 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 0.9 checkout on macOS or Linux
+### Upgrade a 1.0 checkout on macOS or Linux
 
-Close the game. From the extracted **1.0** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **1.1** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 
@@ -145,11 +160,11 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-Ten test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio and the interface. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Eleven test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life and the interface. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
-Version 1.0 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Construction is limited to the western district. Households and crews represent groups of residents. AI rulers develop their capital districts using a fixed build order. The player can command two field armies with a shared cap of 240 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
+Version 1.1 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Construction is limited to the western district. Households and crews represent groups of residents. AI development uses local needs and a treasury reserve, with a fallback building order. Residents use scheduled routes. Rebellions are resolved in the province simulation. The player can command two field armies with a shared cap of 240 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
 
 See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save compatibility and mechanics.
 

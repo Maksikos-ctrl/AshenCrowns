@@ -268,6 +268,9 @@ void dashboard() {
             600, 214, 278, 50, "Осмотреть в 3D",
             [this] {
                 panel = 4;
+                hall = false;
+                decreeMessage.clear();
+                timer.paused = false;
                 field.angle = .36;
                 field.dist = 42;
                 field.tilt = .54;
@@ -311,7 +314,9 @@ void dashboard() {
                     button(815 + 218 * d, y - 6, 205, 40,
                            (d ? string("Продать  +") : string("Купить  −")) + to_string(5 * price),
                            [this, i, k, d] {
-                               msg = game.trade(w, i, k, !d) ? "Сделка заключена."
+                               msg = game.civic[i].revolt
+                                         ? "Мятежники закрыли рынок. Откройте совет города в 3D."
+                                     : game.trade(w, i, k, !d) ? "Сделка заключена."
                                      : d ? "В обозе мало товара или склад полон."
                                          : "Проверьте казну, запасы и вместимость обоза.";
                            });

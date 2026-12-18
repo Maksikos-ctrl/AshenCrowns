@@ -86,7 +86,7 @@ void Campaign::refresh(World& w) {
         int n = baron(i + 1);
         if (n >= 0)
             pct = pct * (line.people[n].regard < 30 ? 55 : 85) / 100;
-        p.yieldPct = pct;
+        p.yieldPct = civic[i].revolt ? 0 : pct * (200 - civic[i].crime) / 200;
     }
 }
 int Campaign::next(int a) const {
@@ -143,11 +143,11 @@ int Campaign::revenue(const World& w, int i) const {
         if (office(1) >= 0)
             result += 2;
     }
-    if (line.place[i].lockdown > w.elapsed)
+    if (civic[i].revolt || line.place[i].lockdown > w.elapsed)
         return 0;
     if (line.place[i].illness >= 0)
         result /= 2;
-    return result;
+    return result * (200 - civic[i].crime) / 200;
 }
 int Campaign::income(const World& w) const {
     int sum = w.forecast(player) - wagesFor(player) - overhead();

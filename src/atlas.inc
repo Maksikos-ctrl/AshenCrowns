@@ -1,4 +1,7 @@
-bool gallery = false;
+bool gallery = false, tourRuns = true;
+double tourHour = 11;
+int demoRank = 2;
+bool square = false;
 int tour = 0, forecast = 0;
 double orbit = .56, tourZoom = 36;
 static constexpr int places[] = {7, 14, 25, 35, 45, 55, 22, 9, 54, 8, 37, 6};
@@ -20,8 +23,18 @@ void tourView() {
     field.angle = orbit;
     field.dist = tourZoom;
     field.tilt = .45;
+    if (square) {
+        field.focusX = field.focusZ = 0;
+        field.dist = tourZoom * .81;
+        field.tilt = .53;
+    }
+    street::Scene scene;
+    scene.hour = tourHour;
+    scene.rank = demoRank;
+    scene.stalls = 2 + demoRank;
+    scene.cargo = tour % 3;
     field.town(game.towns[id - 1], land, w.states[land.owner].color, 0, moment, -1, sky,
-               forecast == 2 || forecast == 4 ? 1 : 6, game.wards[id - 1], true);
+               forecast == 2 || forecast == 4 ? 1 : 6, game.wards[id - 1], !square, false, scene);
     field.focusX = saved[0];
     field.focusZ = saved[1];
     field.angle = saved[2];
@@ -42,8 +55,19 @@ void tourView() {
     string names[] = {"Ясно", "Гроза", "Снег", "Туман", "Метель", "Зной"};
     for (int j = 0; j < 6; j++)
         button(229 + j * 165, 830, 155, 45, names[j], [this, j] { forecast = j; }, forecast == j);
-    text(720, 893,
-         "Q / E   поворот      •      Колесо   масштаб      •      ← / →   поселение      •      "
-         "1–6   погода",
-         16, dim, 1);
+    text(36, 892, dial(tourHour), 18, gold);
+    button(
+        120, 884, 125, 37, tourRuns ? "Пауза" : "Пуск", [this] { tourRuns = !tourRuns; }, false,
+        15);
+    button(255, 884, 110, 37, "День", [this] { tourHour = 12; }, false, 15);
+    button(375, 884, 110, 37, "Ночь", [this] { tourHour = 22; }, false, 15);
+    button(
+        500, 884, 158, 37, square ? "К зданию" : "На площадь", [this] { square = !square; }, square,
+        15);
+    string ranks[] = {"Деревня", "Посад", "Город"};
+    button(
+        670, 884, 168, 37, ranks[demoRank] + "  →", [this] { demoRank = (demoRank + 1) % 3; }, true,
+        15);
+    text(1405, 894, "Q / E   поворот     •     Колесо   масштаб     •     ← / →   поселение", 15,
+         dim, 2);
 }

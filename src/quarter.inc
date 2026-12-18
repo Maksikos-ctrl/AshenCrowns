@@ -19,6 +19,7 @@ void frontage(double x, double z, double h, C roof, C wall, bool winter, bool sm
             block(x + j * 1.34, .26, z + k * 1.12, .15, h, .15, 0x603829);
         block(x + .84 * j, .91, z - 1.16, .47, .51, .1, 0x533527);
         block(x + .84 * j, .96, z - 1.24, .32, .35, .08, 0xffd989);
+        glow(x + .84 * j, 1.11, z - 1.32, .93);
         block(x + j * 1.4, .91, z, .08, .54, .56, 0x5c4235);
     }
     block(x, .27, z - 1.18, .66, 1.31, .1, 0x633f2c);

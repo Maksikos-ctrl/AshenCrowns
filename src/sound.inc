@@ -22,7 +22,9 @@ void soundscape() {
                   : sky.kind == 3 || sky.wind > 18 || sky.snow > 40 ? S::Wind
                   : (p.y < 150 || p.x < 130)                        ? S::Surf
                   : battle.land                                     ? -1
-                                                                    : S::Birds;
+                  : (gallery ? tourHour : hour()) < 6 || (gallery ? tourHour : hour()) >= 20
+                      ? S::Wind
+                      : S::Birds;
     music.scene(song, ambient);
     if (menu && !gallery)
         return;

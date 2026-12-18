@@ -6,6 +6,8 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Civic, hunger, crime, tension, revolt, watch, relief, rank)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Freight, from, to, good, units, days, left)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Force, men, xp, pos, food, training, until)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Wing, ranks, initial, order, fatigue, morale)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Front, wings, corps)
@@ -52,7 +54,9 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 9},
+    J data = {{"version", 10},
+              {"civic", g.civic},
+              {"freight", g.freight},
               {"second", g.second},
               {"commandSecond", g.commandSecond},
               {"clash", g.clash},
@@ -75,7 +79,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
         auto old = J::parse(ifstream(utf8Path(file)), nullptr, false);
         if (old.is_object() && old.contains("version") &&
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
-             old["version"] == 8)) {
+             old["version"] == 8 || old["version"] == 9)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -100,7 +104,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             throw runtime_error("Сохранение повреждено");
     };
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
-          data.at("version") == 8 || data.at("version") == 9);
+          data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -117,7 +121,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         }
         for (auto& c : temp.ops.columns) {
             check(c.side >= 0 && c.side < 6 && c.kind >= 0 &&
-                  c.kind <= (data.at("version") == 9 ? 3 : 2) && c.from > 0 && c.from <= 60 &&
+                  c.kind <= (data.at("version") >= 9 ? 3 : 2) && c.from > 0 && c.from <= 60 &&
                   c.duration > 0 && c.type >= 0 && c.type < (c.kind == 2 ? 3 : 5));
             for (int id : c.route)
                 check(id > 0 && id <= 60);
@@ -191,7 +195,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         for (auto& ward : temp.wards)
             check(borough::valid(ward, temp.plans));
     }
-    if (data.at("version") == 9) {
+    if (data.at("version") >= 9) {
         data.at("second").get_to(temp.second);
         data.at("commandSecond").get_to(temp.commandSecond);
         data.at("clash").get_to(temp.clash);
@@ -240,7 +244,23 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         for (int i : {temp.player, temp.enemy})
             temp.deployWings(i);
     }
-    w = move(world);
-    g = move(temp);
+    if (data.at("version") == 10) {
+        check(data.at("civic").is_array() && data.at("civic").size() == 60);
+        data.at("civic").get_to(temp.civic);
+        for (auto& c : temp.civic) {
+            for (int value : {c.hunger, c.crime, c.tension, c.revolt})
+                check(value >= 0 && value <= 100);
+            check(c.watch >= 0 && c.relief >= 0 && c.rank >= 0 && c.rank <= 2);
+        }
+        check(data.at("freight").is_array() && data.at("freight").size() <= 60);
+        data.at("freight").get_to(temp.freight);
+        for (auto& f : temp.freight)
+            check(f.from >= 0 && f.from < 60 && f.to >= 0 && f.to < 60 && f.from != f.to &&
+                  f.good >= 0 && f.good < 3 && f.units > 0 && f.units <= 8 && f.left > 0 &&
+                  f.left <= f.days && f.days <= 11);
+        temp.refresh(world);
+    }
+    w = std::move(world);
+    g = std::move(temp);
     v = view;
 }

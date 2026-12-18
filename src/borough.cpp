@@ -285,17 +285,22 @@ Report Campaign::inspectWard(const World& w, int i) const {
     auto stock = towns.at(i).stock;
     for (int k = 0; k < 3; k++)
         stock[k] = clamp(stock[k] + flow(w, i, k), 0, 100);
-    return produce(ward, stock, w.lands[i], climate(w, i), line.place[i].lockdown > w.elapsed);
+    auto report = produce(ward, stock, w.lands[i], climate(w, i),
+                          line.place[i].lockdown > w.elapsed || civic[i].revolt);
+    if (civic[i].revolt)
+        report.profit = 0;
+    return report;
 }
 void Campaign::runWard(World& w, int i) {
     auto& p = w.lands[i];
     auto& ward = wards[i];
     auto& t = towns[i];
     auto prev = t.stock;
-    auto report = produce(ward, t.stock, p, climate(w, i), line.place[i].lockdown > w.elapsed);
+    auto report = produce(ward, t.stock, p, climate(w, i),
+                          line.place[i].lockdown > w.elapsed || civic[i].revolt);
     for (int k = 0; k < 3; k++)
         t.net[k] += t.stock[k] - prev[k];
-    ward.surplus = report.profit;
+    ward.surplus = civic[i].revolt ? 0 : report.profit;
     bool strike = ward.mood < 40;
     ward.mood = clamp((ward.mood * 2 + report.comfort) / 3, 0, 100);
     if (ward.mood >= 80 && report.rank > 0) {
@@ -319,26 +324,53 @@ void Campaign::runWard(World& w, int i) {
 }
 void Campaign::governor(World& w, int i) {
     int side = w.lands[i].owner;
-    if (side == player || w.states[side].gold < 480 || w.states[side].capital != i + 1 ||
-        w.month % 2)
+    if (side == player || civic[i].revolt)
         return;
     auto& ward = wards[i];
+    array<int, Count> count{};
     for (auto& lot : ward.lots)
-        if (!lot.until && lot.kind >= 0 && lot.staff == 0 && plans[lot.kind].capacity &&
-            busyCrews(ward) < crews(ward))
-            lot.staff = 1;
-    for (auto [id, kind] : {pair{18, Well},
-                            {32, Timber},
-                            {19, Mill},
-                            {33, Bakery},
-                            {20, House},
-                            {34, Smith},
-                            {23, Road},
-                            {16, Market},
-                            {30, Hospital}}) {
-        if (ward.lots[id].kind == Empty) {
-            develop(w, side, i, id, kind);
+        if (lot.kind >= 0) {
+            count[lot.kind]++;
+            if (!lot.until && !lot.staff && plans[lot.kind].capacity &&
+                busyCrews(ward) < crews(ward))
+                lot.staff = 1;
+        }
+    bool capital = w.states[side].capital == i + 1;
+    bool needFood = towns[i].stock[0] < 10 || civic[i].hunger >= 25;
+    if (w.states[side].gold < (busy(side) ? 620 : 420) ||
+        (!needFood && !capital && (w.month + i) % 4))
+        return;
+    vector<int> wants;
+    if (needFood && count[Farm] < 3)
+        wants.push_back(Farm);
+    if (line.place[i].illness >= 0 && !count[Hospital])
+        wants.push_back(Hospital);
+    if (towns[i].stock[1] < 10 && !count[Timber])
+        wants.push_back(Timber);
+    if (busyCrews(ward) == crews(ward) && count[House] < 3)
+        wants.push_back(House);
+    for (auto kind : {Well, Timber, Mill, Bakery, Market, House, Smith, Hospital, Inn, Mine})
+        if (!count[kind])
+            wants.push_back(kind);
+    if (wants.empty())
+        return;
+    // Keep an east-west spine with a row of buildings on either side.
+    for (int col = 6; col >= 0; --col) {
+        int road = 21 + col;
+        if (!count[Road])
+            return;
+        if (ward.lots[road].kind == Empty) {
+            develop(w, side, i, road, Road);
             return;
         }
+        if (ward.lots[road].kind != Road)
+            continue;
+        for (int id : {road - 7, road + 7})
+            if (ward.lots[id].kind == Empty) {
+                for (int kind : wants)
+                    if (develop(w, side, i, id, kind).empty())
+                        return;
+                return;
+            }
     }
 }

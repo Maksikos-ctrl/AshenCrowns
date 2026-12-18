@@ -147,6 +147,7 @@ void Campaign::day(World& w) {
     politics(w);
     family(w);
     seasons(w);
+    civicDay(w);
     int ai = enemy;
     if (w.day == 1) {
         settle(w);
