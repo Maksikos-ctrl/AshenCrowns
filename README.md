@@ -2,9 +2,25 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-0.8-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-0.9-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 0.9 · The Art of War
+
+![A siege at Altyn](screenshots/siege.png)
+
+Split a field army, guard a border with one force and send the other to a frontier town. Each army moves independently and draws supplies from the province where it camps. An unguarded town raises a local garrison. Victory still grants temporary occupation until a treaty settles the border.
+
+- **Sieges** start paused. Break the gate, blockade the granary or scale the walls. On defense, repair the gate, send a sortie or ration supplies.
+- **Field battles** divide the line into two flanks and a center. Give each wing its own order. A routed wing exposes adjacent formations. Fatigue, troop composition, morale, terrain and weather affect the outcome.
+- **Auto-resolution** runs the same simulation with your current orders. Save during a siege or battle and resume from the same point.
+
+| Army positions and routes | Orders for the center |
+| --- | --- |
+| ![Campaign routes](screenshots/armies.png) | ![Battle](screenshots/front.png) |
+
+[Russian controls and campaign guide](docs/GAMEPLAY.ru.md)
 
 ## 0.8 · Living Lands
 
@@ -40,6 +56,18 @@ Open **Городок → Квартал** to lay roads and place buildings on 4
 
 The game requires a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). The game interface is currently in Russian.
 
+### Windows x64
+
+Install Visual Studio 2022 with Desktop development with C++, CMake on PATH, and a bootstrapped vcpkg checkout. From PowerShell in the extracted folder, adjust the first line for your vcpkg installation and run
+
+```powershell
+$env:VCPKG_ROOT = "C:\vcpkg"
+& "$env:VCPKG_ROOT\vcpkg.exe" install sdl2:x64-windows
+.\play-windows.cmd
+```
+
+The script uses the Visual Studio x64 generator, builds Release, runs CTest and starts the game. It expects vcpkg app-local deployment for SDL2.dll. You can also start the script from Explorer if vcpkg is at its default path or VCPKG_ROOT is set. This source release was tested on Linux. Windows and macOS builds are unverified.
+
 ### macOS (Homebrew)
 
 ```sh
@@ -52,7 +80,7 @@ brew install cmake sdl2
 sudo dnf install gcc-c++ cmake SDL2-devel
 ```
 
-### Build from the repository root
+### Build on macOS or Linux from the repository root
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -62,15 +90,17 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 0.7 checkout
+### Upgrade a 0.8 checkout on macOS or Linux
 
-Close the game. From the extracted **0.8** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **0.9** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | Space | Pause / resume |
+| Tab | Select left, center, right or the entire line in battle |
+| 1 / 2 / 3 | Issue a field order or choose a siege tactic |
 | Esc | Close the current panel or open the menu |
 | F5 / F9 | Quick save / load |
 | M | Toggle music |
@@ -100,11 +130,11 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-Eight test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts and interface. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Nine test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare and the interface. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
-Version 0.8 is a playable prototype. Construction is limited to the western district. Households and crews represent groups of residents. AI rulers develop their capital districts using a fixed build order. Each kingdom has one main field army. Battles between AI rulers resolve on the campaign map.
+Version 0.9 is a playable prototype. Construction is limited to the western district. Households and crews represent groups of residents. AI rulers develop their capital districts using a fixed build order. The player can command two field armies with a shared cap of 240 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
 
 See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save compatibility and mechanics.
 

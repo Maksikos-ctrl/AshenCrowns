@@ -17,14 +17,27 @@ void Campaign::deploy(const World& w) {
 }
 void Campaign::sync(int i) {
     auto& f = ops.army[i];
-    int n = accumulate(f.men.begin(), f.men.end(), 0);
-    if (n < troops[i])
-        f.men[0] += troops[i] - n;
-    else if (n > troops[i]) {
+    int target = troops[i];
+    if (i == player && second.pos) {
+        if (fieldSize(i, true) > target) {
+            int left = target;
+            for (auto& n : second.men) {
+                n = min(left, n);
+                left -= n;
+            }
+            if (!target)
+                dismissSecond();
+        }
+        target -= fieldSize(i, true);
+    }
+    int n = fieldSize(i);
+    if (n < target)
+        f.men[0] += target - n;
+    else if (n > target) {
         int kept = 0;
         for (int j = 0; j < 5; j++) {
             kept += f.men[j];
-            f.men[j] = kept * troops[i] / n - (kept - f.men[j]) * troops[i] / n;
+            f.men[j] = kept * target / n - (kept - f.men[j]) * target / n;
         }
     }
     for (int j = 0; j < 5; j++)
@@ -37,37 +50,8 @@ int Campaign::quote(int k) const {
 int Campaign::wagesFor(int i) const {
     int n = 0;
     for (int k = 0; k < 5; k++)
-        n += ops.army[i].men[k] * units[k].wage;
+        n += (ops.army[i].men[k] + (i == player ? second.men[k] : 0)) * units[k].wage;
     return (n + 9) / 10;
-}
-int Campaign::quality(int i, const Province& p, int order) const {
-    auto& f = ops.army[i];
-    int s = 0;
-    for (int k = 0; k < 5; k++) {
-        int power = units[k].power + 2 * (f.xp[k] / 50);
-        if (k == 1 && order == 1)
-            power += 5;
-        if (k == 2)
-            power += p.terrain == "Леса" ? 6 : 2;
-        if (k == 3)
-            power +=
-                (p.terrain == "Степь" || p.terrain == "Равнины" ? 6 : -4) + (order == 0 ? 4 : 0);
-        if (k == 4 && order == 2)
-            power += 4;
-        if ((i == 0 && k == 3) || (i == 1 && k == 2) || (i == 2 && k == 4) || (i == 3 && k == 1) ||
-            (i == 4 && k == 4) || (i == 5 && k == 2))
-            power += 4;
-        s += power * f.men[k];
-    }
-    return max(0, (s / max(1, troops[i]) - 5) / 2 - (f.food ? 0 : 2));
-}
-int Campaign::typeAt(int a, int k, int n) const {
-    auto& f = ops.army[a];
-    int idx = k * troops[a] / max(1, n);
-    for (int j : {1, 4, 0, 2, 3})
-        if ((idx -= f.men[j]) < 0)
-            return j;
-    return 0;
 }
 bool Campaign::moving(int i) const {
     for (auto& c : ops.columns)
@@ -125,22 +109,28 @@ int Campaign::travelDays(const World& w, int id) const {
 void Campaign::leg(const World& w, Column& c) const {
     c.duration = c.left = travelDays(w, c.route.front());
 }
-bool Campaign::march(World& w, int side, int id) {
-    auto& f = ops.army[side];
-    if (id < 1 || id > 60 || incoming(side) || moving(side) || f.training >= 0 || !f.pos ||
-        id == f.pos)
+bool Campaign::march(World& w, int side, int id, bool extra) {
+    if (b.land || side < 0 || side >= 6 || (extra && (side != player || !second.pos)))
+        return false;
+    auto& f = extra ? second : ops.army[side];
+    if (id < 1 || id > 60 || (extra ? marchingSecond() : (incoming(side) || moving(side))) ||
+        f.training >= 0 || !f.pos || id == f.pos)
         return false;
     bool attack = w.lands[id - 1].owner != side;
     auto& taken = side == player ? held : lost;
     if (attack && (taken.size() >= 3 || find(taken.begin(), taken.end(), id) != taken.end()))
         return false;
     if (attack &&
-        (!war || offer >= 2 || troops[side] < 20 ||
+        (!war || offer >= 2 || fieldSize(side, extra) < 20 ||
          w.lands[id - 1].owner != (side == player ? enemy : player) || !border(w, side, id) ||
          w.states[side].gold < (side == player ? marchCost() : 45) ||
          (side == player && w.elapsed < ready)))
         return false;
-    Column c{side, 0, attack ? 1 : 0, f.pos};
+    for (auto& march : ops.columns)
+        if (attack && march.side == side && march.type && (march.kind == 0 || march.kind == 3) &&
+            !march.route.empty() && march.route.back() == id)
+            return false;
+    Column c{side, extra ? 3 : 0, attack ? 1 : 0, f.pos};
     c.route = path(w, side, f.pos, id);
     if (c.route.empty())
         return false;
@@ -256,22 +246,28 @@ void Campaign::advance(World& w) {
             f.food += 5;
         }
     }
+    if (second.pos && !marchingSecond() && w.lands[second.pos - 1].owner == player &&
+        w.elapsed % 3 == 0 && second.food <= 55 && towns[second.pos - 1].stock[0] > 4) {
+        towns[second.pos - 1].stock[0]--;
+        second.food += 5;
+    }
     for (int j = int(ops.columns.size()) - 1; j >= 0; j--) {
         auto& c = ops.columns[j];
-        auto& f = ops.army[c.side];
+        bool army = c.kind == 0 || c.kind == 3;
+        auto& f = c.kind == 3 ? second : ops.army[c.side];
         if (!w.states[c.side].capital || c.route.empty()) {
             ops.columns.erase(ops.columns.begin() + j);
             continue;
         }
-        if (!c.kind)
-            f.food = max(0, f.food - (troops[c.side] > 150 ? 2 : 1));
+        if (army)
+            f.food = max(0, f.food - (fieldSize(c.side, c.kind == 3) > 150 ? 2 : 1));
         if (--c.left > 0)
             continue;
         int id = c.route.front();
         c.route.erase(c.route.begin());
         bool done = c.route.empty();
         int a = c.side, k = c.type;
-        if (w.lands[id - 1].owner != a && !(done && c.kind == 0 && k)) {
+        if (w.lands[id - 1].owner != a && !(done && army && k)) {
             if (c.kind == 2)
                 ops.cargo = -1;
             if (a == player)
@@ -280,7 +276,7 @@ void Campaign::advance(World& w) {
             continue;
         }
         c.from = id;
-        if (!c.kind && (!done || !k))
+        if (army && (!done || !k))
             f.pos = id;
         if (!done) {
             leg(w, c);
@@ -315,7 +311,7 @@ void Campaign::advance(World& w) {
             note(w, t.name + " • итог каравана: " + to_string(gain - ops.cargo) + " зол.");
             ops.cargo = -1;
         } else if (k) {
-            if (invade(w, a, id))
+            if (invade(w, a, id, kind == 3 ? 1 : 0))
                 return;
             note(w, "Штурм отменён • " + w.lands[id - 1].name);
         } else if (a == player)

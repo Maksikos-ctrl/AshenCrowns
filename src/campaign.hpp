@@ -50,6 +50,21 @@ struct Force {
     std::array<int, 5> men{}, xp{};
     int pos = 0, food = 40, training = -1, until = 0;
 };
+struct Wing {
+    std::array<int, 5> ranks{};
+    int initial = 0, order = 1, fatigue = 0, morale = 100;
+    int count() const;
+};
+struct Front {
+    std::array<Wing, 3> wings{};
+    int corps = 0; // 0 main, 1 second, 2 town guard
+};
+struct Engagement {
+    std::array<Front, 6> sides{};
+    int selected = 3, wall = 0, stores = 0, method = 0, watch = 0, ladders = 0;
+    bool siege = false;
+    double clock = 0;
+};
 struct Operations {
     std::array<Force, 6> army{};
     std::vector<Column> columns;
@@ -127,19 +142,36 @@ struct Campaign {
     }
 
     Operations ops;
+    Force second;
+    std::array<bool, 60> palisades{};
+    bool fortify(World&, int, int side = -1);
+    bool commandSecond = false;
+    Engagement clash;
+    int fieldSize(int side, bool extra = false) const;
+    bool splitArmy(World&);
+    bool mergeArmy(World&);
+    bool marchingSecond() const;
+    void issue(int);
+    void deployWings(int);
+    void siegeTick(World&);
+    void exchange(World&);
+    void resolve(World&);
+    void dismissSecond();
+    bool fort(const World&, int) const;
+    const Force& participant(int) const;
+
     std::vector<Unit> units;
     void deploy(const World&);
     void sync(int);
     int wagesFor(int) const;
     int quote(int) const;
-    int quality(int, const Province&, int) const;
-    int typeAt(int, int, int) const;
+
     bool moving(int) const;
     int incoming(int side = -1) const;
     bool muster(World&, int, int, int);
     int proceeds(const World&, int, int) const;
     std::vector<int> path(const World&, int, int, int) const;
-    bool march(World&, int, int);
+    bool march(World&, int, int, bool extra = false);
     int travelDays(const World&, int) const;
     void leg(const World&, Column&) const;
     bool hire(World&, int, int);
@@ -235,7 +267,7 @@ struct Campaign {
     bool recruit(World&, int);
     void day(World&);
     bool choose(World&, int);
-    bool invade(World&, int, int);
+    bool invade(World&, int, int, int corps = -1);
     void fight(World&, double);
     void finish(World&, int);
 };

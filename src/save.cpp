@@ -6,6 +6,10 @@
 using namespace std;
 using J = nlohmann::json;
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Force, men, xp, pos, food, training, until)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Wing, ranks, initial, order, fatigue, morale)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Front, wings, corps)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Engagement, sides, selected, wall, stores, method, watch,
+                                   ladders, siege, clock)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Column, side, kind, type, from, duration, left, route)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Operations, army, columns, muster, cargo, notice)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Faction, id, name, culture, faith, law, capital, bonus, gold,
@@ -47,9 +51,20 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 8},        {"wards", g.wards}, {"line", g.line}, {"leaders", g.leaders},
-              {"operations", g.ops}, {"title", title},   {"world", w},     {"campaign", g},
-              {"view", v},           {"rng", gen.str()}};
+    J data = {{"version", 9},
+              {"second", g.second},
+              {"commandSecond", g.commandSecond},
+              {"clash", g.clash},
+              {"palisades", g.palisades},
+              {"wards", g.wards},
+              {"line", g.line},
+              {"leaders", g.leaders},
+              {"operations", g.ops},
+              {"title", title},
+              {"world", w},
+              {"campaign", g},
+              {"view", v},
+              {"rng", gen.str()}};
     string tmp = file + ".tmp";
     ofstream out(tmp);
     out.exceptions(ios::badbit | ios::failbit);
@@ -58,7 +73,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     if (filesystem::exists(file)) {
         auto old = J::parse(ifstream(file), nullptr, false);
         if (old.is_object() && old.contains("version") &&
-            (old["version"] == 5 || old["version"] == 6 || old["version"] == 7)) {
+            (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
+             old["version"] == 8)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(name))
                 filesystem::copy_file(file, name);
@@ -83,7 +99,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             throw runtime_error("Сохранение повреждено");
     };
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
-          data.at("version") == 8);
+          data.at("version") == 8 || data.at("version") == 9);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -99,8 +115,9 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
                 check(x >= 0 && x <= 200);
         }
         for (auto& c : temp.ops.columns) {
-            check(c.side >= 0 && c.side < 6 && c.kind >= 0 && c.kind <= 2 && c.from > 0 &&
-                  c.from <= 60 && c.duration > 0 && c.type >= 0 && c.type < (c.kind == 2 ? 3 : 5));
+            check(c.side >= 0 && c.side < 6 && c.kind >= 0 &&
+                  c.kind <= (data.at("version") == 9 ? 3 : 2) && c.from > 0 && c.from <= 60 &&
+                  c.duration > 0 && c.type >= 0 && c.type < (c.kind == 2 ? 3 : 5));
             for (int id : c.route)
                 check(id > 0 && id <= 60);
         }
@@ -165,13 +182,62 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         temp.refresh(world);
     } else
         temp.initLine(world);
-    if (data.at("version") == 8) {
+    if (data.at("version") >= 8) {
         check(data.at("wards").is_array() && data.at("wards").size() == 60);
         for (const auto& ward : data.at("wards"))
             check(ward.at("lots").is_array() && ward.at("lots").size() == borough::cells);
         data.at("wards").get_to(temp.wards);
         for (auto& ward : temp.wards)
             check(borough::valid(ward, temp.plans));
+    }
+    if (data.at("version") == 9) {
+        data.at("second").get_to(temp.second);
+        data.at("commandSecond").get_to(temp.commandSecond);
+        data.at("clash").get_to(temp.clash);
+        check(data.at("palisades").size() == 60);
+        data.at("palisades").get_to(temp.palisades);
+        auto& f = temp.second;
+        auto& state = temp.clash;
+        check(f.pos >= 0 && f.pos <= 60 && f.food >= 0 && f.food <= 60 && f.training == -1);
+        for (int n : f.men)
+            check(n >= 0 && n <= 240);
+        for (int n : f.xp)
+            check(n >= 0 && n <= 200);
+        check((f.pos > 0) == (temp.fieldSize(temp.player, true) > 0) &&
+              (!temp.commandSecond || f.pos));
+        int count = 0;
+        for (auto& c : temp.ops.columns)
+            if (c.kind == 3)
+                check(f.pos && c.side == temp.player && c.type <= 1 &&
+                      (c.route.empty() || ++count == 1));
+        check(state.selected >= 0 && state.selected <= 3 && state.method >= 0 &&
+              state.method <= 2 && state.wall >= 0 && state.wall <= 100 && state.stores >= 0 &&
+              state.stores <= 19 && state.clock >= 0 && state.clock < 1 && state.ladders >= 0 &&
+              state.ladders <= 120 && state.watch >= 0 && state.watch < 100);
+        if (temp.b.land) {
+            check(temp.b.step >= 0 && temp.b.step <= 100 && temp.b.time >= 0 && temp.b.time < 120);
+            check(temp.b.attacker == temp.player || temp.b.attacker == temp.enemy);
+            for (int i : {temp.player, temp.enemy}) {
+                auto& side = state.sides[i];
+                check(side.corps >= 0 && side.corps <= 2 &&
+                      (side.corps != 1 || (i == temp.player && f.pos)));
+                int alive = 0;
+                for (auto& wing : side.wings) {
+                    check(wing.order >= 0 && wing.order < 3 && wing.fatigue >= 0 &&
+                          wing.fatigue <= 100 && wing.morale >= 0 && wing.morale <= 100 &&
+                          wing.initial >= 0 && wing.initial <= 240);
+                    for (int n : wing.ranks)
+                        check(n >= 0 && n <= 240);
+                    check(wing.count() <= wing.initial);
+                    alive += wing.count();
+                }
+                check(alive == temp.b.men[i] && alive <= temp.b.initial[i] &&
+                      temp.b.initial[i] <= 240 && temp.b.spirit[i] >= 0 && temp.b.spirit[i] <= 100);
+            }
+        }
+    } else if (temp.b.land) {
+        for (int i : {temp.player, temp.enemy})
+            temp.deployWings(i);
     }
     w = move(world);
     g = move(temp);

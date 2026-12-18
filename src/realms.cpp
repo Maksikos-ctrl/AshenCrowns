@@ -106,8 +106,10 @@ bool Campaign::sign(World& w, vector<int> ids) {
             f.pos = w.states[side].capital;
     }
     for (auto& c : ops.columns)
-        if (c.kind == 0 && (c.side == player || c.side == enemy))
+        if ((c.kind == 0 || c.kind == 3) && (c.side == player || c.side == enemy))
             c.route.clear();
+    if (second.pos && w.lands[second.pos - 1].owner != player)
+        second.pos = w.states[player].capital;
     war = false;
     truce = r.peace;
     offer = 0;

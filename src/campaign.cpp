@@ -107,6 +107,16 @@ bool Campaign::declare(World& w, int target, bool incomingWar) {
     r.offer = 0;
     letter(w, payer, incomingWar ? player : enemy, "Мы вступаем в войну. Решение за мечом.");
     raid = w.elapsed + (incomingWar ? 10 : 28);
+    // A defender with reserves fortifies its most populous exposed town.
+    if (!incomingWar && w.states[target].gold >= 225) {
+        int chosen = 0;
+        for (auto& p : w.lands)
+            if (p.owner == target && border(w, player, p.id) && !fort(w, p.id) &&
+                towns[p.id - 1].stock[1] >= 8 && (!chosen || p.pop > w.lands[chosen - 1].pop))
+                chosen = p.id;
+        if (chosen)
+            fortify(w, chosen, target);
+    }
     if (incomingWar)
         ops.notice = 1;
     note(w, "Началась война • " + w.states[target].name);
@@ -216,76 +226,6 @@ bool Campaign::choose(World& w, int which) {
     event = -1;
     return true;
 }
-bool Campaign::invade(World& w, int a, int id) {
-    auto& claimed = a == player ? held : lost;
-    if (offer >= 2 || claimed.size() >= 3 ||
-        find(claimed.begin(), claimed.end(), id) != claimed.end())
-        return false;
-    int cost = a == player ? marchCost() : 45;
-    if ((a != player && a != enemy) || !war || b.land || event >= 0 || !report.empty() ||
-        !border(w, a, id) || w.lands[id - 1].owner != (a == player ? enemy : player) ||
-        troops[a] < 20 || w.states[a].gold < cost || (a == player && w.elapsed < ready))
-        return false;
-    w.states[a].gold -= cost;
-    captured = false;
-    b = {};
-    b.land = id;
-    b.attacker = a;
-    for (int i : {player, enemy})
-        b.initial[i] = b.men[i] = troops[i];
-    for (int i : {player, enemy}) {
-        sync(i);
-        auto& f = ops.army[i];
-        b.spirit[i] = f.food ? 100 : 68;
-        if (i != a && f.pos != id)
-            b.spirit[i] -= 12;
-    }
-    note(w, w.states[a].name + " • битва за " + w.lands[id - 1].name);
-    return true;
-}
-void Campaign::fight(World& w, double dt) {
-    if (!b.land)
-        return;
-    b.time += dt;
-    while (b.land && b.time >= 4 + (b.step + 1) * .8) {
-        ++b.step;
-        int dmg[6]{};
-        auto& p = w.lands[b.land - 1];
-        for (int i : {player, enemy}) {
-            int tactic = i == player ? b.order : b.enemyOrder;
-            int other = i == player ? b.enemyOrder : b.order;
-            int terrain = i == b.attacker            ? 0
-                          : p.building == "Крепость" ? 5
-                          : p.terrain == "Горы"      ? 3
-                                                     : 1;
-            int advantage = (tactic - other + 3) % 3 == 1 ? 5 : 0;
-            dmg[i] =
-                1 + quality(i, p, tactic) + b.men[i] / 26 + int(w.rng() % 5) + terrain + advantage +
-                (i == player ? (leaders[hero].power + (office(0) >= 0 ? 2 : 0) +
-                                (job() == 2 ? 2 : 0) + (hero == 2 && b.attacker == player ? 3 : 0) +
-                                (hero == 8 && b.order == 2 ? 4 : 0) + leaders[hero].skills[4] / 8 -
-                                stress / 40)
-                             : 3);
-        }
-        for (int i : {player, enemy}) {
-            int loss =
-                min(b.men[i],
-                    max(1, dmg[i == player ? enemy : player] -
-                               (i == player ? leaders[hero].skills[1] / 8 + (hero == 0 ? 1 : 0) +
-                                                  (hero == 10 && b.attacker != player ? 3 : 0)
-                                            : 1)));
-            b.men[i] -= loss;
-            b.spirit[i] = max(0, b.spirit[i] - loss * 105 / max(1, b.initial[i]) - 2);
-        }
-        int ai = enemy;
-        if (b.step % response() == 0)
-            b.enemyOrder = (b.order + 1) % 3;
-        if (!b.men[player] || !b.spirit[player])
-            finish(w, ai);
-        else if (!b.men[ai] || !b.spirit[ai])
-            finish(w, player);
-    }
-}
 void Campaign::finish(World& w, int winner) {
     if (!b.land)
         return;
@@ -293,11 +233,21 @@ void Campaign::finish(World& w, int winner) {
     int old = p.owner;
     oldOwner = old;
     captured = old != winner;
-    for (int i : {player, enemy})
-        troops[i] = b.men[i];
     for (int i : {player, enemy}) {
+        auto& front = clash.sides[i];
+        if (front.corps == 2) {
+            p.pop = max(500, p.pop - (b.initial[i] - b.men[i]));
+            continue;
+        }
+        auto& f = front.corps == 1 ? second : ops.army[i];
+        troops[i] = max(0, troops[i] - (b.initial[i] - b.men[i]));
+        f.men.fill(0);
+        for (auto& wing : front.wings)
+            for (int j = 0; j < 5; j++)
+                f.men[j] += wing.ranks[j];
+        if (front.corps == 1 && !b.men[i])
+            dismissSecond();
         sync(i);
-        auto& f = ops.army[i];
         for (int j = 0; j < 5; j++)
             if (f.men[j])
                 f.xp[j] = min(200, f.xp[j] + (i == winner ? 42 : 19));

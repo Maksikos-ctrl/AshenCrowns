@@ -80,6 +80,7 @@ struct Field {
         face(4, 5, 7, 6, 1.18);
     }
 #include "quarter.inc"
+#include "siege.inc"
 #include "settlement.inc"
     void draw(const Battle& b, int player, int enemy, const World& w, const Campaign& g) {
         auto& land = w.lands.at(b.land - 1);
@@ -128,7 +129,13 @@ struct Field {
             block(x, .6, z, 2, h * .75, 2, 0x305947, .04);
             block(x, h * .38, z, 1.6, h * .68, 1.6, snow ? 0xdbe4ec : 0x467250, .04);
         }
-        if (land.building == "Крепость" || land.terrain == "Горы") {
+        auto& engagement = g.clash;
+        bool siege = engagement.siege;
+        double clock = siege ? engagement.clock + engagement.watch : b.time;
+        if (siege) {
+            rampart(engagement, b.attacker == player ? 1 : -1, w.states[land.owner].color,
+                    g.palisades[b.land - 1], clock);
+        } else if (land.building == "Крепость" || land.terrain == "Горы") {
             for (int i = -3; i <= 3; i++) {
                 double x = i * 3;
                 bool tower = abs(i) == 3 || abs(i) == 1;
@@ -153,20 +160,42 @@ struct Field {
         for (int side : {player, enemy}) {
             int s = side == enemy ? -1 : 1, order = side == player ? b.order : b.enemyOrder;
             C cloth = w.states[side].color;
-            double march = max(0., 1 - b.time / 4), front = .94 + 10 * march;
-            double pulse = max(0., sin((b.time - 4) * 7.854));
+            double march = siege ? 0 : max(0., 1 - b.time / 4),
+                   front = siege ? (b.attacker == side ? 6.65 : 3.1) : .94 + 10 * march;
+            double pulse = siege ? 0 : max(0., sin((b.time - 4) * 7.854));
             for (int k = 0; k < b.initial[side] - b.men[side]; ++k) {
                 double x = -s * (1.9 + (k / 14) * .82), z = (k % 14 - 6.5) * 1.1;
                 block(x, .035, z, .88, .13, .41, tint(cloth, .72));
                 block(x + s * .5, .04, z, .25, .22, .27, 0x849397);
             }
             for (int k = 0; k < b.men[side]; k++) {
-                int file = k % 14, row = k / 14;
-                double t = b.time * 9 + k * .67, step = sin(t),
-                       z = (file - 6.5) * (order == 1 ? .96 : 1.15);
-                double x = -s * (front + row * 1.14 + (order == 2 ? abs(z) * .21 : 0)) + .09 * step;
-                if (order == 0 && abs(z) > 5)
-                    x += s * .68 * (1 - march);
+                auto& wings = engagement.sides[side].wings;
+                int lane = 0, local = k;
+                while (lane < 2 && local >= wings[lane].count()) {
+                    local -= wings[lane].count();
+                    ++lane;
+                }
+                auto& wing = wings[lane];
+                int type = 0, index = local;
+                for (int j : {1, 4, 0, 2, 3})
+                    if ((index -= wing.ranks[j]) < 0) {
+                        type = j;
+                        break;
+                    }
+                order = wing.order;
+                int file = local % 5, row = local / 5;
+                double t = clock * 9 + k * .67, step = sin(t),
+                       z = (1 - lane) * 6.15 + (file - 2) * (order == 1 ? .91 : 1.08);
+                double x =
+                    -s * (front + row * 1.15 + (order == 2 ? abs(file - 2) * .35 : 0)) + .09 * step;
+                if (!wing.morale)
+                    x -= s * 8;
+                if (!siege && order == 0 && lane != 1) {
+                    x += s * .51 * (1 - march);
+                    z += (1 - lane) * .78 * (1 - march);
+                }
+                if (!siege && side == player && lane == engagement.selected && row == 0)
+                    block(x, .028, z, 1.28, .031, 1.02, 0xffd36d);
                 double lunge = (1 - march) * pulse * (order == 2 ? .48 : .22);
                 x += s * lunge;
                 if (row == 0 && march == 0 && pulse > .6) {
@@ -176,14 +205,14 @@ struct Field {
                 }
                 double bob = .045 * abs(step), stride = step * (march > .01 ? .23 : .07);
                 block(x + .18, .012, z + .09, .98, .014, .61, 0x605e40);
-                int type = g.typeAt(side, k, b.men[side]);
+
                 bool mounted = type == 3 || (type == 4 && side <= 1),
                      bow = type == 2 || (type == 4 && (side == 1 || side == 5));
                 C trim[] = {0xffd468, 0xf6d598, 0xf2f0db, 0x563027, 0xffdb51, 0xd4e0ea};
                 C helm[] = {0xb9c2ca, 0x844b30, 0x82919e, 0x65342b, 0xf2bc59, 0x65727a};
                 double lift = mounted ? .68 : 0;
                 if (mounted) {
-                    x -= s * (row * .47 - 1);
+                    x -= s * (row * .29 + .26);
                     z *= 1.14;
                     C horse = k % 3 ? 0x70442c : 0xb18a61;
                     block(x, .72 + bob, z, 1.42, .61, .57, horse, .9);
@@ -251,10 +280,13 @@ struct Field {
                           .14, 0xe2e4d7, side == 2 ? .96 : .03, lean * .18);
                 }
             }
-            if (b.time > 1 && b.men[side] > 15 &&
-                (g.ops.army[side].men[2] || ((side == 5 || side == 1) && g.ops.army[side].men[4])))
+            if (clock > 1 && b.men[side] > 15 &&
+                any_of(engagement.sides[side].wings.begin(), engagement.sides[side].wings.end(),
+                       [side](auto& wing) {
+                           return wing.ranks[2] || ((side == 5 || side == 1) && wing.ranks[4]);
+                       }))
                 for (int arrow = 0; arrow < 13; arrow++) {
-                    double t = fmod(.56 * b.time + arrow * .078, 1.);
+                    double t = fmod(.56 * clock + arrow * .078, 1.);
                     double x = s * (2 * t - 1) * (front + 4), z = arrow - 6;
                     block(x, 1.3 + 18 * t * (1 - t), z, .09, .38, .08, 0x3f261c, 1,
                           s * (t < .5 ? .7 : -.7));
@@ -265,7 +297,7 @@ struct Field {
                     block(x, 0, z, .09, 4.35, .09, 0x413221);
                     block(x, 4.3, z, .21, .33, .21, 0xfbc45d, 0);
                     for (int j = 0; j < 10; j++) {
-                        double dz = .15 * sin(b.time * 4 + j * .44);
+                        double dz = .15 * sin(clock * 4 + j * .44);
                         block(x - s * (.1 + j * .21), 3.02 + .03 * j, z + dz, .23, 1.14 - .03 * j,
                               .085, j == 1 || j == 8 ? 0xffcc63 : cloth);
                         if (j >= 3 && j <= 6)

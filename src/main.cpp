@@ -519,7 +519,7 @@ struct UI {
                 timer.fraction = 0;
                 timer.paused = true;
                 drag = false;
-                halt = false;
+                halt = game.b.land && game.clash.siege;
                 if (game.b.land) {
                     sel = game.b.land;
                     dirty = true;
@@ -538,36 +538,7 @@ struct UI {
         auto& b = game.b;
         field.draw(b, player, game.enemy, w, game);
         precipitation(game.climate(w, b.land - 1));
-        box(0, 0, W, 121, bg, 242);
-        box(0, 120, W, 2, gold);
-        text(720, 16, w.lands[b.land - 1].name, 26, gold, 1, true);
-        text(720, 64, b.attacker == player ? "Вторжение" : "Оборона земель", 17, ink, 1);
-        string orders[] = {"Охват", "Щиты", "Натиск"};
-        for (int i : {player, game.enemy}) {
-            int x = 37 + 1015 * (i != player);
-            text(x, 13, w.states[i].name + (player == i ? "   /   ВЫ" : ""), 18, ink, 0, true);
-            text(x, 49,
-                 to_string(b.men[i]) + " воинов    •    дух " + to_string(b.spirit[i]) +
-                     "%    •    " + orders[i == player ? b.order : b.enemyOrder],
-                 16, ink);
-            box(x, 86, 350, 8, line);
-            box(x, 86, 350 * b.spirit[i] / 100, 8, w.states[i].color);
-        }
-        box(0, 792, W, 138, bg, 245);
-        text(720, 802, "Охват бьёт натиск   •   Щиты держат охват   •   Натиск ломает щиты", 17,
-             gold, 1);
-        button(30, 840, 180, 44, halt ? "Продолжить" : "Пауза", [this] { halt = !halt; });
-        for (int i = 0; i < 3; i++)
-            button(
-                357 + i * 245, 840, 230, 44, to_string(i + 1) + "   " + orders[i],
-                [this, i] { game.b.order = i; }, b.order == i, 18);
-        button(1225, 840, 180, 44, "Отступить", [this] {
-            game.finish(w, game.enemy);
-            beginCapture();
-            dirty = true;
-        });
-        text(720, 895, "Q / E — поворот     •     Колесо — масштаб     •     Пробел — пауза", 15,
-             dim, 1);
+#include "tactical.inc"
     }
     void popup() {
         buttons.clear();
@@ -631,9 +602,23 @@ struct UI {
             text(720, 351, g.report, 24, ink, 1);
             for (int i : {player, g.enemy})
                 text(720, 435 + 52 * (i != player),
-                     w.states[i].name + "    •    потери " + to_string(b.initial[i] - g.troops[i]) +
-                         "    •    в строю " + to_string(g.troops[i]),
+                     w.states[i].name + "    •    потери " + to_string(b.initial[i] - b.men[i]) +
+                         "    •    в строю " + to_string(b.men[i]),
                      20, ink, 1);
+            if (!g.finished && g.clash.sides[player].wings[1].initial > 0) {
+                string names[] = {"Левый фланг", "Центр", "Правый фланг"};
+                for (int j = 0; j < 3; j++) {
+                    auto& wing = g.clash.sides[player].wings[j];
+                    int x = 465 + 255 * j;
+                    text(x, 547,
+                         names[j] + "    " + to_string(wing.count()) + " / " +
+                             to_string(wing.initial),
+                         16, wing.morale ? green : 0xe08163, 1);
+                    box(x - 97, 575, 194, 5, line);
+                    box(x - 97, 575, 194 * wing.count() / max(1, wing.initial), 5,
+                        wing.morale ? green : 0xe08163);
+                }
+            }
             button(
                 528, 616, 384, 52,
                 g.finished ? "Главное меню"
@@ -654,10 +639,18 @@ struct UI {
         auto& g = game;
         int a = g.war ? g.enemy : p.owner;
         box(1108, 495, 303, 1, line);
-        text(1108, 512, "Дружина  " + to_string(g.troops[player]) + " / 240", 19, gold, 0, true);
+        text(1108, 512,
+             string(g.commandSecond ? "II" : "I") + " армия   " +
+                 to_string(g.fieldSize(player, g.commandSecond)) + " из " +
+                 to_string(g.troops[player]),
+             16, gold, 0, true);
+        if (g.second.pos)
+            button(
+                1350, 505, 60, 36, g.commandSecond ? "→ I" : "→ II",
+                [this] { game.commandSecond = !game.commandSecond; }, false, 15);
         text(1108, 548,
              "Жалованье " + to_string(g.wagesFor(player)) + "   •   Провиант " +
-                 to_string(g.ops.army[player].food),
+                 to_string(g.commandSecond ? g.second.food : g.ops.army[player].food),
              16, dim);
         button(1108, 584, 184, 40, "Армия и набор", [this] { openPanel(10); }, false, 17);
         button(1299, 584, 112, 40, "Обоз", [this] { openPanel(11); });
@@ -696,17 +689,17 @@ struct UI {
                 1108, 688, 303, 40, g.offer ? "Предложение мира" : "Мирный договор",
                 [this] { council(8); }, g.offer > 0);
         }
-        auto& f = g.ops.army[player];
+        auto& f = g.commandSecond ? g.second : g.ops.army[player];
         string hint = "Выберите землю для похода";
-        if (g.moving(player)) {
+        if (g.commandSecond ? g.marchingSecond() : g.moving(player)) {
             for (auto& c : g.ops.columns)
-                if (!c.kind && c.side == player && !c.route.empty())
+                if (c.kind == (g.commandSecond ? 3 : 0) && c.side == player && !c.route.empty())
                     hint = "Марш • " + w.lands[c.route.back() - 1].name;
         } else if (f.training >= 0)
             hint = "Учения • ещё " + to_string(f.until - w.elapsed) + " дн.";
         else if (sel == f.pos)
             hint = "Армия здесь • " + p.name;
-        else if (g.incoming())
+        else if (!g.commandSecond && g.incoming())
             hint = "Ждём ещё " + to_string(g.incoming()) + " бойцов";
         else if (p.owner == player || (g.war && p.owner == g.enemy)) {
             if (p.owner != player && find(g.held.begin(), g.held.end(), p.id) != g.held.end())
@@ -718,8 +711,10 @@ struct UI {
             else {
                 button(
                     1108, 751, 303, 49,
-                    p.owner == player ? "Переместить армию"
-                                      : "В поход   •   " + to_string(g.marchCost()) + " зол.",
+                    p.owner == player
+                        ? "Переместить армию"
+                        : string(g.fort(w, sel) ? "В осаду   •   " : "В поход   •   ") +
+                              to_string(g.marchCost()) + " зол.",
                     [this] { marchOrder(); }, true, 17);
                 hint = "";
             }
@@ -1023,7 +1018,9 @@ struct UI {
                     if (k == SDLK_SPACE && !e.key.repeat)
                         halt = !halt;
                     if (k >= SDLK_1 && k <= SDLK_3)
-                        game.b.order = k - SDLK_1;
+                        game.issue(k - SDLK_1);
+                    if (!game.clash.siege && k == SDLK_TAB && !e.key.repeat)
+                        game.clash.selected = (game.clash.selected + 1) % 4;
                     if (k == SDLK_q || k == SDLK_e)
                         field.angle += (k == SDLK_q ? -.12 : .12);
                 }
@@ -1170,11 +1167,12 @@ void test_ui(UI& u) {
         u.update(1);
     }
     require(u.game.b.land == 9);
+    u.halt = false;
     u.update(2.5);
     u.frame();
     snap("battle.bmp");
     u.click(660, 863);
-    require(u.game.b.order == 1);
+    require((u.game.clash.siege ? u.game.clash.method : u.game.b.order) == 1);
     u.update(3);
     u.frame();
     snap("melee.bmp");
@@ -1503,6 +1501,61 @@ void test_ui(UI& u) {
     u.saveSlot(3);
     u.restore(3);
     require(u.game.wards[6].lots[34].kind == borough::Hospital);
+    u.start(0);
+    u.sel = 8;
+    u.openPanel(10);
+    u.frame();
+    u.click(405, 666);
+    require(u.game.second.pos == 7 && u.game.commandSecond);
+    u.frame();
+    u.click(785, 800);
+    require(u.game.palisades[7]);
+    u.frame();
+    snap("council09.bmp");
+    u.click(1200, 164);
+    u.frame();
+    u.click(1180, 772);
+    require(u.game.marchingSecond() && !u.game.moving(0));
+    u.update(2);
+    u.frame();
+    snap("armies.bmp");
+    u.start(0);
+    u.sel = 9;
+    require(u.game.declare(u.w, 1));
+    u.game.palisades[8] = true;
+    u.game.towns[8].stock[0] = 58;
+    require(u.game.invade(u.w, 0, 9) && u.game.clash.siege);
+    u.field.angle = .86;
+    u.field.dist = 46;
+    u.update(3.2);
+    u.frame();
+    u.click(922, 860);
+    require(u.game.clash.method == 2);
+    u.update(2.2);
+    u.frame();
+    snap("siege.bmp");
+    u.saveSlot(2);
+    u.restore(2);
+    require(u.game.clash.siege && u.game.clash.method == 2 && u.halt);
+    u.frame();
+    u.click(101, 856);
+    require(!u.halt);
+    for (int j = 0; j < 20 && u.game.clash.siege; j++)
+        u.update(1);
+    require(u.game.b.land && !u.game.clash.siege);
+    u.frame();
+    u.click(528, 735);
+    u.frame();
+    u.click(680, 860);
+    require(u.game.clash.sides[0].wings[1].order == 1 && u.game.clash.sides[0].wings[2].order == 0);
+    u.update(5.7);
+    u.frame();
+    snap("front.bmp");
+    u.click(248, 858);
+    require(!u.game.b.land && !u.game.report.empty());
+    u.update(6);
+    u.frame();
+    snap("losses.bmp");
     cout << "Interface OK\n";
 }
 int main(int argc, char** argv) {

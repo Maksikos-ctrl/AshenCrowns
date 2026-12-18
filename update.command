@@ -2,9 +2,9 @@
 set -eu
 cd "$(dirname "$0")"
 target="${1:-$HOME/Desktop/Programming/Cpp/AshenCrowns}"
-if [[ ! -f "$target/src/lineage.cpp" || ! -f "$target/data/diseases.json" ||
+if [[ ! -f "$target/src/borough.cpp" || ! -f "$target/data/buildings.json" ||
       ! -f "$target/CMakeLists.txt" ]] || ! grep -q 'project(AshenCrowns' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 0.7. Укажите его папку первым аргументом."
+    echo "Не найден проект Ashen Crowns 0.8. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -13,12 +13,57 @@ if [[ "$target" == "$(pwd -P)" ]]; then
     exit 1
 fi
 files=(
-    CMakeLists.txt README.md docs/GAMEPLAY.ru.md .clang-format update.command
-    data/buildings.json src/main.cpp src/campaign.cpp src/campaign.hpp src/field.hpp
-    src/settlement.inc src/save.cpp src/court.inc src/palace.inc src/economy.cpp
-    src/lineage.cpp src/borough.cpp src/borough.hpp src/quarter.inc src/planner.inc
-    tests/borough.cpp screenshots/borough.png screenshots/extension.png screenshots/sites.png
-    screenshots/quarter.png
+    CMakeLists.txt
+    README.md
+    docs/GAMEPLAY.ru.md
+    play-windows.cmd
+    screenshots/accounts.png
+    screenshots/armies.png
+    screenshots/army.png
+    screenshots/attack.png
+    screenshots/battle.png
+    screenshots/budget.png
+    screenshots/caravan.png
+    screenshots/council09.png
+    screenshots/event.png
+    screenshots/front.png
+    screenshots/frost.png
+    screenshots/home.png
+    screenshots/incoming.png
+    screenshots/losses.png
+    screenshots/map.png
+    screenshots/march.png
+    screenshots/melee.png
+    screenshots/menu.png
+    screenshots/ruler.png
+    screenshots/siege.png
+    screenshots/steppe.png
+    screenshots/succession.png
+    screenshots/terrain.png
+    screenshots/town.png
+    screenshots/treaty.png
+    screenshots/troops0.png
+    screenshots/troops1.png
+    screenshots/troops2.png
+    screenshots/troops3.png
+    screenshots/troops4.png
+    screenshots/troops5.png
+    screenshots/war.png
+    screenshots/winter.png
+    src/army.inc
+    src/campaign.cpp
+    src/campaign.hpp
+    src/field.hpp
+    src/main.cpp
+    src/march.cpp
+    src/palace.inc
+    src/realms.cpp
+    src/save.cpp
+    src/siege.inc
+    src/tactical.inc
+    src/warfare.cpp
+    tests/warfare.cpp
+    update.command
 )
 for tool in cmake ctest; do
     command -v "$tool" >/dev/null || { echo "Не найден $tool. В macOS выполните brew install cmake sdl2"; exit 1; }

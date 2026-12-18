@@ -21,16 +21,29 @@ void routes() {
                 box(x + j, y + 3, 4, 4, gold);
         } else {
             box(x - 9, y - 8, 19, 17, c);
-            text(x, y - 10, kind ? "+" : "⚔", 15, ink, 1);
+            text(x, y - 10, kind == 3 ? "II" : kind ? "+" : a == player ? "I" : "⚔", 15, ink, 1);
         }
-        if (a == player && !kind) {
+        if (a == player && (kind == 0 || kind == 3)) {
             box(x - 16, y + 13, 33, 16, bg);
-            text(x, y + 12, to_string(game.troops[a]), 12, gold, 1);
+            text(x, y + 12, to_string(game.fieldSize(a, kind == 3)), 12, gold, 1);
         }
     };
     for (int a = 0; a < 6; a++)
         if (w.states[a].capital && game.ops.army[a].pos && !game.moving(a))
             marker(point(game.ops.army[a].pos), a, 0);
+    if (game.second.pos && !game.marchingSecond()) {
+        auto pos = point(game.second.pos);
+        pos.x -= 39;
+        marker(pos, player, 3);
+    }
+    for (auto& p : w.lands)
+        if (game.palisades[p.id - 1]) {
+            auto pos = point(p.id);
+            int x = pos.x - 22, y = pos.y + 37;
+            box(x - 8, y, 17, 7, 0x563826);
+            for (int k = -1; k <= 1; k++)
+                box(x + k * 6 - 2, y - 4, 4, 11, gold);
+        }
     for (auto& c : game.ops.columns)
         if (!c.route.empty()) {
             auto last = point(c.from), dest = point(c.route.front());
@@ -54,12 +67,19 @@ void routes() {
             }
             if (c.kind == 2)
                 cur.x -= 23;
+            if (c.kind == 3) {
+                int delta = cur.y < T + 96 ? 64 : -52;
+                for (int k = 0; k < abs(delta); k += 5)
+                    box(cur.x, cur.y + (delta < 0 ? -k : k), 2, 3, gold);
+                cur.y += delta;
+            }
             marker(cur, c.side, c.kind);
             if (c.side == player || (!c.kind && c.type && game.war && c.side == game.enemy)) {
                 int days = c.left;
                 for (size_t j = 1; j < c.route.size(); j++) {
                     days += game.travelDays(w, c.route[j]);
                 }
+
                 box(cur.x - 17, cur.y - 30, 36, 17, bg);
                 text(cur.x, cur.y - 30, to_string(days) + " д.", 12,
                      c.side == player ? gold : 0xff9876, 1);
@@ -67,7 +87,7 @@ void routes() {
         }
 }
 void marchOrder() {
-    if (game.march(w, player, sel)) {
+    if (game.march(w, player, sel, game.commandSecond)) {
         timer.paused = false;
         panel = 0;
         drag = false;
@@ -84,10 +104,10 @@ void barracks() {
     auto& g = game;
     auto& f = g.ops.army[player];
     auto& state = w.states[player];
-    text(146, 101, "Военный совет", 32, gold, 0, true);
+    text(146, 101, "Военный совет   /   I армия", 32, gold, 0, true);
     text(145, 155,
-         w.lands[f.pos - 1].name + "    /    " + to_string(g.troops[player]) + " в строю    +    " +
-             to_string(g.incoming()) + " в пути",
+         w.lands[f.pos - 1].name + "    /    " + to_string(g.fieldSize(player)) +
+             " в строю    +    " + to_string(g.incoming()) + " в пути",
          18);
     text(686, 110,
          "Запас  " + to_string(f.food) + " / 60     •     Казна  " + to_string(state.gold) +
@@ -145,26 +165,63 @@ void barracks() {
               : wait > 0                           ? "ещё " + to_string(wait) + " дн."
                                                    : string("доступен")),
          18, gold);
-    text(146, 635,
-         "Селяне начинают с уровня 1, профессионалы с уровня 2. Учения дают 50 "
-         "опыта. После боя опыт получают выжившие.",
-         16, dim);
-    text(146, 667,
-         "Щиты усиливают копья, охват — конницу, натиск — гвардию. Лучники "
-         "сильнее в лесах. Римские цифры — нужный уровень.",
-         16, dim);
+    button(
+        145, 644, 188, 47, "I   Главная",
+        [this] {
+            game.commandSecond = false;
+            msg = "Приказы на карте получает I армия.";
+        },
+        !g.commandSecond);
+    if (g.second.pos) {
+        button(
+            345, 644, 205, 47, "II   " + to_string(g.fieldSize(player, true)) + " воинов",
+            [this] {
+                game.commandSecond = true;
+                msg = "Приказы на карте получает II армия.";
+            },
+            g.commandSecond);
+        button(562, 644, 201, 47, "Объединить", [this] {
+            msg = game.mergeArmy(w) ? "Армии объединены."
+                                    : "Обе армии должны стоять в одной земле без учений.";
+        });
+        string location = w.lands[g.second.pos - 1].name;
+        for (auto& c : g.ops.columns)
+            if (c.kind == 3 && !c.route.empty())
+                location = "→ " + w.lands[c.route.back() - 1].name;
+        text(783, 650, "II   " + location + "    •    Провиант " + to_string(g.second.food), 16,
+             ink);
+        string roster;
+        for (int k = 0; k < 5; k++)
+            roster += to_string(g.second.men[k]) + (k == 4 ? "" : "  /  ");
+        text(783, 674, "Состав по строкам    " + roster, 14, dim);
+    } else {
+        button(345, 644, 268, 47, "Разделить армию", [this] {
+            msg = game.splitArmy(w)
+                      ? "II армия выбрана для приказов на карте."
+                      : "Нужно 40 бойцов на своей земле. Завершите марш, сбор и учения.";
+        });
+        text(639, 658, "Раздел поровну   •   наём и учения остаются в I армии", 16, dim);
+    }
     text(147, 713,
          msg.empty() ? "Набирайте бойцов в разных землях. Каждый город даёт 10 "
                        "человек раз в 20 дней."
                      : msg,
          17, green);
     button(145, 775, 265, 50, "Найти армию", [this] {
-        sel = game.ops.army[player].pos;
+        sel = game.commandSecond ? game.second.pos : game.ops.army[player].pos;
         reset();
         dirty = true;
         panel = 0;
     });
-    button(422, 775, 266, 50, "Караваны", [this] { openPanel(11); });
+    button(422, 775, 175, 50, "Караваны", [this] { openPanel(11); });
+    if (w.lands[sel - 1].owner == player && !g.fort(w, sel))
+        button(611, 775, 385, 50, "Частокол    90 зол.  /  8 дерева", [this] {
+            msg = game.fortify(w, sel) ? "На подступах к городу выстроен частокол."
+                                       : "Нужны свободная земля, 90 монет и 8 дерева.";
+        });
+    else
+        text(801, 789, g.fort(w, sel) ? "Укреплено   •   осада" : "Полевая битва", 17, gold, 1);
+
     button(
         1012, 775, 280, 50, "К карте и ходу времени",
         [this] {
