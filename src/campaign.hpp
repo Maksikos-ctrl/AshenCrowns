@@ -1,5 +1,6 @@
 #pragma once
 #include "world.hpp"
+#include "borough.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -83,6 +84,18 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    std::vector<borough::Plan> plans;
+    std::array<borough::Ward, 60> wards;
+    void foundWards();
+    void workSites(World&);
+    void runWard(World&, int);
+    borough::Report inspectWard(const World&, int) const;
+    std::string checkBuild(const World&, int, int, int, int) const;
+    std::string develop(World&, int, int, int, int);
+    bool staffSite(const World&, int, int, int);
+    bool hasClinic(int) const;
+    void governor(World&, int);
+
     Lineage line;
     std::vector<Illness> diseases;
     void initLine(World&);

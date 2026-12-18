@@ -1,6 +1,6 @@
 double focusX = 0, focusZ = 0, tilt = .53;
 void town(const Town& t, const Province& p, C flag, C old, double time, double capture, Climate sky,
-          int month) {
+          int month, const borough::Ward& ward) {
     bool winter = sky.snow >= 43;
     bool autumn = month >= 9 && month <= 11;
     fill(depth.begin(), depth.end(), 0);
@@ -39,12 +39,12 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
              {x - w / 2, y, z + d / 2}, c);
     };
     slab(0, 0, 3.8, 96, 0xbe9d6c);
-    slab(0, 0, 96, 3.6, 0xc0a276);
+    slab(13.5, 0, 69, 3.6, 0xc0a276);
     slab(0, 0, 10, 9, 0xcbb488, .04);
     slab(0, 0, 3.1, 96, 0xd3b77f, .03);
     for (int j = 0; j < (p.terrain == "Леса" ? 390 : p.terrain == "Степь" ? 43 : 215); j++) {
         double x = int(gen() % 77) - 38, z = int(gen() % 76) - 38;
-        if ((coast && z >= 16) || (abs(x) < 19 && abs(z) < 16))
+        if ((x < -18 && abs(z) < 17) || (coast && z >= 16) || (abs(x) < 19 && abs(z) < 16))
             continue;
         if (min(abs(x), abs(z)) < 3)
             continue;
@@ -294,6 +294,7 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
               j == 1 || j == 12              ? 0xffdb76
               : capture >= 0 && capture < .5 ? old
                                              : flag);
+    quarterLots(ward, -35, time, flag, sky, -1, -1);
     SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
     SDL_RenderCopy(r, tex, nullptr, nullptr);
 }

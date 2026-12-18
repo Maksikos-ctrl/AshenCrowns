@@ -126,11 +126,13 @@ void Campaign::settle(World& w) {
             }
             t.stock[k] = clamp(amount, 0, 100);
         }
-        t.revenue = revenue(w, i);
+        runWard(w, i);
+        t.revenue = revenue(w, i) + wards[i].surplus;
         fees[a] += t.revenue;
         w.states[a].gold += t.revenue;
         if (t.ruin)
             t.ruin--;
+        governor(w, i);
         if (a != player && w.states[a].gold > 350 && w.month % 2 == 0)
             build(w, i, t.stock[0] < 15 ? 0 : (i + w.month / 2) % 3);
     }

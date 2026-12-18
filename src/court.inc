@@ -300,7 +300,7 @@ void dashboard() {
         text(1024, 302, mine ? "СДЕЛКИ ПО 5 ЕДИНИЦ" : "ЦЕНА ЗА ЕДИНИЦУ", 14, dim, 1);
         for (int k = 0; k < 3; k++) {
             int y = 340 + k * 56;
-            int net = g.flow(w, i, k);
+            int net = g.flow(w, i, k) + g.inspectWard(w, i).delta[k];
             text(195, y, goods[k], 19);
             text(376, y, to_string(t.stock[k]), 19);
             text(520, y, num(net), 19, net < 0 ? 0xffa884 : green);
@@ -320,7 +320,9 @@ void dashboard() {
                 text(1024, y, to_string(g.price(w, i, k)) + " зол.", 18, ink, 1);
         }
         box(195, 508, 1050, 1, line);
-        text(195, 530, "Строительство", 23, gold, 0, true);
+        button(
+            195, 521, 327, 48, mine ? "Квартал   •   Строить в 3D" : "Квартал   •   Осмотреть",
+            [this] { openWard(); }, true, 18);
         text(1242, 536, "30 дней   •   5 дерева и 3 железа со склада", 16, dim, 2);
         for (int k = 0; k < 3; k++) {
             int x = 195 + 355 * k;

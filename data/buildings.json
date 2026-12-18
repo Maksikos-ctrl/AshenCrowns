@@ -1,0 +1,14 @@
+[
+    {"name":"Дорога","job":"","gold":4,"wood":0,"iron":0,"days":0,"capacity":0,"effect":"Соединяет участки с восточным въездом"},
+    {"name":"Жилой дом","job":"","gold":40,"wood":4,"iron":0,"days":10,"capacity":0,"effect":"Жильё для 4 семей, ещё 2 бригады"},
+    {"name":"Поле","job":"Земледельцы","gold":35,"wood":2,"iron":0,"days":9,"capacity":2,"effect":"+5 зерна, в снегу +2"},
+    {"name":"Лесопилка","job":"Лесорубы","gold":50,"wood":2,"iron":1,"days":12,"capacity":2,"effect":"+4 дерева, в лесу +6"},
+    {"name":"Рудник","job":"Рудокопы","gold":75,"wood":4,"iron":1,"days":16,"capacity":2,"effect":"+3 железа, в горах +5"},
+    {"name":"Мельница","job":"Мельники","gold":55,"wood":4,"iron":1,"days":14,"capacity":2,"effect":"3 зерна дают 4 муки"},
+    {"name":"Пекарня","job":"Пекари","gold":60,"wood":3,"iron":1,"days":12,"capacity":2,"effect":"4 муки и 1 дерево дают 8 хлеба"},
+    {"name":"Кузня","job":"Кузнецы","gold":85,"wood":4,"iron":3,"days":18,"capacity":2,"effect":"3 железа и 2 дерева дают 2 инструмента"},
+    {"name":"Торжище","job":"Купцы","gold":65,"wood":4,"iron":1,"days":15,"capacity":2,"effect":"4 хлеба или 1 инструмент дают 14 зол."},
+    {"name":"Колодец","job":"","gold":30,"wood":2,"iron":1,"days":7,"capacity":0,"effect":"Вода ещё для 8 семей"},
+    {"name":"Лазарет","job":"Лекари","gold":100,"wood":6,"iron":2,"days":21,"capacity":1,"effect":"Вдвое снижает потери от болезней"},
+    {"name":"Таверна","job":"Трактирщики","gold":70,"wood":4,"iron":1,"days":12,"capacity":1,"effect":"2 хлеба дают 5 зол. и +12 настроения"}
+]

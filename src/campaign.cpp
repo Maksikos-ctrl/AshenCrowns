@@ -6,6 +6,17 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    for (auto& d : J::parse(ifstream("data/buildings.json"))) {
+        borough::Plan p{d.at("name"), d.at("job"),  d.at("gold"),     d.at("wood"),
+                        d.at("iron"), d.at("days"), d.at("capacity"), d.at("effect")};
+        if (p.gold < 0 || p.wood < 0 || p.iron < 0 || p.days < 0 ||
+            (plans.empty() != (p.days == 0)) || p.capacity < 0 || p.capacity > 2)
+            throw runtime_error("Проверьте параметры строительства");
+        plans.push_back(p);
+    }
+    if (plans.size() != borough::Count)
+        throw runtime_error("Проверьте перечень построек");
+    foundWards();
     for (auto& d : J::parse(ifstream("data/diseases.json")))
         diseases.push_back({d.at("name"), d.at("days"), d.at("loss"), d.at("fatal"), d.at("spread"),
                             d.at("penalty")});
@@ -121,6 +132,7 @@ void Campaign::day(World& w) {
     if (b.land || event >= 0 || finished || !report.empty())
         return;
     w.tick();
+    workSites(w);
     daily(w);
     politics(w);
     family(w);

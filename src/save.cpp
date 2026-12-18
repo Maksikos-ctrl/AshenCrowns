@@ -35,6 +35,10 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Lineage, people, throne, choices, reign, plac
                                    threat, casualties, lastLoss, expenses, opening, history, herald)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Leader, name, title, power, gold, troops, age, trait, talent,
                                    skills)
+namespace borough {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Lot, kind, until, staff)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Ward, lots, flour, bread, tools, mood, surplus, unrest)
+} // namespace borough
 void saveGame(const string& file, const World& w, const Campaign& g, const ViewState& v) {
     auto dir = filesystem::path(file).parent_path();
     if (!dir.empty())
@@ -43,9 +47,9 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 7},        {"line", g.line}, {"leaders", g.leaders},
-              {"operations", g.ops}, {"title", title}, {"world", w},
-              {"campaign", g},       {"view", v},      {"rng", gen.str()}};
+    J data = {{"version", 8},        {"wards", g.wards}, {"line", g.line}, {"leaders", g.leaders},
+              {"operations", g.ops}, {"title", title},   {"world", w},     {"campaign", g},
+              {"view", v},           {"rng", gen.str()}};
     string tmp = file + ".tmp";
     ofstream out(tmp);
     out.exceptions(ios::badbit | ios::failbit);
@@ -54,7 +58,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     if (filesystem::exists(file)) {
         auto old = J::parse(ifstream(file), nullptr, false);
         if (old.is_object() && old.contains("version") &&
-            (old["version"] == 5 || old["version"] == 6)) {
+            (old["version"] == 5 || old["version"] == 6 || old["version"] == 7)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(name))
                 filesystem::copy_file(file, name);
@@ -78,7 +82,8 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         if (!pass)
             throw runtime_error("Сохранение повреждено");
     };
-    check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7);
+    check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
+          data.at("version") == 8);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -141,7 +146,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         copy_n(g.near[i], 61, temp.near[i]);
     if (data.at("version") == 5)
         temp.deploy(world);
-    if (data.at("version") == 7) {
+    if (data.at("version") >= 7) {
         data.at("line").get_to(temp.line);
         data.at("leaders").get_to(temp.leaders);
         auto& z = temp.line;
@@ -160,6 +165,14 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         temp.refresh(world);
     } else
         temp.initLine(world);
+    if (data.at("version") == 8) {
+        check(data.at("wards").is_array() && data.at("wards").size() == 60);
+        for (const auto& ward : data.at("wards"))
+            check(ward.at("lots").is_array() && ward.at("lots").size() == borough::cells);
+        data.at("wards").get_to(temp.wards);
+        for (auto& ward : temp.wards)
+            check(borough::valid(ward, temp.plans));
+    }
     w = move(world);
     g = move(temp);
     v = view;

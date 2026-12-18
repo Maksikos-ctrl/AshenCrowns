@@ -2,9 +2,21 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-0.7-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-0.8-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 0.8 · Living Lands
+
+![The western district of a town](screenshots/borough.png)
+
+A mill can turn three sacks of grain into four sacks of flour. Put a bakery next door, assign a crew and supply wood to bake eight loaves. Families eat first. A market can sell surplus bread, or you can keep it for the next cold spell by moving the merchants to a different job.
+
+Open **Городок → Квартал** to lay roads and place buildings on 49 plots in each province. The construction view and the village camera show the same sites. Roads must connect to the eastern gate. Balance the workforce, household needs and the cost of expanding. A staffed infirmary helps during epidemics.
+
+| Work in progress | Walking through the district |
+| --- | --- |
+| ![Foundations and timers](screenshots/sites.png) | ![Built district](screenshots/extension.png) |
 
 ![Campaign map](screenshots/map.png)
 
@@ -26,7 +38,7 @@ Ashen Crowns is a single-player strategy game set on an original fictional conti
 
 ## Build and run
 
-Requirements: a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). The game interface is currently in Russian.
+The game requires a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). The game interface is currently in Russian.
 
 ### macOS (Homebrew)
 
@@ -50,14 +62,19 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
+### Upgrade a 0.7 checkout
+
+Close the game. From the extracted **0.8** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | Space | Pause / resume |
-| Esc | Return to menu |
+| Esc | Close the current panel or open the menu |
 | F5 / F9 | Quick save / load |
 | M | Toggle music |
+| Left / right click | Place or inspect a building / cancel placement |
 | WASD | Move settlement camera |
 | Q / E | Rotate camera |
 | Mouse wheel | Zoom |
@@ -83,11 +100,11 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-The seven test suites cover economy, campaign, towns, realms, army movement, dynasty and interface. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Eight test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts and interface. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
-Version 0.7 is a playable prototype. AI battles are resolved strategically, each kingdom has one main field army, and settlements use procedural regional layouts rather than free building placement. Future work includes deeper production chains, tactical unit commands, sieges and a personal hero career.
+Version 0.8 is a playable prototype. Construction is limited to the western district. Households and crews represent groups of residents. AI rulers develop their capital districts using a fixed build order. Each kingdom has one main field army. Battles between AI rulers resolve on the campaign map.
 
 See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save compatibility and mechanics.
 

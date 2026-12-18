@@ -19,7 +19,14 @@ struct Field {
         auto f = [&](int n) { return min(255, int((n & 255) * k)); };
         return f(c >> 16) * 65536 + f(c >> 8) * 256 + f(c);
     }
+    bool blueprint = false;
     V project(V a) {
+        if (blueprint) {
+            double x = a.x * cs - a.z * sn, z = a.x * sn + a.z * cs;
+            return {(districtX + scale * x) * width / W,
+                    (districtY - scale * (up * z + forward * a.y)) * height / H,
+                    100. - forward * z + up * a.y};
+        }
         a.x -= focusX;
         a.z -= focusZ;
         double x = a.x * cs - a.z * sn, z = a.x * sn + a.z * cs;
@@ -72,6 +79,7 @@ struct Field {
         face(1, 3, 7, 5, .96);
         face(4, 5, 7, 6, 1.18);
     }
+#include "quarter.inc"
 #include "settlement.inc"
     void draw(const Battle& b, int player, int enemy, const World& w, const Campaign& g) {
         auto& land = w.lands.at(b.land - 1);

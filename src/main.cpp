@@ -294,6 +294,7 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        resumeWard = false;
         selecting = false;
         demands.clear();
         w = World(seed);
@@ -351,6 +352,7 @@ struct UI {
 #include "army.inc"
 #include "legacy.inc"
 #include "palace.inc"
+#include "planner.inc"
     void menuview() {
         if (!selecting) {
             home();
@@ -409,7 +411,8 @@ struct UI {
         auto& t = game.towns[sel - 1];
         field.town(t, p, w.states[capture ? game.victor : p.owner].color,
                    capture ? w.states[game.oldOwner].color : 0, moment,
-                   capture ? min(1., cinema / 4.) : -1, game.climate(w, sel - 1), w.month);
+                   capture ? min(1., cinema / 4.) : -1, game.climate(w, sel - 1), w.month,
+                   game.wards[sel - 1]);
         precipitation(game.climate(w, sel - 1));
         box(0, 0, W, 92, bg, 243);
         box(0, 92, W, 2, gold);
@@ -436,6 +439,7 @@ struct UI {
                  "WASD — движение    •    Q / E — поворот    •    Колесо — масштаб   "
                  " •    ↑ ↓ — наклон",
                  17, ink);
+            button(856, 866, 199, 46, "Квартал", [this] { openWard(); });
             text(1405, 874,
                  "Поля " + to_string(t.level[0]) + "    Лес " + to_string(t.level[1]) +
                      "    Кузница " + to_string(t.level[2]),
@@ -471,12 +475,12 @@ struct UI {
             double v = dt * 13, dx = v * (keys[SDL_SCANCODE_D] - keys[SDL_SCANCODE_A]),
                    dz = v * (keys[SDL_SCANCODE_W] - keys[SDL_SCANCODE_S]);
             field.focusX =
-                clamp(field.focusX + cos(field.angle) * dx + sin(field.angle) * dz, -19., 19.);
+                clamp(field.focusX + cos(field.angle) * dx + sin(field.angle) * dz, -46., 19.);
             field.focusZ =
                 clamp(field.focusZ - sin(field.angle) * dx + cos(field.angle) * dz, -17., 17.);
             return;
         }
-        if (menu || modal())
+        if (menu || (modal() && panel != 17))
             return;
         if (game.b.land) {
             if (!halt)
@@ -490,6 +494,9 @@ struct UI {
         }
         if (timer.paused)
             return;
+        bool visiting = panel == 17;
+        if (visiting)
+            panel = 0;
         timer.fraction += dt * (1 << (timer.speed - 1));
         while (timer.fraction >= 1) {
             timer.fraction--;
@@ -519,6 +526,12 @@ struct UI {
                 }
                 break;
             }
+        }
+        if (visiting) {
+            if (game.event >= 0)
+                resumeWard = true;
+            else if (!modal() && !game.b.land)
+                panel = 17;
         }
     }
     void battleview() {
@@ -578,6 +591,10 @@ struct UI {
                         337, y, 766, 54, c.label,
                         [this, i] {
                             if (game.choose(w, i)) {
+                                if (resumeWard) {
+                                    panel = 17;
+                                    resumeWard = false;
+                                }
                                 timer.paused = false;
                                 if (game.offer >= 2)
                                     council(8);
@@ -720,6 +737,10 @@ struct UI {
                 bake();
             SDL_RenderCopy(r, atlas, nullptr, nullptr);
             menuview();
+            return;
+        }
+        if (panel == 17) {
+            planningView();
             return;
         }
         if (panel == 4 || cinema >= 0) {
@@ -914,6 +935,10 @@ struct UI {
                 fn();
                 return;
             }
+        if (!menu && panel == 17 && x < 1020 && y >= 90 && y < 754) {
+            selectLot(Field::lotAt(x, y, yaw));
+            return;
+        }
         if (!menu && !modal() && !game.b.land && pick(x, y)) {
             sel = pick(x, y);
             dirty = true;
@@ -950,6 +975,21 @@ struct UI {
             }
             if (k == SDLK_ESCAPE && panel == 8 && game.offer >= 2)
                 return;
+        }
+        if (!menu && panel == 17) {
+            if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_RIGHT) {
+                blueprintKind = dismantle = selectedLot = -1;
+                msg.clear();
+            }
+            if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+                auto k = e.key.keysym.sym;
+                if (k == SDLK_SPACE)
+                    timer.paused = !timer.paused;
+                if (k == SDLK_q || k == SDLK_e)
+                    yaw += k == SDLK_q ? -.392699 : .392699;
+                if (k == SDLK_ESCAPE)
+                    timer.paused = true;
+            }
         }
         if (cinema >= 0 || panel == 4) {
             if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) {
@@ -1396,6 +1436,73 @@ void test_ui(UI& u) {
     u.panel = 3;
     u.frame();
     snap("accounts.bmp");
+    u.start(0);
+    u.sel = 7;
+    u.openPanel(1);
+    u.frame();
+    u.click(285, 545);
+    require(u.panel == 17);
+    auto place = [&](int kind, int id) {
+        u.frame();
+        u.click(1110 + (kind % 2) * 189, 88 + (kind / 2) * 49);
+        u.frame();
+        auto pos = Field::lotCenter(id, u.yaw);
+        u.click(pos.x, pos.y);
+        require(u.game.wards[6].lots[id].kind == kind);
+    };
+    for (double a : {0., .51, 1.52, 2.4, 4.7})
+        for (int j = 0; j < 49; j++) {
+            auto pt = Field::lotCenter(j, a);
+            require(Field::lotAt(pt.x, pt.y, a) == j);
+        }
+    place(borough::Mill, 18);
+    place(borough::Bakery, 32);
+    place(borough::Well, 19);
+    u.frame();
+    snap("sites.bmp");
+    u.click(937, 880);
+    u.update(.75);
+    require(u.game.event >= 0 && u.panel == 0);
+    u.frame();
+    u.click(660, 452);
+    require(u.panel == 17 && !u.timer.paused);
+    u.update(.5);
+    require(u.game.wards[6].lots[18].staff == 1);
+    u.frame();
+    snap("quarter.bmp");
+    u.game.nextEvent = 2000;
+    u.w.states[0].gold = 5000;
+    u.game.towns[6].stock = {90, 90, 90};
+    place(borough::Road, 23);
+    place(borough::House, 16);
+    place(borough::Smith, 33);
+    place(borough::Market, 30);
+    u.update(1.25);
+    place(borough::Timber, 20);
+    place(borough::Hospital, 34);
+    place(borough::Road, 22);
+    place(borough::House, 15);
+    u.update(1.45);
+    u.timer.paused = true;
+    u.selectedLot = 18;
+    u.frame();
+    snap("borough.bmp");
+    u.click(1320, 470);
+    require(u.game.wards[6].lots[18].staff == 0);
+    u.frame();
+    u.click(1368, 470);
+    require(u.game.wards[6].lots[18].staff == 1);
+    u.frame();
+    u.click(230, 875);
+    require(u.panel == 4);
+    u.frame();
+    snap("extension.bmp");
+    u.frame();
+    u.click(931, 890);
+    require(u.panel == 17);
+    u.saveSlot(3);
+    u.restore(3);
+    require(u.game.wards[6].lots[34].kind == borough::Hospital);
     cout << "Interface OK\n";
 }
 int main(int argc, char** argv) {

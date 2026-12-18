@@ -148,7 +148,7 @@ int Campaign::income(const World& w) const {
     int sum = w.forecast(player) - wagesFor(player) - overhead();
     for (int i = 0; i < 60; i++)
         if (w.lands[i].owner == player)
-            sum += revenue(w, i);
+            sum += revenue(w, i) + inspectWard(w, i).profit;
     return sum;
 }
 void Campaign::account(World& w) {
@@ -458,6 +458,8 @@ void Campaign::seasons(World& w) {
              care = a == player && (line.medicine > day || office(4) >= 0);
         int loss =
             min(max(0, p.pop - 500), p.pop * ill.loss / 1000 / (sealed ? 2 : 1) / (care ? 2 : 1));
+        if (hasClinic(i))
+            loss /= 2;
         d.toll += loss;
         p.pop -= loss;
         if (a == player)
