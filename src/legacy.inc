@@ -4,19 +4,33 @@ void crown(int a, int x, int y, int size) {
     portrait(game.court[i].house, x, y, size, i);
 }
 void precipitation(const Climate& sky) {
+    if (sky.kind == 4) {
+        box(0, 0, W, H, 0xffac40, 23);
+        for (int j = 0; j < 140; j++)
+            box(int(fmod(j * 123.7 + moment * 54, W)),
+                int(H * .42 + fmod(j * 27 + 12 * sin(moment + j) + 21, H * .58)), 3, 2, 0xffe6af,
+                121);
+        return;
+    }
     if (sky.kind < 1 || sky.kind > 3)
         return;
     bool rain = sky.kind == 1;
-    int count = sky.kind == 3 ? 810 : 320;
+    int count = sky.storm ? 747 : sky.kind == 3 ? 990 : 389;
     for (int i = 1; i <= count; i++) {
-        double t = moment * (.75 + (i % 17) * .034);
-        int x = int(fmod(i * 373 + t * (sky.kind == 3 ? 330 : 57) + sin(i + t) * 16, W));
-        int y = int(fmod(i * 991 + t * (rain ? 580 : 102), H));
+        double depth = .54 + (i % 13) * .062;
+        double time = moment * depth;
+        int x = int(fmod(i * 373 + time * (sky.wind * 6.4 + 16) + sin(i + time) * 15 + 21, W));
+        int y = int(fmod(i * 991 + time * (rain ? 697 : 99), H));
         if (rain) {
-            pen(0xa6c8dd, 124);
-            SDL_RenderDrawLine(r, x, y, x - 2, y + 14);
+            pen(0xc9dcec, int(91 * depth));
+            SDL_RenderDrawLine(r, x, y, x + int(depth * sky.wind * .155), y + int(14 * depth));
         } else
-            box(x, y, 2 + i % 3, 2 + i % 3, 0xf5ffff, 185);
+            box(x, y, 1 + int(depth * 2), 1 + int(depth * 2), 0xf5ffff, int(166 * depth));
+    }
+    if (sky.storm) {
+        double phase = fmod(moment, 12.);
+        if (phase > 2 && phase < 2.31)
+            box(0, 0, W, H, 0xe2edff, int(76 * sin((phase - 2) * 10)));
     }
 }
 string skyName(Climate s) {

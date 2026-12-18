@@ -1,0 +1,139 @@
+bool soundMenu = false;
+int previewSong = -1, lastLand = 0, lastHit = 0, lastWatch = 0, lastVolley = 0, lastFoot = 0;
+int stormBeat = -1;
+bool wasSiege = false;
+static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
+                                              "Под знамёнами", "У ворот"};
+void soundscape() {
+    using S = Music;
+    auto& battle = game.b;
+    int id = gallery ? places[tour] : battle.land ? battle.land : sel;
+    auto sky = gallery ? tourWeather() : game.climate(w, id - 1);
+    auto& p = w.lands[id - 1];
+    bool village = panel == 4 || panel == 17 || cinema >= 0;
+    int song = gallery          ? (sky.snow ? S::Frost : S::Hearth)
+               : menu           ? (soundMenu && previewSong >= 0 ? previewSong : S::Road)
+               : battle.land    ? (game.clash.siege ? S::Breach : S::Banners)
+               : village        ? S::Hearth
+               : sky.snow >= 43 ? S::Frost
+                                : S::Road;
+    int ambient = menu && !gallery                                  ? -1
+                  : sky.kind == 1                                   ? S::Rain
+                  : sky.kind == 3 || sky.wind > 18 || sky.snow > 40 ? S::Wind
+                  : (p.y < 150 || p.x < 130)                        ? S::Surf
+                  : battle.land                                     ? -1
+                                                                    : S::Birds;
+    music.scene(song, ambient);
+    if (menu && !gallery)
+        return;
+    int beat = int(moment / 12);
+    if (sky.storm && beat != stormBeat && fmod(moment, 12.) >= 2.45) {
+        music.play(S::Thunder, .73f);
+        stormBeat = beat;
+    }
+    if (gallery)
+        return;
+    if (lastLand != battle.land) {
+        if (battle.land)
+            music.play(S::Signal, .76f);
+        else if (lastLand && !game.report.empty())
+            music.play(game.victor == player ? S::Victory : S::Defeat);
+        lastLand = battle.land;
+        lastHit = lastWatch = lastFoot = lastVolley = 0;
+    }
+    if (!battle.land) {
+        wasSiege = false;
+        return;
+    }
+    if (wasSiege && !game.clash.siege)
+        music.play(S::Ram, 1.15f);
+    wasSiege = game.clash.siege;
+    if (halt)
+        return;
+    if (game.clash.siege) {
+        int tick = game.clash.watch;
+        if (tick != lastWatch) {
+            lastWatch = tick;
+            bool ram = battle.attacker == player
+                           ? game.clash.method == 0
+                           : game.clash.stores >= 4 && game.participant(game.enemy).food >= 9;
+            music.play(ram ? S::Ram : S::Step, ram ? .96f : .65f);
+            if (game.clash.ladders > 0)
+                music.play(S::Iron2, .74f, .43f);
+        }
+    } else {
+        int foot = int(6 * battle.time);
+        if (battle.time < 4 && foot != lastFoot) {
+            lastFoot = foot;
+            music.play(S::Step, .64f, foot % 2 ? .33f : -.33f);
+        }
+        if (battle.step != lastHit) {
+            lastHit = battle.step;
+            music.play(S::Iron + lastHit % 3, .9f, lastHit % 2 ? .48f : -.48f);
+            music.play(S::Step, .55f);
+        }
+    }
+    double t = game.clash.siege ? game.clash.watch + game.clash.clock : battle.time;
+    int volley = int((t + .2) * .56);
+    if (volley != lastVolley) {
+        lastVolley = volley;
+        for (int i : {player, game.enemy})
+            for (auto& wing : game.clash.sides[i].wings)
+                if (wing.ranks[2] && wing.morale) {
+                    music.play(S::Arrow, .57f, i == player ? -.5f : .5f);
+                    break;
+                }
+    }
+}
+void audioPanel() {
+    box(0, 0, W, H, 0x081518, 197);
+    box(219, 70, 1002, 790, bg);
+    box(230, 81, 980, 768, 0xb38b55, 255, true);
+    text(285, 117, "Музыка и звук", 34, gold, 0, true);
+    text(1150, 136,
+         music.device ? string("SDL2   /   ") + SDL_GetCurrentAudioDriver() : "Нет подключения", 17,
+         music.device ? green : red7, 2);
+    box(285, 185, 870, 1, line);
+    string labels[] = {"Музыка", "Звуки боя и меню", "Окружение"};
+    for (int i = 0; i < 3; i++) {
+        int y = 218 + 70 * i;
+        text(285, y + 9, labels[i], 20);
+        button(560, y, 48, 44, "−", [this, i] { music.adjust(i, -10); });
+        box(631, y + 18, 294, 8, line);
+        box(631, y + 18, 294 * music.level[i] / 100, 8, i == 1 ? gold : green);
+        button(948, y, 48, 44, "+", [this, i] { music.adjust(i, 10); });
+        text(1144, y + 9, to_string(music.level[i]) + "%", 20, ink, 2);
+    }
+    button(
+        285, 447, 257, 50, music.playing ? "Музыка вкл.   M" : "Музыка выкл.   M",
+        [this] { music.toggle(); }, music.playing);
+    button(556, 447, 281, 50, "Проверить звук", [this] { music.play(Music::Signal); });
+    button(851, 447, 303, 50, "Переподключить", [this] {
+        music.open(!testing);
+        if (music.device)
+            music.play(Music::Signal);
+    });
+    text(285, 532, "Мелодии", 22, gold, 0, true);
+    for (int j = 0; j < 5; j++)
+        button(
+            285 + 292 * (j % 3), 581 + j / 3 * 60, 278, 47, titlesMusic[j],
+            [this, j] {
+                previewSong = j;
+                if (!music.playing)
+                    music.toggle();
+            },
+            (previewSong < 0 ? 0 : previewSong) == j, 17);
+    text(285, 709,
+         music.device ? "Мелодия меняется при переходе между картой, городом и боем."
+                      : "Проверьте устройство вывода и файлы assets/sound.",
+         17, dim);
+    button(
+        851, 751, 303, 50, "Вернуться   Esc",
+        [this] {
+            soundMenu = false;
+            previewSong = -1;
+        },
+        true);
+    if (!music.device)
+        text(285, 764, music.error.substr(0, 52), 14, red7);
+}

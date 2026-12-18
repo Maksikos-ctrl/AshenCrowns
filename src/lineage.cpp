@@ -28,7 +28,12 @@ Climate Campaign::climate(const World& w, int i) const {
              : rain < 33            ? 1
                                     : 0;
     static const string skies[] = {"Ясно", "Дождь", "Снег", "Метель", "Зной"};
-    return {t, ice, id, skies[id]};
+    int wind = int((zone >> 14) % 18) + 3 + (id == 3 ? 35 : 0) + (p.y < 150 ? 5 : 0);
+    bool storm = id == 1 && rain < 11 && t > 7;
+    bool mist = id == 0 && t < 18 && t > 0 && wind < 11 && rain < 68;
+    if (storm)
+        wind += 29;
+    return {t, ice, id, storm ? "Гроза" : mist ? "Туман" : skies[id], wind, storm, mist};
 }
 void Campaign::growLine() {
     while (line.people.size() < court.size()) {

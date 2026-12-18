@@ -353,7 +353,17 @@ struct UI {
 #include "legacy.inc"
 #include "palace.inc"
 #include "planner.inc"
+#include "atlas.inc"
+#include "sound.inc"
     void menuview() {
+        if (gallery) {
+            tourView();
+            return;
+        }
+        if (soundMenu) {
+            audioPanel();
+            return;
+        }
         if (!selecting) {
             home();
             return;
@@ -412,14 +422,18 @@ struct UI {
         field.town(t, p, w.states[capture ? game.victor : p.owner].color,
                    capture ? w.states[game.oldOwner].color : 0, moment,
                    capture ? min(1., cinema / 4.) : -1, game.climate(w, sel - 1), w.month,
-                   game.wards[sel - 1]);
+                   game.wards[sel - 1], false, game.palisades[sel - 1]);
         precipitation(game.climate(w, sel - 1));
         box(0, 0, W, 92, bg, 243);
         box(0, 92, W, 2, gold);
         text(34, 17, t.name, 30, gold, 0, true);
         text(1021, 34, skyName(game.climate(w, sel - 1)), 18, ink, 1);
         text(36, 58, p.name + "   /   " + p.terrain, 16, dim);
-        text(720, 31, capture ? "Смена знамени" : w.states[p.owner].name, 22, ink, 1, true);
+        text(685, 15, capture ? "Смена знамени" : Field::landmarkTitle(p), 22, ink, 1, true);
+        text(685, 53,
+             w.states[p.owner].name + "   •   Ветер " + to_string(game.climate(w, sel - 1).wind) +
+                 " км/ч",
+             15, dim, 1);
         button(
             1198, 24, 202, 45, capture ? "К итогам" : "К рынку  Esc",
             [this, capture] {
@@ -457,8 +471,14 @@ struct UI {
         }
     }
     void update(double dt) {
-        if (menu)
+        if (menu) {
+            if (gallery) {
+                moment += dt;
+                auto keys = SDL_GetKeyboardState(nullptr);
+                orbit += dt * (.068 + keys[SDL_SCANCODE_Q] - keys[SDL_SCANCODE_E]);
+            }
             return;
+        }
         moment += dt;
         if (cinema >= 0) {
             cinema += dt;
@@ -724,6 +744,7 @@ struct UI {
         button(1261, 817, 150, 39, "Летопись", [this] { council(9); });
     }
     void frame() {
+        soundscape();
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
@@ -925,6 +946,7 @@ struct UI {
         SDL_Point pt{x, y};
         for (auto& b : buttons)
             if (SDL_PointInRect(&pt, &b.d)) {
+                music.play(Music::Click, .37f);
                 auto fn = b.action;
                 buttons.clear();
                 fn();
@@ -940,6 +962,38 @@ struct UI {
         }
     }
     void event(const SDL_Event& e) {
+        if (e.type == SDL_AUDIODEVICEREMOVED && !e.adevice.iscapture &&
+            e.adevice.which == music.device) {
+            music.open(!testing);
+            return;
+        }
+        if (e.type == SDL_AUDIODEVICEADDED && !e.adevice.iscapture && !music.device) {
+            music.open(!testing);
+            return;
+        }
+        if (menu && soundMenu && e.type == SDL_KEYDOWN && e.key.keysym.sym != SDLK_m) {
+            if (e.key.keysym.sym == SDLK_ESCAPE) {
+                soundMenu = false;
+                previewSong = -1;
+            }
+            return;
+        }
+        if (menu && gallery) {
+            if (e.type == SDL_MOUSEWHEEL)
+                tourZoom = clamp(tourZoom - e.wheel.y * 2, 22., 58.);
+            if (e.type == SDL_KEYDOWN) {
+                auto k = e.key.keysym.sym;
+                if (k == SDLK_ESCAPE)
+                    gallery = false;
+                if (k == SDLK_RIGHT || k == SDLK_LEFT)
+                    tour = (tour + (k == SDLK_RIGHT ? 1 : 11)) % 12;
+                if (k >= SDLK_1 && k <= SDLK_6)
+                    forecast = k - SDLK_1;
+                if (k == SDLK_m)
+                    music.toggle();
+                return;
+            }
+        }
         if (e.type == SDL_QUIT)
             quit = true;
         if (e.type == SDL_KEYDOWN && !e.key.repeat) {
@@ -1106,6 +1160,36 @@ void snap(const char* name) {
 void test_ui(UI& u) {
     u.frame();
     snap("menu.bmp");
+    u.click(487, 768);
+    require(u.gallery);
+    for (int j = 0; j < 12; j++) {
+        u.forecast = j == 2 ? 2 : j == 5 ? 3 : j == 8 ? 1 : 0;
+        u.orbit = .56;
+        u.update(.15);
+        u.frame();
+        require(Field::landmark(u.w.lands[u.places[j] - 1]) == j);
+        snap(("atlas" + to_string(j) + ".bmp").c_str());
+        u.click(1301, 850);
+    }
+    u.forecast = 1;
+    u.frame();
+    snap("tempest.bmp");
+    u.click(1280, 52);
+    require(!u.gallery);
+    u.frame();
+    u.click(320, 768);
+    u.frame();
+    require(u.soundMenu);
+    u.click(969, 240);
+    u.frame();
+    require(u.music.level[0] == 70);
+    u.click(358, 653);
+    u.frame();
+    require(u.music.track == Music::Banners);
+    snap("audio.bmp");
+    u.click(953, 772);
+    u.frame();
+    require(!u.soundMenu);
     u.selecting = true;
     u.frame();
     snap("start.bmp");
@@ -1534,6 +1618,7 @@ void test_ui(UI& u) {
     u.update(2.2);
     u.frame();
     snap("siege.bmp");
+    require(u.music.track == Music::Breach);
     u.saveSlot(2);
     u.restore(2);
     require(u.game.clash.siege && u.game.clash.method == 2 && u.halt);
@@ -1551,6 +1636,7 @@ void test_ui(UI& u) {
     u.update(5.7);
     u.frame();
     snap("front.bmp");
+    require(u.music.track == Music::Banners);
     u.click(248, 858);
     require(!u.game.b.land && !u.game.report.empty());
     u.update(6);
@@ -1575,7 +1661,7 @@ int main(int argc, char** argv) {
         if (!filesystem::exists("data/factions.json")) {
             char* dir = SDL_GetBasePath();
             if (dir) {
-                filesystem::current_path(dir);
+                filesystem::current_path(utf8Path(dir));
                 SDL_free(dir);
             }
         }
@@ -1597,7 +1683,7 @@ int main(int argc, char** argv) {
         SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
         {
             UI u(test ? 847 : seed);
-            u.music.open();
+            u.music.open(!test);
             u.testing = test;
             u.slots();
             if (test)
@@ -1624,6 +1710,10 @@ int main(int argc, char** argv) {
         return 0;
     } catch (exception& e) {
         cerr << e.what() << "\n";
+#ifdef _WIN32
+        if (!test)
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Пепельные короны", e.what(), nullptr);
+#endif
         SDL_Quit();
         return 1;
     }

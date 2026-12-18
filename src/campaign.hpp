@@ -78,6 +78,8 @@ struct Illness {
 struct Climate {
     int degrees = 0, snow = 0, kind = 0;
     std::string name;
+    int wind = 0;
+    bool storm = false, mist = false;
 };
 struct Soul {
     int died = -1, illness = -1, recovery = 0, immune = 0, regard = 55, grudge = 0, parent2 = -1,

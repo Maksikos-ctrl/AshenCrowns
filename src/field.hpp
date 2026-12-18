@@ -19,6 +19,7 @@ struct Field {
         auto f = [&](int n) { return min(255, int((n & 255) * k)); };
         return f(c >> 16) * 65536 + f(c >> 8) * 256 + f(c);
     }
+    double focusHeight = 0;
     bool blueprint = false;
     V project(V a) {
         if (blueprint) {
@@ -27,6 +28,7 @@ struct Field {
                     (districtY - scale * (up * z + forward * a.y)) * height / H,
                     100. - forward * z + up * a.y};
         }
+        a.y -= focusHeight;
         a.x -= focusX;
         a.z -= focusZ;
         double x = a.x * cs - a.z * sn, z = a.x * sn + a.z * cs;
@@ -79,8 +81,34 @@ struct Field {
         face(1, 3, 7, 5, .96);
         face(4, 5, 7, 6, 1.18);
     }
+    // Oriented prism between two joints in a vertical plane.
+    void bone(double x, double y, double z, double endX, double endY, double radius, C color) {
+        double dx = endX - x, dy = endY - y, length = hypot(dx, dy);
+        if (length < .00001)
+            return;
+        double a = -dy * radius / length, b = dx * radius / length;
+        V q[8];
+        for (int j = 0; j < 8; j++) {
+            double side = (j & 1) ? 1 : -1;
+            q[j] = project({(j < 4 ? x : endX) + side * a, (j < 4 ? y : endY) + side * b,
+                            z + ((j & 2) ? radius : -radius)});
+        }
+        auto face = [&](int a, int b, int c, int d, double k) {
+            C shade = tint(color, k);
+            triangle(q[a], q[b], q[c], shade);
+            triangle(q[a], q[c], q[d], shade);
+        };
+        face(0, 1, 5, 4, .86);
+        face(2, 3, 7, 6, .68);
+        face(0, 2, 6, 4, .76);
+        face(1, 3, 7, 5, 1.14);
+        face(4, 5, 7, 6, 1.);
+        face(0, 1, 3, 2, .75);
+    }
 #include "quarter.inc"
 #include "siege.inc"
+#include "landmarks.inc"
+#include "weather.inc"
 #include "settlement.inc"
     void draw(const Battle& b, int player, int enemy, const World& w, const Campaign& g) {
         auto& land = w.lands.at(b.land - 1);
@@ -162,7 +190,7 @@ struct Field {
             C cloth = w.states[side].color;
             double march = siege ? 0 : max(0., 1 - b.time / 4),
                    front = siege ? (b.attacker == side ? 6.65 : 3.1) : .94 + 10 * march;
-            double pulse = siege ? 0 : max(0., sin((b.time - 4) * 7.854));
+
             for (int k = 0; k < b.initial[side] - b.men[side]; ++k) {
                 double x = -s * (1.9 + (k / 14) * .82), z = (k % 14 - 6.5) * 1.1;
                 block(x, .035, z, .88, .13, .41, tint(cloth, .72));
@@ -196,12 +224,21 @@ struct Field {
                 }
                 if (!siege && side == player && lane == engagement.selected && row == 0)
                     block(x, .028, z, 1.28, .031, 1.02, 0xffd36d);
-                double lunge = (1 - march) * pulse * (order == 2 ? .48 : .22);
+                double swing =
+                    !siege && march == 0
+                        ? pow(max(0., sin(clock * 7.854 + .16 * (k % 5) + row * .43)), 3.)
+                        : 0;
+                double lunge = swing * (order == 2 ? .39 : .18);
+                if (row == 0 && !siege && march > .05 && k % 3 == 0) {
+                    double a = fmod(clock * 2.35 + k * .41, 1.);
+                    block(x - s * (.4 + 1.1 * a), a * .42, z, .18 + a * .35, .13 + .27 * a,
+                          .22 + a * .24, snow ? 0xe4eff7 : 0xaf9667);
+                }
                 x += s * lunge;
-                if (row == 0 && march == 0 && pulse > .6) {
+                if (row == 0 && march == 0 && swing > .63) {
                     for (int spark = 0; spark < 3; spark++)
-                        block(.12 * s * spark, 1 + .32 * spark * pulse, z + .09 * spark, .06, .08,
-                              .07, 0xffd675);
+                        block(.23 * s * spark * (1 - swing), 1.2 + .65 * spark * (1 - swing),
+                              z + .11 * spark, .083, .125, .09, spark % 2 ? 0xffbe48 : 0xffec94);
                 }
                 double bob = .045 * abs(step), stride = step * (march > .01 ? .23 : .07);
                 block(x + .18, .012, z + .09, .98, .014, .61, 0x605e40);
@@ -223,14 +260,28 @@ struct Field {
                     block(x - s * .68, .56, z, .14, .56, .14, 0x32221b, 1, s * .19);
                     for (int j : {-1, 1})
                         for (int l : {-1, 1}) {
-                            double gait = sin(t + j * 1.3 + l * 2.7) * .23;
-                            block(x + j * .5 + gait, .04, z + l * .18, .14, .83, .14, horse, 1,
-                                  -gait);
+                            double phase = t + j * 1.55 + l * 1.43;
+                            double gait = sin(phase) * (march > .01 ? .39 : .09);
+                            double hoof = .08 + max(0., cos(phase)) * (march > .01 ? .28 : .06);
+                            double hip = x + j * .49,
+                                   knee = hip + .52 * gait + s * (.09 + .28 * hoof);
+                            bone(hip, .91 + bob, z + l * .18, knee, .47 + hoof * .44, .088, horse);
+                            bone(knee, .47 + hoof * .44, z + l * .18, hip + gait, hoof, .062,
+                                 horse);
+                            block(hip + gait, hoof - .079, z + l * .18, .21, .115, .16, 0x382820);
                         }
                 }
-                for (int j : {-1, 1})
-                    block(x + j * stride, .04 + lift, z + j * (mounted ? .34 : .139), .22, .59, .19,
-                          0x463832, 1, -j * stride);
+                for (int j : {-1, 1}) {
+                    double lz = z + j * (mounted ? .34 : .139);
+                    double rise =
+                        mounted ? .21
+                                : lift + .08 + (march > .01 ? .15 : .04) * max(0., j * cos(t));
+                    double footX = x + (mounted ? 0 : j * stride);
+                    double knee = x + s * (mounted ? .24 : .098 + rise * .36) + j * .46 * stride;
+                    bone(x, .65 + bob + lift, lz, knee, .31 + lift + rise * .46, .103, 0x544235);
+                    bone(knee, .31 + lift + rise * .46, lz, footX, rise + lift, .082, 0x3e3029);
+                    block(footX + s * .048, rise + lift - .08, lz, .254, .13, .18, 0x352620);
+                }
                 C tunic = type == 0 ? 0x947652 : type == 4 ? tint(cloth, 1.3) : cloth;
                 block(x, .53 + bob + lift, z, .54, .73, .61, tunic, .83);
                 block(x, .76 + bob + lift, z, .57, .10, .62, type == 4 ? trim[side] : 0x553321);
@@ -248,8 +299,13 @@ struct Field {
                         block(x, 1.45 + bob + lift, z, .67, .085, .65, trim[side]);
                     block(x + s * .22, 1.28 + bob + lift, z, .075, .15, .41, 0x333943);
                 }
-                block(x + s * .12, .97 + bob + lift, z + s * .32, .23, .27, .25, tunic, 1,
-                      s * (.22 + lunge));
+                double draw = bow ? max(0., sin(clock * 3.518 + k * .09)) : 0;
+                double handX = x + s * (bow ? .48 - draw * .49 : .25 + swing * .29);
+                double handY = lift + bob + 1.08 + (bow ? .07 : .18 * swing);
+                double elbow = x + s * (.09 - .15 * draw);
+                bone(x, 1.13 + lift + bob, z + s * .34, elbow, .89 + lift, .117, tunic);
+                bone(elbow, .89 + lift, z + s * .34, handX, handY, .093, tunic);
+                block(handX, handY - .08, z + s * .34, .16, .17, .16, 0xc58e65);
                 if (bow) {
                     double bx = x + s * .54, by = 1.08 + lift + bob;
                     if (side == 5) {
@@ -259,9 +315,10 @@ struct Field {
                         for (int l : {-1, 1})
                             block(bx + (l < 0 ? 0 : s * .22), by + (l < 0 ? -.63 : 0), z, .072, .63,
                                   .066, 0xd49d59, 1, -s * l * .22);
-                        block(bx, by - .63, z, .024, 1.26, .024, 0xefdfbc);
+                        for (int arm : {-1, 1})
+                            bone(bx, by + arm * .63, z, bx - s * draw * .5, by, .018, 0xefdfbc);
                     }
-                    block(bx, by, z, .88, .036, .036, 0xeccba3);
+                    block(bx + s * (.43 - .5 * draw), by, z, .88, .036, .036, 0xeccba3);
                 } else if (type) {
                     double shield = side == 3 ? 1.13 : side == 5 ? .92 : .74;
                     double sx = x + s * .31, sy = .55 + bob + lift, sz = z - s * .31;
@@ -273,11 +330,14 @@ struct Field {
                         block(sx + s * .12, sy + .27, sz, .13, .24, .24, 0xb5c4c6);
                 }
                 if (!bow) {
-                    double lean = s * (march > .01 ? .4 : 1.14 + .63 * step + lunge),
-                           len = side == 2 || type == 0 ? .97 : 1.52;
-                    block(x, .68 + bob + lift, z + s * .34, .068, len, .068, 0x603e21, 1, lean);
-                    block(x + lean, .68 + len + bob + lift, z + s * .34, side == 2 ? .4 : .14, .27,
-                          .14, 0xe2e4d7, side == 2 ? .96 : .03, lean * .18);
+                    double rotation = march > .01 || siege ? .23 + step * .086 : .46 + swing * 1.14;
+                    double range = side == 2 || type == 0 ? .93 : 1.41;
+                    double dx = s * sin(rotation), dy = cos(rotation);
+                    double tipX = handX + dx * range, tipY = handY + dy * range;
+                    bone(handX - dx * .29, handY - dy * .29, z + s * .34, tipX, tipY, .042,
+                         0x623720);
+                    bone(tipX, tipY, z + s * .34, tipX + .26 * dx, tipY + .26 * dy,
+                         type == 0 || side == 2 ? .128 : .069, 0xe5e5dc);
                 }
             }
             if (clock > 1 && b.men[side] > 15 &&
@@ -286,10 +346,12 @@ struct Field {
                            return wing.ranks[2] || ((side == 5 || side == 1) && wing.ranks[4]);
                        }))
                 for (int arrow = 0; arrow < 13; arrow++) {
-                    double t = fmod(.56 * clock + arrow * .078, 1.);
+                    double t = fmod(.56 * clock + arrow * .018, 1.);
                     double x = s * (2 * t - 1) * (front + 4), z = arrow - 6;
-                    block(x, 1.3 + 18 * t * (1 - t), z, .09, .38, .08, 0x3f261c, 1,
-                          s * (t < .5 ? .7 : -.7));
+                    double y = 1.28 + 18 * t * (1 - t), vx = 2 * s * (front + 4),
+                           vy = 18 * (1 - 2 * t);
+                    double len = hypot(vx, vy);
+                    bone(x, y, z, x + .92 * vx / len, y + .92 * vy / len, .04, 0x462c21);
                 }
             for (int file : {-1, 1})
                 if (b.men[side]) {
@@ -306,6 +368,7 @@ struct Field {
                     }
                 }
         }
+        atmosphere(sky, clock);
         SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
         SDL_RenderCopy(r, tex, nullptr, nullptr);
     }

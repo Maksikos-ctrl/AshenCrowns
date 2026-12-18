@@ -1,6 +1,7 @@
 double focusX = 0, focusZ = 0, tilt = .53;
 void town(const Town& t, const Province& p, C flag, C old, double time, double capture, Climate sky,
-          int month, const borough::Ward& ward) {
+          int month, const borough::Ward& ward, bool portraitView = false, bool palisade = false) {
+    focusHeight = portraitView ? 4.25 : 0;
     bool winter = sky.snow >= 43;
     bool autumn = month >= 9 && month <= 11;
     fill(depth.begin(), depth.end(), 0);
@@ -148,7 +149,8 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
             for (int j = 0; j < 6; j++) {
                 double f = fmod(time * .6 + j / 6., 1.);
                 double q = .16 + .42 * f;
-                block(x + 1.22 + f * f * 1.7, h + 2 + f * 2.5, z + .74, q, q, q, 0xb7b5a5);
+                block(x + 1.22 + f * f * (.64 + sky.wind * .061), h + 2 + f * 2.5, z + .74, q, q, q,
+                      0xb7b5a5);
             }
     };
     if (p.building == "Крепость") {
@@ -208,7 +210,17 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
         for (int j = 0; j < 7; j++)
             block(11.82, j * .5, -12, .18, .12, 1.1, 0x997445);
     }
-    for (double x : {-14., -8., 6., 12.})
+    regional(p, flag, time, sky);
+    if (palisade && p.building != "Крепость") {
+        for (int k = -24; k <= 24; k++)
+            if (abs(k) > 2) {
+                double x = k * .78;
+                block(x, .02, 15.77, .76, 2.52, .47, 0x78472a);
+                block(x, 2.54, 15.77, .76, .58, .47, 0xb2804c, .03);
+            }
+        block(0, 2.15, 15.77, 38, .22, .59, 0x51321b);
+    }
+    for (double x : {-14., -8.})
         for (double z : {6., 12.}) {
             if (t.ruin && x == -8) {
                 block(x, 0, z, 4, .6, 3, 0x51483e);
@@ -240,7 +252,7 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
     block(-16, 0, -7, 3.1, 5.4, 3.1, 0xead6ac, .65);
     block(-16, 5.4, -7, 3.2, 2, 3.2, 0x894327, .04);
     for (int j = 0; j < 4; j++) {
-        double a = time * .83 + j * 1.570796327;
+        double a = time * (.48 + sky.wind * .026) + j * 1.570796327;
         auto sail = [&](double r, double w) {
             return V{-16 + r * cos(a) - w * sin(a), 4.6 + r * sin(a) + w * cos(a), -8.76};
         };
@@ -290,11 +302,13 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
     double height = capture < 0 ? 1 : abs(2 * capture - 1);
     for (int j = 0; j < 14; j++)
         block(.12 + j * .19, 1.1 + height * 4.32 + .08 * sin(j * .5 + time * 4),
-              2.9 + .17 * sin(j * .46 + time * 5), .22, 1.5, .095,
+              2.9 + .17 * sin(j * .46 + time * (2 + sky.wind * .18)), .22, 1.5, .095,
               j == 1 || j == 12              ? 0xffdb76
               : capture >= 0 && capture < .5 ? old
                                              : flag);
     quarterLots(ward, -35, time, flag, sky, -1, -1);
+    atmosphere(sky, time);
+    focusHeight = 0;
     SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
     SDL_RenderCopy(r, tex, nullptr, nullptr);
 }

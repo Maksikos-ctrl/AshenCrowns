@@ -1,4 +1,5 @@
 #include "campaign.hpp"
+#include "paths.hpp"
 #include <filesystem>
 #include <fstream>
 #include <json.hpp>
@@ -44,7 +45,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Lot, kind, until, staff)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Ward, lots, flour, bread, tools, mood, surplus, unrest)
 } // namespace borough
 void saveGame(const string& file, const World& w, const Campaign& g, const ViewState& v) {
-    auto dir = filesystem::path(file).parent_path();
+    auto dir = utf8Path(file).parent_path();
     if (!dir.empty())
         filesystem::create_directories(dir);
     ostringstream gen;
@@ -66,24 +67,24 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
               {"view", v},
               {"rng", gen.str()}};
     string tmp = file + ".tmp";
-    ofstream out(tmp);
+    ofstream out(utf8Path(tmp));
     out.exceptions(ios::badbit | ios::failbit);
     out << data;
     out.close();
-    if (filesystem::exists(file)) {
-        auto old = J::parse(ifstream(file), nullptr, false);
+    if (filesystem::exists(utf8Path(file))) {
+        auto old = J::parse(ifstream(utf8Path(file)), nullptr, false);
         if (old.is_object() && old.contains("version") &&
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
              old["version"] == 8)) {
             auto name = file + ".v" + old["version"].dump();
-            if (!filesystem::exists(name))
-                filesystem::copy_file(file, name);
+            if (!filesystem::exists(utf8Path(name)))
+                filesystem::copy_file(utf8Path(file), utf8Path(name));
         }
     }
-    filesystem::rename(tmp, file);
+    filesystem::rename(utf8Path(tmp), utf8Path(file));
 }
 string slotTitle(const string& file) {
-    ifstream in(file);
+    ifstream in(utf8Path(file));
     if (!in)
         return "";
     try {
@@ -93,7 +94,7 @@ string slotTitle(const string& file) {
     }
 }
 void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
-    auto data = J::parse(ifstream(file));
+    auto data = J::parse(ifstream(utf8Path(file)));
     auto check = [](bool pass) {
         if (!pass)
             throw runtime_error("Сохранение повреждено");

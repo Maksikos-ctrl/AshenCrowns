@@ -274,8 +274,10 @@ void Campaign::exchange(World& w) {
                 if (j == 1 && o == 1)
                     skill += 4;
                 if (j == 2)
-                    skill +=
-                        (p.terrain == "Леса" ? 4 : 1) - (sky.kind == 1 || sky.kind == 3 ? 3 : 0);
+                    skill += (p.terrain == "Леса" ? 4 : 1) - (sky.storm                        ? 5
+                                                              : sky.kind == 1 || sky.kind == 3 ? 3
+                                                              : sky.mist                       ? 2
+                                                                                               : 0);
                 if (j == 4 && o == 2)
                     skill += 4;
                 if ((i == 0 && j == 3) || (i == 1 && j == 2) || (i == 2 && j == 4) ||

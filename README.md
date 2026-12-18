@@ -2,9 +2,24 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-0.9-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-1.0-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 1.0 · Voices of the Kingdoms
+
+**Windows 10 and 11, x64** — Extract the complete portable Windows archive into a new folder. Launch `AshenCrowns.exe` next to `SDL2.dll`, `assets` and `data`. The portable build includes the runtime and all music. The separate source archive contains the build scripts.
+
+| The Raven Castle | Storm in the atlas |
+| --- | --- |
+| ![Rovengard](screenshots/atlas0.png) | ![Storm](screenshots/tempest.png) |
+
+- Visit **Атлас 3D** from the main menu. Browse twelve examples of regional architecture. Try six weather presets, rotate with Q and E and zoom with the wheel. The tour leaves your campaign untouched.
+- Listen to five original themes and fifteen effects. Open **Музыка и звук** for music, effects and ambient levels, device reconnection and track previews. Settings persist between sessions. If there is no device, use **Настроить звук** after connecting a headset.
+- Watch wind catch flags, smoke drift and horses gallop as arrows arc overhead. Fog and thunderstorms reduce archer effectiveness. The same combat calculations apply during auto-resolution.
+- Continue a 0.9 save, including active sieges. Save format 9 is unchanged. Back up slots before overwriting them.
+
+See the [Russian guide](docs/GAMEPLAY.ru.md) for controls and troubleshooting. The new WAV files are generated offline with `python3 tools/score.py` using NumPy and SciPy. Playing the game requires no Python installation.
 
 ## 0.9 · The Art of War
 
@@ -54,9 +69,9 @@ Open **Городок → Квартал** to lay roads and place buildings on 4
 
 ## Build and run
 
-The game requires a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). The game interface is currently in Russian.
+Building from source requires a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). The game interface is currently in Russian.
 
-### Windows x64
+### Windows x64 from source
 
 Install Visual Studio 2022 with Desktop development with C++, CMake on PATH, and a bootstrapped vcpkg checkout. From PowerShell in the extracted folder, adjust the first line for your vcpkg installation and run
 
@@ -66,7 +81,7 @@ $env:VCPKG_ROOT = "C:\vcpkg"
 .\play-windows.cmd
 ```
 
-The script uses the Visual Studio x64 generator, builds Release, runs CTest and starts the game. It expects vcpkg app-local deployment for SDL2.dll. You can also start the script from Explorer if vcpkg is at its default path or VCPKG_ROOT is set. This source release was tested on Linux. Windows and macOS builds are unverified.
+The script uses the Visual Studio x64 generator, builds Release, runs CTest and starts the game. It expects vcpkg app-local deployment for SDL2.dll. You can also start the script from Explorer if vcpkg is at its default path or VCPKG_ROOT is set. Tests ran on Linux. The portable Windows executable was cross-compiled. Playback on Windows hardware and the macOS build have not been verified.
 
 ### macOS (Homebrew)
 
@@ -90,9 +105,9 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 0.8 checkout on macOS or Linux
+### Upgrade a 0.9 checkout on macOS or Linux
 
-Close the game. From the extracted **0.9** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **1.0** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 
@@ -130,11 +145,11 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-Nine test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare and the interface. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Ten test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio and the interface. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
-Version 0.9 is a playable prototype. Construction is limited to the western district. Households and crews represent groups of residents. AI rulers develop their capital districts using a fixed build order. The player can command two field armies with a shared cap of 240 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
+Version 1.0 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Construction is limited to the western district. Households and crews represent groups of residents. AI rulers develop their capital districts using a fixed build order. The player can command two field armies with a shared cap of 240 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
 
 See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save compatibility and mechanics.
 
