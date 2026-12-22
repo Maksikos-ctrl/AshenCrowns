@@ -1,5 +1,9 @@
 // Pixel portraits on a 48 by 48 canvas. All coordinates are local to the frame.
 void portrait(int id, int X, int Y, int size, int kin = -1) {
+    if (kin >= 0 && kin < int(game.bloodline.people.size())) {
+        field.cameo(game, w, kin, X, Y, size);
+        return;
+    }
     bool lady = kin < 0 ? id % 2 : game.court[kin].sex, east = id / 2 == 1 || id / 2 == 4;
     C hair[] = {0x593224, 0x923521, 0x221f28, 0x30202a, 0xc3ac77, 0xefd591,
                 0x322826, 0x67391c, 0x382425, 0x1b2029, 0x87513d, 0x512915};
@@ -268,6 +272,9 @@ void dashboard() {
             600, 214, 278, 50, "Осмотреть в 3D",
             [this] {
                 panel = 4;
+                hall = false;
+                decreeMessage.clear();
+                timer.paused = false;
                 field.angle = .36;
                 field.dist = 42;
                 field.tilt = .54;
@@ -311,7 +318,9 @@ void dashboard() {
                     button(815 + 218 * d, y - 6, 205, 40,
                            (d ? string("Продать  +") : string("Купить  −")) + to_string(5 * price),
                            [this, i, k, d] {
-                               msg = game.trade(w, i, k, !d) ? "Сделка заключена."
+                               msg = game.civic[i].revolt
+                                         ? "Мятежники закрыли рынок. Откройте совет города в 3D."
+                                     : game.trade(w, i, k, !d) ? "Сделка заключена."
                                      : d ? "В обозе мало товара или склад полон."
                                          : "Проверьте казну, запасы и вместимость обоза.";
                            });

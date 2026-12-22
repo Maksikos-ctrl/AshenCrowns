@@ -70,7 +70,7 @@ void home() {
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
-    text(156, 221, "Э Й Р А В Е Л Ь     /     1.0     •     ГОЛОСА КОРОЛЕВСТВ", 16, dim);
+    text(156, 221, "Э Й Р А В Е Л Ь     /     1.2     •     КРОВЬ И НАСЛЕДИЕ", 16, dim);
     box(155, 268, 1130, 1, line);
     box(646, 300, 1, 461, line);
     if (started) {
@@ -273,6 +273,7 @@ void housesView() {
         openPanel(13);
     });
     button(1032, 348, 238, 38, "Совет и тайны", [this] { openPanel(14); });
+    button(1032, 396, 238, 38, "В зал 3D", [this] { dynTab(18, member); });
     if (!g.living(member)) {
         text(586, 457, "Причина смерти   /   " + g.line.people[member].cause, 19, dim);
         return;
@@ -311,8 +312,8 @@ void housesView() {
             vector<int> list;
             for (int i = 0; i < int(g.court.size()); i++) {
                 auto& other = g.court[i];
-                if (g.living(i) && other.realm != player && other.spouse < 0 &&
-                    other.sex != n.sex && w.elapsed - other.born >= 18 * 365 &&
+                if (g.living(i) && !g.related(member, i) && other.realm != player &&
+                    other.spouse < 0 && other.sex != n.sex && w.elapsed - other.born >= 18 * 365 &&
                     w.states[other.realm].capital && (!g.war || other.realm != g.enemy))
                     list.push_back(i);
             }
@@ -329,8 +330,12 @@ void housesView() {
                 button(
                     987, 662, 285, 45, "Заключить брак   •   80",
                     [this] {
-                        msg = game.marry(w, member, partner) ? "Свадьба состоялась. Пакт на год."
-                                                             : "Нужно 80 золота.";
+                        if (game.marry(w, member, partner)) {
+                            dynTab(18, member);
+                            chapter = int(game.bloodline.book.size()) - 1;
+                            msg = "Брачный договор на год.";
+                        } else
+                            msg = "Проверьте родство и казну.";
                     },
                     true);
             } else

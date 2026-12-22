@@ -1,6 +1,8 @@
 #pragma once
 #include "world.hpp"
 #include "borough.hpp"
+#include "civic.hpp"
+#include "blood.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -101,6 +103,29 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    blood::Legacy bloodline;
+    std::vector<std::string> natures, goals, schools, rites;
+    void kinInit(const World&, bool);
+    void kinGrow();
+    void kinDay(World&);
+    int affection(int, int) const;
+    void bond(int, int, int);
+    void record(const World&, int, int, int, std::string, int other = -1);
+    bool educate(World&, int, int, int);
+    bool meet(World&, int, int);
+    bool spy(World&, int);
+    bool challenge(World&, int, int);
+    bool respond(World&, int, int);
+    void civilDay(World&, int);
+    bool related(int, int) const;
+    void wedding(const World&, int, int);
+    std::array<Civic, 60> civic{};
+    std::vector<Freight> freight;
+    enum Policy { Bread, Watch, Amnesty };
+    bool decree(World&, int side, int index, Policy);
+    void civicDay(World&);
+    void dispatch(World&);
+    street::Scene streetView(const World&, int index, double hour) const;
     std::vector<borough::Plan> plans;
     std::array<borough::Ward, 60> wards;
     void foundWards();

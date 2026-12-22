@@ -44,6 +44,7 @@ void Campaign::growLine() {
         n.regard = 45 + mix7(key + i) % 29;
         line.people.push_back(n);
     }
+    kinGrow();
 }
 void Campaign::initLine(World& w) {
     growLine();
@@ -86,7 +87,9 @@ void Campaign::refresh(World& w) {
         int n = baron(i + 1);
         if (n >= 0)
             pct = pct * (line.people[n].regard < 30 ? 55 : 85) / 100;
-        p.yieldPct = pct;
+        p.yieldPct = (civic[i].revolt || bloodline.wars[p.owner].land == p.id)
+                         ? 0
+                         : pct * (200 - civic[i].crime) / 200;
     }
 }
 int Campaign::next(int a) const {
@@ -143,11 +146,12 @@ int Campaign::revenue(const World& w, int i) const {
         if (office(1) >= 0)
             result += 2;
     }
-    if (line.place[i].lockdown > w.elapsed)
+    if (civic[i].revolt || bloodline.wars[p.owner].land == p.id ||
+        line.place[i].lockdown > w.elapsed)
         return 0;
     if (line.place[i].illness >= 0)
         result /= 2;
-    return result;
+    return result * (200 - civic[i].crime) / 200;
 }
 int Campaign::income(const World& w) const {
     int sum = w.forecast(player) - wagesFor(player) - overhead();
@@ -210,6 +214,12 @@ bool Campaign::nominate(World& w, int i) {
     int old = next(player);
     if (old >= 0)
         remember(old, -35, "Обход в очереди на трон");
+    if (old >= 0) {
+        auto& rival = bloodline.people[old];
+        rival.claim = min(100, rival.claim + 50);
+        bond(old, i, -48);
+    }
+    record(w, player, blood::Pact, i, "Назначен преемник — " + court[i].name + ".", old);
     line.choices[player] = i;
     remember(i, 20, "Обещана корона");
     note(w, "Наследник • " + court[i].name);
@@ -234,8 +244,14 @@ void Campaign::enthrone(World& w, int a, int i) {
         l.skills[k] = clamp(l.skills[k] / 2 + int(mix7(key + i * 127 + k) % 10) +
                                 (n.job == k && !n.due ? 3 : 0),
                             1, 20);
+    auto& profile = bloodline.people[i];
+    profile.claim = 0;
+    if (profile.school >= 0 && !profile.graduation)
+        l.skills[profile.school] = min(20, l.skills[profile.school] + 3);
+    l.trait = natures[profile.nature];
+    record(w, a, blood::Crown, i, court[i].name + " принимает корону.");
     if (a == player) {
-        stress = 10;
+        stress = profile.strain;
         line.threat = 0;
         line.conspirator = -1;
         line.herald = "Новый правитель — " + n.name;
@@ -250,6 +266,15 @@ void Campaign::demise(World& w, int i, string reason) {
     int a = n.realm;
     auto& s = line.people[i];
     s.died = w.elapsed;
+    bloodline.people[i].health = 0;
+    record(w, a, blood::Funeral, i, "Прощание. " + n.name + " • " + reason + ".", n.spouse);
+    if (n.spouse >= 0 && living(n.spouse)) {
+        auto& survivor = bloodline.people[n.spouse];
+        int grief = affection(i, n.spouse) >= 55 ? 24 : 9;
+        survivor.strain = min(100, survivor.strain + grief);
+        if (n.spouse == line.throne[player])
+            stress = min(100, stress + grief);
+    }
     s.cause = reason;
     s.office = -1;
     s.land = 0;
@@ -273,6 +298,12 @@ void Campaign::demise(World& w, int i, string reason) {
         note(w, "Призвана боковая ветвь дома");
     }
     enthrone(w, a, heir);
+    for (int j = 0; j < int(court.size()); j++)
+        if (j != heir && court[j].realm == a && living(j) && age(w, j) >= 18 &&
+            bloodline.people[j].claim >= 45 && line.people[j].regard < 50) {
+            challenge(w, a, j);
+            break;
+        }
     if (a == player)
         line.herald = farewell + "   /   На троне — " + court[heir].name;
 }
@@ -306,6 +337,12 @@ bool Campaign::scheme(World& w, int i, int k) {
         line.target = i;
         line.plot = k;
         line.due = w.elapsed + 60;
+    }
+    if (k == 1 || k == 2) {
+        record(w, player, blood::Secrets, line.throne[player],
+               "Начата тайная операция. Цель — " + court[i].name + ".", i);
+        if (bloodline.people[line.throne[player]].nature == 0)
+            stress = min(100, stress + 10);
     }
     return true;
 }
@@ -358,7 +395,7 @@ void Campaign::seasons(World& w) {
         int i = line.target, a = court[i].realm;
         line.target = -1;
         line.nextPlot = day + 90;
-        bool ok = roll(i, 21) < plotChance();
+        bool ok = roll(i, 21) < plotChance() - (a != player && bloodline.spy[a] > day ? 20 : 0);
         if (!living(i) || i == line.throne[player])
             note(w, "Интрига потеряла смысл");
         else if (ok && line.plot == 2)
@@ -369,11 +406,15 @@ void Campaign::seasons(World& w) {
                 w.states[a].gold -= value;
             w.states[player].gold += value;
             remember(i, -40, "Шантаж");
-            note(w, "Шантаж • получено " + to_string(value));
+            bond(i, line.throne[player], -55);
+            record(w, player, blood::Secrets, i,
+                   court[i].name + " платит за молчание " + to_string(value) + " зол.");
         } else {
             remember(i, -50, "Разоблачённая интрига");
             stress = min(100, stress + 18);
-            note(w, "Заговор раскрыт • стресс +18");
+            bond(i, line.throne[player], -60);
+            record(w, player, blood::Secrets, i,
+                   court[i].name + " раскрывает заговор. Стресс +18.");
             if (a != player) {
                 auto& r = link(player, a);
                 r.pact = 0;
@@ -382,6 +423,24 @@ void Campaign::seasons(World& w) {
         }
     }
     if (day % 365 == 0) {
+        // Invite unmarried adults when a dynasty runs out of eligible spouses.
+        for (int a = 0; a < 6; a++)
+            if (w.states[a].capital) {
+                int adults = 0;
+                for (int j = 0; j < int(court.size()); j++)
+                    if (court[j].realm == a && living(j) && age(w, j) >= 18 && age(w, j) < 46 &&
+                        court[j].spouse < 0)
+                        adults++;
+                if (adults < 2 && day % 1825 == 0) {
+                    for (int k : {0, 1}) {
+                        const char* names[] = {"Орвен", "Лиара", "Лорен", "Мира",
+                                               "Рэн",   "Тесса", "Ирвин", "Дара"};
+                        court.push_back({names[2 * (roll(a + k, 67) % 4) + k], a, 2 * a + k,
+                                         day - (19 + roll(a + k, 92) % 9) * 365, k});
+                    }
+                    growLine();
+                }
+            }
         // Let other courts arrange marriages within their two houses.
         for (int a = 0; a < 6; a++)
             if (a != player && w.states[a].capital) {
@@ -394,7 +453,10 @@ void Campaign::seasons(World& w) {
                                 court[j].spouse < 0 && age(w, j) >= 18 && age(w, j) < 46 &&
                                 court[i].parent != j && court[j].parent != i &&
                                 line.people[i].parent2 != j && line.people[j].parent2 != i) {
+                                if (related(i, j))
+                                    continue;
                                 court[i].spouse = j;
+                                wedding(w, i, j);
                                 court[j].spouse = i;
                                 court[i].birth = day + 280;
                                 break;
@@ -415,7 +477,7 @@ void Campaign::seasons(World& w) {
                 if (s.regard < 35 && (worst < 0 || s.regard < line.people[worst].regard))
                     worst = i;
             }
-        if (worst < 0) {
+        if (worst < 0 || bloodline.wars[player].rival >= 0) {
             line.threat = 0;
             line.conspirator = -1;
         } else {
@@ -428,11 +490,14 @@ void Campaign::seasons(World& w) {
                     line.herald = "Во главе заговора — " + court[worst].name;
                 }
             }
-            line.threat += 15 + (line.people[worst].land ? 10 : 0) - (office(3) >= 0 ? 9 : 0);
+            line.threat += 15 - (bloodline.spy[player] > day ? 9 : 0) +
+                           (line.people[worst].land ? 10 : 0) - (office(3) >= 0 ? 9 : 0);
             if (line.threat >= 100) {
                 line.threat = 0;
                 line.conspirator = -1;
-                if (roll(worst, 8) < (office(3) >= 0 ? 20 : 55))
+                if (line.people[worst].land)
+                    challenge(w, player, worst);
+                else if (roll(worst, 8) < (office(3) >= 0 ? 20 : 55))
                     demise(w, line.throne[player], "Дворцовый переворот");
                 else {
                     note(w, "Заговор сорван • " + court[worst].name);
@@ -499,7 +564,8 @@ void Campaign::seasons(World& w) {
             int a = court[j].realm;
             if (s.illness >= 0 && day >= s.recovery) {
                 auto& ill = diseases[s.illness];
-                int fatal = ill.fatal + (age(w, j) > 60 ? 16 : 0);
+                int fatal = ill.fatal + max(0, 55 - bloodline.people[j].health) / 2 +
+                            (age(w, j) > 60 ? 16 : 0);
                 if (a == player) {
                     if (office(4) >= 0)
                         fatal /= 2;

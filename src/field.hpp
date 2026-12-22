@@ -12,6 +12,8 @@ struct Field {
         SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, width, height);
     double angle = .44, dist = 36, cs, sn, up, forward;
     ~Field() {
+        for (auto& m : medals)
+            SDL_DestroyTexture(m.image);
         if (tex)
             SDL_DestroyTexture(tex);
     }
@@ -47,11 +49,35 @@ struct Field {
         int l = max(0, int(min({a.x, b.x, c.x}))), h = min(width - 1, int(max({a.x, b.x, c.x})));
         int top = max(0, int(min({a.y, b.y, c.y}))),
             bottom = min(height - 1, int(max({a.y, b.y, c.y})));
+        if (l > h || top > bottom)
+            return;
         double dx = cy / det, dy = -by / det;
+        // Bound each scanline by its edge intersections. Avoid almost-empty
+        // bounding boxes when long roads cross the near plane at a diagonal.
+        V low = a, mid = b, high = c;
+        bool span = (h - l) > 22;
+        if (span) {
+            if (low.y > mid.y)
+                swap(low, mid);
+            if (mid.y > high.y)
+                swap(mid, high);
+            if (low.y > mid.y)
+                swap(low, mid);
+        }
         for (int y = top; y <= bottom; y++) {
-            double u = ((l - a.x) * cy - (y - a.y) * cx) / det,
-                   v = ((y - a.y) * bx - (l - a.x) * by) / det;
-            for (int x = l; x <= h; x++, u += dx, v += dy)
+            int left = l, right = h;
+            if (span) {
+                if (y < low.y || y > high.y)
+                    continue;
+                auto edge = [y](V p, V q) { return p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y); };
+                double x1 = edge(low, high),
+                       x2 = (y < mid.y || high.y == mid.y) ? edge(low, mid) : edge(mid, high);
+                left = max(l, int(min(x1, x2)) - 1);
+                right = min(h, int(max(x1, x2)) + 1);
+            }
+            double u = ((left - a.x) * cy - (y - a.y) * cx) / det,
+                   v = ((y - a.y) * bx - (left - a.x) * by) / det;
+            for (int x = left; x <= right; x++, u += dx, v += dy)
                 if (u >= 0 && v >= 0 && u + v <= 1) {
                     float z = a.z + u * (b.z - a.z) + v * (c.z - a.z);
                     int idx = y * width + x;
@@ -71,6 +97,12 @@ struct Field {
                             y + (i >= 4 ? h : 0), z + (i & 2 ? 1 : -1) * d * t / 2});
         }
         auto face = [&](int a, int b, int c, int d, double k) {
+            // The five convex faces have fixed winding in screen space.
+            double area =
+                (p[b].x - p[a].x) * (p[c].y - p[a].y) - (p[b].y - p[a].y) * (p[c].x - p[a].x);
+            if (p[a].z > 0 && p[b].z > 0 && p[c].z > 0 && p[d].z > 0 &&
+                ((a == 2 || b == 2) ? area <= 0 : area >= 0))
+                return;
             C color = tint(col, k);
             triangle(p[a], p[b], p[c], color);
             triangle(p[c], p[d], p[a], color);
@@ -105,12 +137,19 @@ struct Field {
         face(4, 5, 7, 6, 1.);
         face(0, 1, 3, 2, .75);
     }
+#include "lanterns.inc"
 #include "quarter.inc"
 #include "siege.inc"
 #include "landmarks.inc"
 #include "weather.inc"
+#include "streets.inc"
 #include "settlement.inc"
-    void draw(const Battle& b, int player, int enemy, const World& w, const Campaign& g) {
+#include "effigy.inc"
+#include "throne.inc"
+    void draw(const Battle& b, int player, int enemy, const World& w, const Campaign& g,
+              double hour = 12) {
+        sunlight = street::daylight(hour);
+        lamps.clear();
         auto& land = w.lands.at(b.land - 1);
         auto sky = g.climate(w, land.id - 1);
         bool snow = sky.snow >= 43;
@@ -368,7 +407,7 @@ struct Field {
                     }
                 }
         }
-        atmosphere(sky, clock);
+        atmosphere(sky, clock, hour);
         SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
         SDL_RenderCopy(r, tex, nullptr, nullptr);
     }

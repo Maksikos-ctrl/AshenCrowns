@@ -110,6 +110,9 @@ void planningView() {
     button(24, 856, 150, 46, "К рынку", [this] { openPanel(1); });
     button(182, 856, 152, 46, "Осмотр 3D", [this] {
         openPanel(4);
+        hall = false;
+        decreeMessage.clear();
+        timer.paused = false;
         field.dist = 40;
         field.focusX = -35;
         field.focusZ = 0;

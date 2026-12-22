@@ -1,6 +1,9 @@
 double focusX = 0, focusZ = 0, tilt = .53;
 void town(const Town& t, const Province& p, C flag, C old, double time, double capture, Climate sky,
-          int month, const borough::Ward& ward, bool portraitView = false, bool palisade = false) {
+          int month, const borough::Ward& ward, bool portraitView = false, bool palisade = false,
+          const street::Scene& life = {}) {
+    lamps.clear();
+    sunlight = street::daylight(life.hour);
     focusHeight = portraitView ? 4.25 : 0;
     bool winter = sky.snow >= 43;
     bool autumn = month >= 9 && month <= 11;
@@ -41,10 +44,18 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
     };
     slab(0, 0, 3.8, 96, 0xbe9d6c);
     slab(13.5, 0, 69, 3.6, 0xc0a276);
-    slab(0, 0, 10, 9, 0xcbb488, .04);
+    slab(0, 0, 11, 9, 0xcbb488, .04);
+    // Sandstone, brick or cut stone. Keep the two main streets clear.
+    C paving = life.rank == 2 ? 0x9b9b94 : life.rank ? 0xb59475 : 0xccac79;
+    for (int j = -5; j <= 5; j++)
+        for (int k = -4; k <= 4; k++)
+            slab(j, k, .969, .968, tint(paving, .93 + .024 * ((p.id + j * 3 + k * 5 + 60) % 7)),
+                 .06);
     slab(0, 0, 3.1, 96, 0xd3b77f, .03);
     for (int j = 0; j < (p.terrain == "Леса" ? 390 : p.terrain == "Степь" ? 43 : 215); j++) {
         double x = int(gen() % 77) - 38, z = int(gen() % 76) - 38;
+        if ((x >= 18 && x < 37 && abs(z) < 14) || (abs(x) < 19 && z < -16 && z > -29))
+            continue;
         if ((x < -18 && abs(z) < 17) || (coast && z >= 16) || (abs(x) < 19 && abs(z) < 16))
             continue;
         if (min(abs(x), abs(z)) < 3)
@@ -121,7 +132,11 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
                 block(x + k * 2.06, 0, z + l * 1.78, .17, h, .17, wood);
             block(x, h * .55, z + k * 1.83, 4.25, .12, .1, wood);
             block(x + k * 1.28, .92, z - 1.865, .67, .67, .09, wood);
-            block(x + k * 1.28, 1, z - 1.92, .48, .48, .05, 0xfac26b);
+            block(x + k * 1.28, 1, z - 1.92, .48, .48, .05, sunlight < .65 ? 0xffcc66 : 0x6c767a);
+            glow(x + k * 1.28, 1.22, z - 1.95, .94);
+            block(x + k * 1.28, 1, z + 1.86, .46, .55, .13, 0x704829);
+            glow(x + k * 1.28, 1.27, z + 1.96, .97);
+            glow(x + k * 2.18, 1.23, z, .87);
             block(x + k * 2.13, 1, z, .1, .59, .65, 0x513824);
             block(x + k * 2.13, 1.31, z, .1, .06, .65, 0xc6a06a);
         }
@@ -153,6 +168,36 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
                       0xb7b5a5);
             }
     };
+    // Lots are deterministic by province. New rows grow around the same crossroads.
+    int rows = life.rank + (p.building == "Крепость" ? 1 : 0);
+    for (int row = 0; row < rows; row++) {
+        double x = 21 + row * 6;
+        slab(x, 0, 1.65, 27, 0xbaa17a, .028);
+        for (int k : {-2, -1, 1, 2}) {
+            double z = k * 5.6;
+            if ((p.id + row * 3 + k + 3) % 7 == 0)
+                continue;
+            house(x + .18 * sin(p.id + k), z,
+                  2.46 + .33 * ((p.id + row + k + 2) % 3) + .58 * life.rank, flag, k == 1);
+        }
+        torch(x - 1.9, -1.85, time);
+    }
+    if (life.rank > 0) {
+        slab(0, -17.2, 34, 2, 0xb89c71);
+        for (int j : {-2, -1, 1, 2})
+            house(j * 6.37, -21.5, 2.95 + .49 * life.rank, j > 0 ? 0x94332b : 0x475870, true);
+        torch(-2, -17, time);
+        torch(2, -17, time);
+    }
+    if (life.rank == 2) {
+        for (int k : {-1, 1}) {
+            block(k * 3.1, 0, -26, 2.24, 6.2, 2.24, 0xa7a29a);
+            block(k * 3.1, 6.2, -26, 2.88, 3.5, 2.88, flag, .07);
+            block(k * 3.1, 4.2, -24.84, .39, .9, .09, 0x46342b);
+            glow(k * 3.1, 4.61, -24.78, 1.12);
+        }
+        block(0, 4.4, -26, 4.2, 1.32, 1.8, 0xb8ab96);
+    }
     if (p.building == "Крепость") {
         for (int j = -5; j <= 5; j++) {
             double x = j * 3.6;
@@ -230,8 +275,8 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
                 ((int(x) + p.id) % 5 == 0 && z == 12 && p.pop < 13000))
                 continue;
             house(x + .22 * ((p.id + int(z + x)) % 4 - 1), z + .18 * ((p.id + int(x)) % 3),
-                  2.1 + (gen() % 5) * .28 + p.pop / 19000., gen() % 2 ? 0xa64b2c : 0x775142,
-                  z == 6);
+                  2.1 + (gen() % 5) * .28 + min(1.6, p.pop / 19000.) + .64 * life.rank,
+                  gen() % 2 ? 0xa64b2c : 0x775142, z == 6);
         }
     house(13, -6, 2.8, 0x805034, true);
     for (int j = 0; j < 1 + t.level[2]; j++)
@@ -260,42 +305,7 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
         quad(sail(.83, .1), sail(3.72, .1), sail(3.72, .89), sail(.83, .59), 0xffedbf);
     }
     block(-16, 4.4, -8.84, .46, .46, .46, 0x573821);
-    // Market stalls and produce.
-    for (int i : {-1, 1}) {
-        double x = i * 3.65;
-        for (int j : {-1, 1})
-            block(x + j * .99, 0, -2, .11, 1.86, .15, 0x65402d);
-        block(x, 0, -2, 2.2, .72, 1.12, 0x965636);
-        for (int k = 0; k < 7; k++) {
-            block(x - 1.05 + k * .35, 1.8, -2, .36, .15, 1.7, k % 2 ? flag : 0xffe6bc);
-            if (k < t.stock[i == 1 ? 0 : 1] / 4)
-                block(x - .9 + k * .3, .73, -2, .27, .27, .36, i == 1 ? 0xf9aa3b : 0x87a845);
-        }
-    }
-    for (int j = 0; j < 6 + min(18, p.pop / 1400); j++) {
-        double x = 12 * sin(time * .23 + j * 1.9), z = sin(j * 3.43) * 1.25;
-        if (j % 2)
-            swap(x, z);
-        double stride = .19 * sin(time * 8 + j);
-        for (int k : {-1, 1})
-            block(x + k * stride, 0, z + k * .11, .14, .42, .14, 0x3f3832, 1, -k * stride);
-        block(x, .38, z, .48, .54, .42, j % 3 ? flag : 0x90472c, .8);
-        block(x, .92, z, .32, .34, .31, 0xecaf76);
-        block(x, 1.18, z, .48, .13, .45, 0x67452b);
-    }
-    // A pair of sentries with spears and heraldic shields.
-    for (int i : {-1, 1}) {
-        double x = i * 2.35, z = 8 + 3.75 * sin(time * .45 + i);
-        for (int j : {-1, 1})
-            block(x + .14 * j, 0, z + j * .12 * sin(time * 6), .2, .51, .22, 0x544e42);
-        block(x, .49, z, .64, .65, .41, flag, .88);
-        block(x, 1.12, z, .36, .33, .32, 0xc88e58);
-        block(x, 1.37, z, .51, .29, .45, 0x939fa1, .6);
-        block(x + i * .49, .04, z, .064, 2.15, .064, 0x784c2c);
-        block(x + i * .49, 2.19, z, .16, .28, .16, 0xccd0c2, .08);
-        block(x - i * .37, .51, z, .13, .61, .49, flag, 1.21);
-        block(x - i * .45, .68, z, .04, .16, .53, 0xffdc87);
-    }
+    streets(life, time, flag, p.id, t);
     block(0, 0, 2.9, 1.6, .65, 1.6, 0x98927f);
     block(0, .55, 2.9, .12, 6.6, .12, 0x4e3527);
     block(0, 7.15, 2.9, .36, .45, .36, 0xffcb65, .1);
@@ -307,7 +317,8 @@ void town(const Town& t, const Province& p, C flag, C old, double time, double c
               : capture >= 0 && capture < .5 ? old
                                              : flag);
     quarterLots(ward, -35, time, flag, sky, -1, -1);
-    atmosphere(sky, time);
+    atmosphere(sky, time, life.hour);
+    illuminate();
     focusHeight = 0;
     SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
     SDL_RenderCopy(r, tex, nullptr, nullptr);

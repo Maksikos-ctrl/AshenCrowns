@@ -44,8 +44,11 @@ void regional(const Province& p, C flag, double t, Climate sky) {
     C stone = kind == 5 ? 0x827974 : 0xc2b59b, wood = 0x663a23, slate = snow ? 0xe4eced : 0x394f68;
     C brass = 0xe7a542, light = 0xffd584;
     auto build = [&](double x, double y, double z, double w, double h, double d, C c,
-                     double taper = 1.,
-                     double lean = 0.) { block(9 + x, y, 9 + z, w, h, d, c, taper, lean); };
+                     double taper = 1., double lean = 0.) {
+        if (c == light)
+            glow(9 + x, y + h * .5, 9 + z, .91, .98);
+        block(9 + x, y, 9 + z, w, h, d, c, taper, lean);
+    };
     auto roof = [&](double x, double y, double z, double w, double h, double d, C c) {
         for (int j = 0; j < 12; j++)
             build(x, y + h * j / 12, z, w * (1. - j / 12.), h / 12 + .03, d,

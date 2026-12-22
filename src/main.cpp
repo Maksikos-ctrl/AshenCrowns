@@ -334,6 +334,10 @@ struct UI {
         player = game.player;
         sel = w.states[player].capital;
         timer = {};
+        timer.fraction = 8. / 24;
+        hall = resumeStreet = false;
+        pace = 1;
+        decreeMessage.clear();
         menu = chronicle = halt = geo = drag = false;
         started = dirty = true;
         reset();
@@ -353,8 +357,10 @@ struct UI {
 #include "legacy.inc"
 #include "palace.inc"
 #include "planner.inc"
+#include "townhall.inc"
 #include "atlas.inc"
 #include "sound.inc"
+#include "dynasty.inc"
     void menuview() {
         if (gallery) {
             tourView();
@@ -419,10 +425,11 @@ struct UI {
     void showTown(bool capture) {
         auto& p = w.lands[sel - 1];
         auto& t = game.towns[sel - 1];
+        auto scene = game.streetView(w, sel - 1, hour());
         field.town(t, p, w.states[capture ? game.victor : p.owner].color,
                    capture ? w.states[game.oldOwner].color : 0, moment,
                    capture ? min(1., cinema / 4.) : -1, game.climate(w, sel - 1), w.month,
-                   game.wards[sel - 1], false, game.palisades[sel - 1]);
+                   game.wards[sel - 1], false, game.palisades[sel - 1], scene);
         precipitation(game.climate(w, sel - 1));
         box(0, 0, W, 92, bg, 243);
         box(0, 92, W, 2, gold);
@@ -440,7 +447,7 @@ struct UI {
                 if (capture)
                     cinema = -1;
                 else
-                    panel = 1;
+                    openPanel(1);
             },
             true);
         box(0, 855, W, 75, bg, 240);
@@ -449,6 +456,7 @@ struct UI {
                  1);
             box(0, 855, int(W * min(1., cinema / 4.)), 3, gold);
         } else {
+            townHall(scene);
             text(32, 874,
                  "WASD — движение    •    Q / E — поворот    •    Колесо — масштаб   "
                  " •    ↑ ↓ — наклон",
@@ -474,6 +482,8 @@ struct UI {
         if (menu) {
             if (gallery) {
                 moment += dt;
+                if (tourRuns)
+                    tourHour = fmod(tourHour + dt * .44, 24.);
                 auto keys = SDL_GetKeyboardState(nullptr);
                 orbit += dt * (.068 + keys[SDL_SCANCODE_Q] - keys[SDL_SCANCODE_E]);
             }
@@ -498,9 +508,8 @@ struct UI {
                 clamp(field.focusX + cos(field.angle) * dx + sin(field.angle) * dz, -46., 19.);
             field.focusZ =
                 clamp(field.focusZ - sin(field.angle) * dx + cos(field.angle) * dz, -17., 17.);
-            return;
         }
-        if (menu || (modal() && panel != 17))
+        if (menu || (modal() && panel != 17 && panel != 4))
             return;
         if (game.b.land) {
             if (!halt)
@@ -514,10 +523,10 @@ struct UI {
         }
         if (timer.paused)
             return;
-        bool visiting = panel == 17;
+        int visiting = panel == 17 || panel == 4 ? panel : 0;
         if (visiting)
             panel = 0;
-        timer.fraction += dt * (1 << (timer.speed - 1));
+        timer.fraction += dt * (visiting == 4 ? pace / 96. : double(1 << (timer.speed - 1)));
         while (timer.fraction >= 1) {
             timer.fraction--;
             int revision = game.revision, offer = game.offer;
@@ -536,7 +545,8 @@ struct UI {
             if (game.line.alarm && !modal() && !game.b.land)
                 openPanel(16);
             if (game.b.land || modal()) {
-                timer.fraction = 0;
+                // Marches finish during the last day's travel, at a repeatable hour.
+                timer.fraction = game.b.land ? (6 + (w.elapsed + game.b.land) % 15) / 24. : 0;
                 timer.paused = true;
                 drag = false;
                 halt = game.b.land && game.clash.siege;
@@ -548,15 +558,16 @@ struct UI {
             }
         }
         if (visiting) {
-            if (game.event >= 0)
-                resumeWard = true;
-            else if (!modal() && !game.b.land)
-                panel = 17;
+            if (game.event >= 0) {
+                resumeWard = visiting == 17;
+                resumeStreet = visiting == 4;
+            } else if (!modal() && !game.b.land)
+                panel = visiting;
         }
     }
     void battleview() {
         auto& b = game.b;
-        field.draw(b, player, game.enemy, w, game);
+        field.draw(b, player, game.enemy, w, game, hour());
         precipitation(game.climate(w, b.land - 1));
 #include "tactical.inc"
     }
@@ -582,6 +593,10 @@ struct UI {
                         337, y, 766, 54, c.label,
                         [this, i] {
                             if (game.choose(w, i)) {
+                                if (resumeStreet) {
+                                    panel = 4;
+                                    resumeStreet = false;
+                                }
                                 if (resumeWard) {
                                     panel = 17;
                                     resumeWard = false;
@@ -755,6 +770,14 @@ struct UI {
             menuview();
             return;
         }
+        if (panel == 16 && game.line.alarm == 4) {
+            game.line.alarm = 0;
+            palaceDoor();
+        }
+        if (panel >= 18) {
+            dynastyView();
+            return;
+        }
         if (panel == 17) {
             planningView();
             return;
@@ -794,7 +817,8 @@ struct UI {
                  actual < 0 ? red7 : green);
         }
         buttons.push_back({{683, 4, 270, 66}, [this] { openPanel(3); }});
-        text(1111, 24, to_string(w.day) + " " + months[w.month - 1] + " " + to_string(w.year), 20,
+        text(1111, 48, dial(hour()), 15, dim, 1);
+        text(1111, 16, to_string(w.day) + " " + months[w.month - 1] + " " + to_string(w.year), 20,
              ink, 1);
         button(
             1243, 18, 170, 45, timer.paused ? "Продолжить" : "Пауза",
@@ -846,7 +870,9 @@ struct UI {
         button(341, 888, 40, 31, "−", [this] { magnify(.8, 540, 396); });
         button(386, 888, 82, 31, to_string(int(zoom * 100)) + "%", [this] { reset(); });
         button(473, 888, 40, 31, "+", [this] { magnify(1.25, 540, 396); });
-        button(529, 888, 148, 31, "Правитель", [this] { openPanel(2); });
+        button(
+            529, 888, 148, 31, game.bloodline.wars[player].rival < 0 ? "Двор 3D   C" : "Мятеж   C",
+            [this] { palaceDoor(); }, game.bloodline.wars[player].rival >= 0);
         button(684, 888, 118, 31, "Бюджет", [this] { openPanel(3); });
         text(860, 891, timer.paused ? "На паузе" : to_string(1 << (timer.speed - 1)) + " дн/с", 17,
              gold, 1);
@@ -1003,6 +1029,10 @@ struct UI {
                     music.toggle();
                 return;
             }
+            if (k == SDLK_c && !menu && !modal() && !game.b.land && cinema < 0) {
+                palaceDoor();
+                return;
+            }
             if (k == SDLK_F5 && started && !game.finished) {
                 saveSlot(1);
                 if (status == "Игра сохранена")
@@ -1041,11 +1071,14 @@ struct UI {
             }
         }
         if (cinema >= 0 || panel == 4) {
+            if (panel == 4 && e.type == SDL_KEYDOWN && !e.key.repeat &&
+                e.key.keysym.sym == SDLK_SPACE)
+                timer.paused = !timer.paused;
             if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) {
                 if (cinema >= 0)
                     cinema = -1;
                 else
-                    panel = 1;
+                    openPanel(1);
             }
             if (e.type == SDL_MOUSEWHEEL)
                 field.dist = clamp(field.dist - e.wheel.y * 2, 12., 69.);
@@ -1171,6 +1204,31 @@ void test_ui(UI& u) {
         snap(("atlas" + to_string(j) + ".bmp").c_str());
         u.click(1301, 850);
     }
+    u.tourHour = 8.67;
+    u.square = true;
+    u.tourZoom = 31;
+    u.orbit = .26;
+    u.frame();
+    snap("fair.bmp");
+    u.click(420, 899);
+    require(u.tourHour == 22);
+    u.frame();
+    snap("square-night.bmp");
+    u.click(770, 898);
+    require(u.demoRank == 0);
+    u.frame();
+    u.click(290, 901);
+    require(u.tourHour == 12);
+    u.frame();
+    snap("hamlet.bmp");
+    u.square = false;
+    u.demoRank = 2;
+    u.orbit = .56;
+    u.tourZoom = 36;
+    u.tourHour = 22;
+    u.frame();
+    snap("lanterns.bmp");
+    u.tourHour = 12;
     u.forecast = 1;
     u.frame();
     snap("tempest.bmp");
@@ -1306,6 +1364,30 @@ void test_ui(UI& u) {
     u.update(1);
     u.frame();
     snap("village.bmp");
+    {
+        double held = u.timer.fraction;
+        u.timer.paused = true;
+        u.update(1);
+        require(u.timer.fraction == held);
+        u.frame();
+        u.click(1301, 819);
+        require(u.hall);
+        u.frame();
+        snap("hall.bmp");
+        u.click(1301, 819);
+        u.frame();
+        u.click(1090, 820);
+        u.timer.fraction = .925;
+        u.frame();
+        snap("night.bmp");
+        u.click(225, 820);
+        require(!u.timer.paused);
+        u.update(1);
+        require(u.timer.fraction > .925);
+        u.timer.fraction = held;
+        u.timer.paused = true;
+        u.frame();
+    }
     u.click(1290, 45);
     u.frame();
     u.click(850, 350);
@@ -1642,6 +1724,72 @@ void test_ui(UI& u) {
     u.update(6);
     u.frame();
     snap("losses.bmp");
+    u.start(0);
+    u.sel = 7;
+    u.panel = 4;
+    u.game.nextEvent = 1;
+    u.timer.paused = false;
+    u.timer.fraction = .999;
+    u.update(.2);
+    require(u.w.elapsed == 1 && u.game.event >= 0 && u.panel == 0 && u.resumeStreet);
+    u.frame();
+    u.click(700, 433);
+    require(u.panel == 4 && !u.timer.paused);
+    u.game.civic[6].revolt = 1;
+    u.game.civic[6].tension = 93;
+    u.hall = true;
+    u.timer.fraction = .45;
+    u.frame();
+    snap("unrest.bmp");
+    auto funds = u.w.states[0].gold;
+    u.click(191, 528);
+    require(!u.game.civic[6].revolt && u.w.states[0].gold == funds - 85);
+    u.start(0);
+    u.frame();
+    u.click(599, 903);
+    require(u.panel == 18);
+    u.frame();
+    snap("throne.bmp");
+    u.click(1343, 295);
+    require(u.turnHead == 4);
+    u.frame();
+    u.click(675, 46);
+    require(u.panel == 13);
+    u.frame();
+    snap("genealogy.bmp");
+    u.click(858, 728);
+    require(u.panel == 18);
+    u.frame();
+    u.click(1200, 702);
+    require(u.chapter >= 0);
+    u.frame();
+    snap("banquet.bmp");
+    require(u.game.marry(u.w, 4, 11));
+    u.dynTab(18, 4);
+    u.chapter = int(u.game.bloodline.book.size()) - 1;
+    u.frame();
+    snap("wedding.bmp");
+    u.click(875, 45);
+    require(u.panel == 19);
+    u.frame();
+    snap("annals.bmp");
+    u.click(230, 194);
+    require(u.chapter >= 0 && u.panel == 18);
+    require(u.game.challenge(u.w, 0, 4));
+    u.openPanel(16);
+    u.frame();
+    require(u.panel == 20);
+    snap("contest.bmp");
+    u.click(122, 335);
+    require(u.game.bloodline.wars[0].policy == 1);
+    u.frame();
+    u.click(790, 338);
+    require(u.abdicate);
+    u.frame();
+    u.click(790, 338);
+    require(u.game.line.throne[0] == 4 && u.panel == 18);
+    u.frame();
+    snap("coronation.bmp");
     cout << "Interface OK\n";
 }
 int main(int argc, char** argv) {

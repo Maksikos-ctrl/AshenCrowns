@@ -40,7 +40,7 @@ int Campaign::flow(const World& w, int i, int k) const {
     return made * (t.ruin ? 55 : 100) / 100 * (line.place[i].illness >= 0 ? 75 : 100) / 100 - used;
 }
 bool Campaign::trade(World& w, int i, int k, bool buy) {
-    if (i < 0 || i >= 60 || k < 0 || k > 2 || w.lands[i].owner != player)
+    if (i < 0 || i >= 60 || k < 0 || k > 2 || w.lands[i].owner != player || civic[i].revolt)
         return false;
     auto& t = towns[i];
     auto& gold = w.states[player].gold;
@@ -136,17 +136,4 @@ void Campaign::settle(World& w) {
         if (a != player && w.states[a].gold > 350 && w.month % 2 == 0)
             build(w, i, t.stock[0] < 15 ? 0 : (i + w.month / 2) % 3);
     }
-    // Neighbouring merchants rebalance shortages after monthly consumption.
-    for (int i = 0; i < 60; i++)
-        for (int j = i + 1; j < 60; j++)
-            if (near[i + 1][j + 1] &&
-                (!war || !((w.lands[i].owner == player && w.lands[j].owner == enemy) ||
-                           (w.lands[i].owner == enemy && w.lands[j].owner == player))))
-                for (int k = 0; k < 3; k++) {
-                    auto& x = towns[i].stock[k];
-                    auto& y = towns[j].stock[k];
-                    int move = clamp((x - y) / 10, -3, 3);
-                    x -= move;
-                    y += move;
-                }
 }

@@ -6,6 +6,13 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    auto traits = J::parse(ifstream("data/legacy.json"));
+    traits.at("natures").get_to(natures);
+    traits.at("goals").get_to(goals);
+    traits.at("schools").get_to(schools);
+    traits.at("rites").get_to(rites);
+    if (natures.size() != 6 || goals.size() != 4 || schools.size() != 5 || rites.size() != 10)
+        throw runtime_error("Проверьте правила двора");
     for (auto& d : J::parse(ifstream("data/buildings.json"))) {
         borough::Plan p{d.at("name"), d.at("job"),  d.at("gold"),     d.at("wood"),
                         d.at("iron"), d.at("days"), d.at("capacity"), d.at("effect")};
@@ -67,6 +74,7 @@ void Campaign::start(World& w, int h) {
     w.states[player].gold += l.gold;
     deploy(w);
     initLine(w);
+    kinInit(w, false);
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -97,6 +105,8 @@ bool Campaign::declare(World& w, int target, bool incomingWar) {
     w.states[payer].gold -= 60;
     enemy = target;
     war = true;
+    record(w, player, blood::Pact, line.throne[player],
+           "Началась война. Противник — " + w.states[target].name + ".");
     held.clear();
     lost.clear();
     offer = deadline = 0;
@@ -147,6 +157,8 @@ void Campaign::day(World& w) {
     politics(w);
     family(w);
     seasons(w);
+    kinDay(w);
+    civicDay(w);
     int ai = enemy;
     if (w.day == 1) {
         settle(w);

@@ -11,9 +11,13 @@ void soundscape() {
     auto sky = gallery ? tourWeather() : game.climate(w, id - 1);
     auto& p = w.lands[id - 1];
     bool village = panel == 4 || panel == 17 || cinema >= 0;
-    int song = gallery          ? (sky.snow ? S::Frost : S::Hearth)
-               : menu           ? (soundMenu && previewSong >= 0 ? previewSong : S::Road)
-               : battle.land    ? (game.clash.siege ? S::Breach : S::Banners)
+    int song = gallery       ? (sky.snow ? S::Frost : S::Hearth)
+               : menu        ? (soundMenu && previewSong >= 0 ? previewSong : S::Road)
+               : battle.land ? (game.clash.siege ? S::Breach : S::Banners)
+               : panel == 20 && game.bloodline.wars[realm].rival >= 0 ? S::Banners
+               : panel == 18 && chapter >= 0 && game.bloodline.book[chapter].kind == blood::Funeral
+                   ? S::Frost
+               : panel >= 18    ? S::Hearth
                : village        ? S::Hearth
                : sky.snow >= 43 ? S::Frost
                                 : S::Road;
@@ -22,7 +26,9 @@ void soundscape() {
                   : sky.kind == 3 || sky.wind > 18 || sky.snow > 40 ? S::Wind
                   : (p.y < 150 || p.x < 130)                        ? S::Surf
                   : battle.land                                     ? -1
-                                                                    : S::Birds;
+                  : (gallery ? tourHour : hour()) < 6 || (gallery ? tourHour : hour()) >= 20
+                      ? S::Wind
+                      : S::Birds;
     music.scene(song, ambient);
     if (menu && !gallery)
         return;

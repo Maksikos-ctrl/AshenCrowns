@@ -6,6 +6,16 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace blood {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Person, face, nature, goal, health, strain, school, graduation,
+                                   contact, claim)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Contest, rival, land, rebels, loyal, turn, due, policy)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Bond, first, second, affection)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Entry, day, realm, kind, who, other, sovereign, date, text)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Legacy, people, bonds, book, wars, spy, feasts)
+} // namespace blood
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Civic, hunger, crime, tension, revolt, watch, relief, rank)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Freight, from, to, good, units, days, left)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Force, men, xp, pos, food, training, until)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Wing, ranks, initial, order, fatigue, morale)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Front, wings, corps)
@@ -52,19 +62,14 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 9},
-              {"second", g.second},
-              {"commandSecond", g.commandSecond},
-              {"clash", g.clash},
-              {"palisades", g.palisades},
-              {"wards", g.wards},
-              {"line", g.line},
-              {"leaders", g.leaders},
-              {"operations", g.ops},
-              {"title", title},
-              {"world", w},
-              {"campaign", g},
-              {"view", v},
+    J data = {{"version", 11},        {"bloodline", g.bloodline},
+              {"civic", g.civic},     {"freight", g.freight},
+              {"second", g.second},   {"commandSecond", g.commandSecond},
+              {"clash", g.clash},     {"palisades", g.palisades},
+              {"wards", g.wards},     {"line", g.line},
+              {"leaders", g.leaders}, {"operations", g.ops},
+              {"title", title},       {"world", w},
+              {"campaign", g},        {"view", v},
               {"rng", gen.str()}};
     string tmp = file + ".tmp";
     ofstream out(utf8Path(tmp));
@@ -75,7 +80,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
         auto old = J::parse(ifstream(utf8Path(file)), nullptr, false);
         if (old.is_object() && old.contains("version") &&
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
-             old["version"] == 8)) {
+             old["version"] == 8 || old["version"] == 9 || old["version"] == 10)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -100,7 +105,8 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             throw runtime_error("Сохранение повреждено");
     };
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
-          data.at("version") == 8 || data.at("version") == 9);
+          data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
+          data.at("version") == 11);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -117,7 +123,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         }
         for (auto& c : temp.ops.columns) {
             check(c.side >= 0 && c.side < 6 && c.kind >= 0 &&
-                  c.kind <= (data.at("version") == 9 ? 3 : 2) && c.from > 0 && c.from <= 60 &&
+                  c.kind <= (data.at("version") >= 9 ? 3 : 2) && c.from > 0 && c.from <= 60 &&
                   c.duration > 0 && c.type >= 0 && c.type < (c.kind == 2 ? 3 : 5));
             for (int id : c.route)
                 check(id > 0 && id <= 60);
@@ -191,7 +197,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         for (auto& ward : temp.wards)
             check(borough::valid(ward, temp.plans));
     }
-    if (data.at("version") == 9) {
+    if (data.at("version") >= 9) {
         data.at("second").get_to(temp.second);
         data.at("commandSecond").get_to(temp.commandSecond);
         data.at("clash").get_to(temp.clash);
@@ -240,7 +246,49 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         for (int i : {temp.player, temp.enemy})
             temp.deployWings(i);
     }
-    w = move(world);
-    g = move(temp);
+    if (data.at("version") >= 10) {
+        check(data.at("civic").is_array() && data.at("civic").size() == 60);
+        data.at("civic").get_to(temp.civic);
+        for (auto& c : temp.civic) {
+            for (int value : {c.hunger, c.crime, c.tension, c.revolt})
+                check(value >= 0 && value <= 100);
+            check(c.watch >= 0 && c.relief >= 0 && c.rank >= 0 && c.rank <= 2);
+        }
+        check(data.at("freight").is_array() && data.at("freight").size() <= 60);
+        data.at("freight").get_to(temp.freight);
+        for (auto& f : temp.freight)
+            check(f.from >= 0 && f.from < 60 && f.to >= 0 && f.to < 60 && f.from != f.to &&
+                  f.good >= 0 && f.good < 3 && f.units > 0 && f.units <= 8 && f.left > 0 &&
+                  f.left <= f.days && f.days <= 11);
+        temp.refresh(world);
+    }
+    if (data.at("version") == 11) {
+        auto& b = temp.bloodline;
+        auto& src = data.at("bloodline");
+        for (auto name : {"wars", "spy", "feasts"})
+            check(src.at(name).size() == 6);
+        src.get_to(b);
+        int n = temp.court.size();
+        check(b.people.size() == temp.court.size());
+        for (auto& p : b.people)
+            check(p.school >= -1 && p.school < 5 && p.nature >= 0 && p.nature < 6 && p.goal >= 0 &&
+                  p.goal < 4 && p.health >= 0 && p.health <= 100 && p.strain >= 0 &&
+                  p.strain <= 100 && p.claim >= 0 && p.claim <= 100 && p.graduation >= 0 &&
+                  (p.graduation == 0 || p.school >= 0));
+        for (auto& c : b.wars)
+            check(c.rival >= -1 && c.rival < n && c.land >= 0 && c.land <= 60 &&
+                  (c.rival < 0 || c.land > 0) && c.policy >= 0 && c.policy <= 2);
+        for (auto& pair : b.bonds)
+            check(pair.first >= 0 && pair.first < pair.second && pair.second < n &&
+                  abs(pair.affection) <= 100);
+        for (auto& e : b.book)
+            check(e.kind >= 0 && e.kind < int(temp.rites.size()) && e.realm >= 0 && e.realm < 6 &&
+                  e.who >= 0 && e.who < n && e.other >= -1 && e.other < n && e.sovereign >= 0 &&
+                  e.sovereign < n);
+        temp.refresh(world);
+    } else
+        temp.kinInit(world, true);
+    w = std::move(world);
+    g = std::move(temp);
     v = view;
 }

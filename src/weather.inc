@@ -1,5 +1,5 @@
 // Haze follows the camera-space depth buffer, keeping the near buildings readable.
-void atmosphere(const Climate& sky, double time) {
+void atmosphere(const Climate& sky, double time, double hour) {
     bool wet = sky.kind == 1;
     bool white = sky.kind == 3 || sky.kind == 2;
     int density = sky.mist        ? 159
@@ -21,9 +21,23 @@ void atmosphere(const Climate& sky, double time) {
         return ((((a & 0xff00ff) * m + (b & 0xff00ff) * k) >> 8) & 0xff00ff) |
                ((((a & 0xff00) * m + (b & 0xff00) * k) >> 8) & 0xff00);
     };
+    // A small channel lookup table handles ambient light in the existing fog pass.
+    C red[256], green[256], blue[256];
+    double dusk = 4 * sunlight * (1 - sunlight);
+    for (int j = 0; j < 256; j++) {
+        red[j] = min(255, int(j * (.24 + .76 * sunlight + .28 * dusk) + 6 * (1 - sunlight))) << 16;
+        green[j] = int(j * (.32 + .68 * sunlight) + 7 * (1 - sunlight)) << 8;
+        blue[j] = int(j * (.54 + .46 * sunlight - .13 * dusk) + 13 * (1 - sunlight));
+    }
+    auto shade = [&](C c) { return red[(c >> 16) & 255] + green[(c >> 8) & 255] + blue[c & 255]; };
     for (int y = 0; y < height; y++) {
         int sea = int(6 * sin(time * .45 + .052 * y));
         C skyColor = blend(fog, 0xffffff, min(104, 24 + y / 2));
+        if (sunlight < 1) {
+            auto horizon = hour < 12 ? 0xffbc8a : 0xfe8753;
+            skyColor = blend(0x0d1838, 0x51628a, min(245, y));
+            skyColor = blend(skyColor, horizon, int(238 * dusk));
+        }
         for (int x = 0; x < width; x++) {
             int i = x + y * width;
             if (depth[i] <= 0) {
@@ -35,7 +49,8 @@ void atmosphere(const Climate& sky, double time) {
             C scene = pixels[i];
             if (base)
                 scene = blend(scene, 0x1e3048, base);
-            pixels[i] = blend(scene, fog, amount);
+            C result = blend(scene, fog, amount);
+            pixels[i] = sunlight >= 1 ? result : shade(result);
         }
     }
 }

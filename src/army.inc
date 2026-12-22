@@ -28,6 +28,30 @@ void routes() {
             text(x, y + 12, to_string(game.fieldSize(a, kind == 3)), 12, gold, 1);
         }
     };
+    for (auto& contest : game.bloodline.wars)
+        if (contest.rival >= 0) {
+            auto at = point(contest.land);
+            box(at.x - 64, at.y - 15, 33, 30, 0x972939);
+            box(at.x - 64, at.y - 15, 33, 30, gold, 255, true);
+            text(at.x - 47, at.y - 14, "!", 20, ink, 1, true);
+        }
+    for (auto& f : game.freight) {
+        auto start = point(f.from + 1), end = point(f.to + 1);
+        double fraction = clamp(1. - (f.left - min(timer.fraction, 1.)) / f.days, 0., 1.);
+        int x = int(lerp(start.x, end.x, fraction)) - 25,
+            y = int(lerp(start.y, end.y, fraction)) + 32;
+        box(x - 8, y - 6, 17, 11, bg);
+        box(x - 6, y - 4, 13, 7, 0xd19346);
+        box(x - 5, y - 7, 10, 5, 0xffe6bc);
+        for (int k : {-6, 3})
+            box(x + k, y + 3, 4, 4, bg);
+    }
+    for (int i = 0; i < 60; i++)
+        if (game.civic[i].revolt || game.civic[i].hunger >= 50) {
+            auto pos = point(i + 1);
+            box(pos.x - 10, pos.y + 24, 21, 21, 0x923422);
+            text(pos.x, pos.y + 24, game.civic[i].revolt ? "!" : "З", 16, ink, 1, true);
+        }
     for (int a = 0; a < 6; a++)
         if (w.states[a].capital && game.ops.army[a].pos && !game.moving(a))
             marker(point(game.ops.army[a].pos), a, 0);

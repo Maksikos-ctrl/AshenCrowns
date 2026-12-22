@@ -135,6 +135,7 @@ void lineView() {
                     treePage = treePage + 3 < int(kids.size()) ? treePage + 3 : 0;
                 });
         }
+        button(780, 712, 205, 38, "В зал 3D", [this] { dynTab(18, member); });
         text(140, 727, "Нажмите на портрет, чтобы перейти к этому родственнику.", 16, dim);
         if (realm == player && member != h && g.living(member))
             button(

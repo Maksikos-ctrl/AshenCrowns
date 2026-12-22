@@ -29,7 +29,12 @@ bool Campaign::feast(World& w) {
     for (int i : {player * 2, player * 2 + 1})
         trust[i] = min(100, trust[i] + 15);
     stress = max(0, stress - 8);
-    note(w, "Общий пир примирил оба дома.");
+    for (int i = 0; i < int(court.size()); i++)
+        if (living(i) && court[i].realm == player) {
+            bond(line.throne[player], i, 10);
+            remember(i, 4, "Приглашение на пир");
+        }
+    record(w, player, blood::Banquet, line.throne[player], "Общий пир примирил оба дома.");
     return true;
 }
 int Campaign::limit(const World& w) const {
@@ -111,6 +116,7 @@ bool Campaign::sign(World& w, vector<int> ids) {
     if (second.pos && w.lands[second.pos - 1].owner != player)
         second.pos = w.states[player].capital;
     war = false;
+    record(w, player, blood::Peace, line.throne[player], "Подписан мир. Война окончена.");
     truce = r.peace;
     offer = 0;
     held.clear();
@@ -294,8 +300,8 @@ bool Campaign::marry(World& w, int i, int j) {
         return false;
     auto& a = court[i];
     auto& b = court[j];
-    if (!living(i) || !living(j) || a.parent == j || b.parent == i || line.people[i].parent2 == j ||
-        line.people[j].parent2 == i ||
+    if (!living(i) || !living(j) || related(i, j) || a.parent == j || b.parent == i ||
+        line.people[i].parent2 == j || line.people[j].parent2 == i ||
         (a.parent >= 0 && (a.parent == b.parent || a.parent == line.people[j].parent2)) ||
         (line.people[i].parent2 >= 0 && (line.people[i].parent2 == b.parent ||
                                          line.people[i].parent2 == line.people[j].parent2)) ||
@@ -305,7 +311,9 @@ bool Campaign::marry(World& w, int i, int j) {
         return false;
     a.spouse = j;
     b.spouse = i;
-    a.birth = w.elapsed + 280;
+    wedding(w, i, j);
+    if (age(w, a.sex ? i : j) < 46)
+        a.birth = w.elapsed + 280;
     w.states[player].gold -= 80;
     auto& r = link(player, b.realm);
     r.opinion = min(100, r.opinion + 35);
@@ -329,6 +337,17 @@ void Campaign::family(World& w) {
         auto& a = court[i];
         if (!living(i) || !w.states[a.realm].capital)
             continue;
+        auto& pupil = bloodline.people[i];
+        if (pupil.graduation && pupil.graduation <= w.elapsed) {
+            pupil.graduation = 0;
+            remember(i, 9, "Окончил обучение");
+            if (i == line.throne[a.realm]) {
+                auto& skill = leaders[ruler(a.realm)].skills[pupil.school];
+                skill = min(20, skill + 3);
+            }
+            record(w, a.realm, blood::Education, i,
+                   a.name + " завершает курс «" + schools[pupil.school] + "».");
+        }
         if (a.due && w.elapsed >= a.due) {
             a.due = 0;
             note(w, a.name + " • ремесло освоено");
@@ -340,6 +359,11 @@ void Campaign::family(World& w) {
             note(w, houses[a.house] + " • родился ребёнок — " + child.name);
             court.push_back(child);
             growLine();
+            int baby = int(court.size()) - 1;
+            bond(i, baby, 32);
+            bond(line.people[baby].parent2, baby, 32);
+            record(w, child.realm, blood::Birth, baby,
+                   "В доме «" + houses[child.house] + "» родился ребёнок — " + child.name + ".", i);
         }
     }
 }
