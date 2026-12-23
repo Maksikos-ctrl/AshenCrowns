@@ -364,6 +364,23 @@ struct UI {
 #include "sound.inc"
 #include "dynasty.inc"
 #include "marshal.inc"
+#include "exchange.inc"
+    bool showFPS = false;
+    void graphics(bool save) {
+        if (testing || music.settings.empty())
+            return;
+        auto path = music.settings.parent_path() / "graphics.cfg";
+        if (save)
+            ofstream(path) << field.detail << " " << showFPS;
+        else {
+            int k;
+            bool v;
+            if (ifstream(path) >> k >> v) {
+                field.detail = clamp(k, 0, 2);
+                showFPS = v;
+            }
+        }
+    }
     void menuview() {
         if (gallery) {
             tourView();
@@ -499,6 +516,10 @@ struct UI {
             if (cinema >= 4.5)
                 cinema = -1;
             return;
+        }
+        if (panel == 22 && tabTrade == 5) {
+            auto keys = SDL_GetKeyboardState(nullptr);
+            portYaw += dt * (.037 + keys[SDL_SCANCODE_E] - keys[SDL_SCANCODE_Q]);
         }
         if (panel == 4) {
             auto keys = SDL_GetKeyboardState(nullptr);
@@ -781,6 +802,23 @@ struct UI {
         button(1261, 817, 150, 39, "Летопись", [this] { council(9); });
     }
     void frame() {
+        drawScreen();
+        if (showFPS) {
+            static Uint64 since = SDL_GetPerformanceCounter();
+            static int n = 0, fps = 0;
+            ++n;
+            auto elapsed =
+                double(SDL_GetPerformanceCounter() - since) / SDL_GetPerformanceFrequency();
+            if (elapsed >= .6) {
+                fps = int(n / elapsed + .5);
+                n = 0;
+                since = SDL_GetPerformanceCounter();
+            }
+            box(1354, 0, 86, 20, 0x101819, 225);
+            text(1397, 1, to_string(fps) + " FPS", 13, green, 1);
+        }
+    }
+    void drawScreen() {
         soundscape();
         buttons.clear();
         pen(bg);
@@ -795,6 +833,10 @@ struct UI {
         if (panel == 16 && game.line.alarm == 4) {
             game.line.alarm = 0;
             palaceDoor();
+        }
+        if (panel == 22) {
+            exchangeView();
+            return;
         }
         if (panel == 21) {
             marshalView();
@@ -899,7 +941,7 @@ struct UI {
         button(
             529, 888, 148, 31, game.bloodline.wars[player].rival < 0 ? "Двор 3D   C" : "Мятеж   C",
             [this] { palaceDoor(); }, game.bloodline.wars[player].rival >= 0);
-        button(684, 888, 118, 31, "Бюджет", [this] { openPanel(3); });
+        button(684, 888, 118, 31, "Торговля", [this] { marketDoor(); }, true);
         text(860, 891, timer.paused ? "На паузе" : to_string(1 << (timer.speed - 1)) + " дн/с", 17,
              gold, 1);
         for (int i = 1; i <= 5; i++)
@@ -1023,6 +1065,14 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if (!menu && panel == 22) {
+            if (e.type == SDL_MOUSEWHEEL && tabTrade == 5)
+                portZoom = clamp(portZoom - e.wheel.y * 2, 24., 57.);
+            if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE && choosing) {
+                choosing = 0;
+                return;
+            }
+        }
         if (menu && soundMenu && e.type == SDL_KEYDOWN && e.key.keysym.sym != SDLK_m) {
             if (e.key.keysym.sym == SDLK_ESCAPE) {
                 soundMenu = false;
@@ -1053,6 +1103,10 @@ struct UI {
             if (k == SDLK_m) {
                 if (!e.key.repeat)
                     music.toggle();
+                return;
+            }
+            if (k == SDLK_t && !menu && !modal() && !game.b.land && cinema < 0) {
+                marketDoor();
                 return;
             }
             if (k == SDLK_c && !menu && !modal() && !game.b.land && cinema < 0) {
@@ -1289,7 +1343,7 @@ void test_ui(UI& u) {
     u.click(969, 240);
     u.frame();
     require(u.music.level[0] == 70);
-    u.click(358, 653);
+    u.click(1008, 598);
     u.frame();
     require(u.music.track == Music::Banners);
     snap("audio.bmp");
@@ -1873,10 +1927,74 @@ void test_ui(UI& u) {
     u.openPanel(21);
     u.frame();
     snap("staff.bmp");
+    u.start(4);
+    u.frame();
+    u.click(740, 900);
+    require(u.panel == 22);
+    u.frame();
+    snap("markets.bmp");
+    u.click(170, 183);
+    u.frame();
+    require(u.choosing == 1);
+    snap("cities.bmp");
+    u.click(620, 167);
+    require(u.draft.from == 24);
+    u.frame();
+    u.draft.to = 34;
+    u.draft.good = trade::Fish;
+    u.draft.sea = true;
+    u.frame();
+    u.click(1020, 803);
+    require(u.tabTrade == 2 && !u.game.exchangeHouse.banks[u.player].lines.empty());
+    u.frame();
+    snap("cargo.bmp");
+    u.click(371, 110);
+    u.frame();
+    snap("industry.bmp");
+    u.click(1040, 112);
+    u.frame();
+    snap("charters.bmp");
+    u.click(1250, 110);
+    u.frame();
+    snap("quay.bmp");
+    require(u.music.track == Music::Guild && u.music.ambient == Music::Quay);
+    u.draft.from = 6;
+    u.frame();
+    snap("square.bmp");
+    u.click(832, 105);
+    u.frame();
+    u.click(925, 435);
+    require(u.game.exchangeHouse.banks[u.player].debt == 300);
+    u.frame();
+    snap("treasury.bmp");
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
     auto now = []() { return 1000. * SDL_GetPerformanceCounter() / SDL_GetPerformanceFrequency(); };
+    u.start(4);
+    u.marketDoor();
+    u.draft.from = 24;
+    u.draft.to = 34;
+    for (int view : {0, 5}) {
+        u.tabTrade = view;
+        vector<double> frames;
+        double total = 0;
+        for (int i = -10; i < 120; i++) {
+            double begin = now();
+            u.update(1. / 30);
+            u.frame();
+            SDL_RenderPresent(r);
+            double ms = now() - begin;
+            if (i >= 0) {
+                frames.push_back(ms);
+                total += ms;
+            }
+        }
+        sort(frames.begin(), frames.end());
+        cout << (view ? "harbour" : "market") << " fps=" << 120000 / total
+             << " avg_ms=" << total / 120 << " median_ms=" << frames[60]
+             << " p95_ms=" << frames[113] << endl;
+    }
     for (bool siege : {false, true}) {
         u.exercise(siege);
         u.field.cam.distance = 135;
@@ -1981,6 +2099,7 @@ int main(int argc, char** argv) {
             UI u(test ? 847 : seed);
             u.music.open(!test);
             u.testing = test;
+            u.graphics(false);
             u.slots();
             if (benchmark)
                 measure(u);

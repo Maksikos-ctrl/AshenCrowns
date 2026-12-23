@@ -4,6 +4,7 @@
 #include "civic.hpp"
 #include "blood.hpp"
 #include "command.hpp"
+#include "commerce.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -104,6 +105,26 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    trade::Network exchangeHouse;
+    std::vector<trade::Ware> wares;
+    std::vector<trade::Recipe> recipes;
+    void openMarkets(const World&);
+    int stock(int i, int k) const;
+    int& stock(int i, int k);
+    bool coastal(const World&, int) const;
+    bool closed(const World&, int, int, bool sea = false) const;
+    bool treaty(World&, int, int, int);
+    bool borrow(World&, int, bool);
+    bool invest(World&, int, int, int);
+    void craftGoods(World&, int);
+    int localBid(const World&, int, int, int) const;
+    trade::Estimate estimate(const World&, int, const trade::Route&) const;
+    bool send(World&, int, trade::Route);
+    void traffic(World&);
+    void clearing(World&);
+    void merchants(World&, int);
+    int burden(const World&, int) const;
+
     tactics::FieldOrders orders;
     tactics::Staff staff;
     void rollCall();

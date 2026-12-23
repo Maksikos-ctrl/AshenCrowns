@@ -75,8 +75,9 @@ void Campaign::dispatch(World& w) {
                     line.place[j].lockdown > w.elapsed || civic[j].revolt)
                     continue;
                 int b = w.lands[j].owner;
-                if (a != b && (link(a, b).conflict || (war && ((a == player && b == enemy) ||
-                                                               (b == player && a == enemy)))))
+                if (closed(w, a, b) ||
+                    (a != b && (link(a, b).conflict || (war && ((a == player && b == enemy) ||
+                                                                (b == player && a == enemy))))))
                     continue;
                 for (int k = 0; k < 3; k++) {
                     int supply = towns[i].stock[k], need = towns[j].stock[k], gap = supply - need;
@@ -107,7 +108,7 @@ void Campaign::civicDay(World& w) {
             continue;
         int a = w.lands[c.from].owner, b = w.lands[c.to].owner;
         bool blocked =
-            civic[c.to].revolt || line.place[c.to].lockdown > w.elapsed ||
+            closed(w, a, b) || civic[c.to].revolt || line.place[c.to].lockdown > w.elapsed ||
             (a != b && (link(a, b).conflict ||
                         (war && ((a == player && b == enemy) || (b == player && a == enemy)))));
         int& stock = towns[c.to].stock[c.good];

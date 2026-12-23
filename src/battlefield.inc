@@ -118,7 +118,10 @@ void soldier(const Fighter& man, const Campaign& g, const World& w, double t) {
     bool march = abs(u.x - u.fromX) + abs(u.z - u.fromZ) > .04;
     double phase = t * 9 + man.id * .67;
     C cloth = w.states[a].color;
-    if (p.z < 1. / 68. || (drawn.blocks > 280 && p.z < 1. / 40.)) {
+    if (p.z < 1. / 68. || (drawn.blocks > (detail == 0   ? 120
+                                           : detail == 1 ? 280
+                                                         : 480) &&
+                           p.z < 1. / 40.)) {
         distant(p, a, man.kind, dir, phase, cloth, march || g.b.step);
         return;
     }
@@ -133,7 +136,9 @@ void soldier(const Fighter& man, const Campaign& g, const World& w, double t) {
     if (u.mode == tactics::Withdraw || !g.clash.sides[a].wings[j].morale)
         dir = -dir;
     x += dir * swing * .26;
-    if ((p.z > 1. / 32. || (!man.row && p.z > 1. / 47.)) && drawn.full < 100) {
+    if ((p.z > 1. / 32. || (!man.row && p.z > 1. / 47.)) && drawn.full < (detail == 0   ? 32
+                                                                          : detail == 1 ? 100
+                                                                                        : 180)) {
         ++drawn.full;
         knight(x, z, dir, a, kind, t, man.id, cloth, march, swing, g.clash.siege);
         if (swing > .84 && man.row == 0) {
@@ -201,7 +206,7 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
         citadel(g, w, t);
     else {
         mt19937 gen(f.terrain);
-        for (int i = 0; i < 1200; i++) {
+        for (int i = 0; i < (detail == 0 ? 650 : detail == 1 ? 1200 : 1600); i++) {
             double x = int(gen() % 145) - 72, z = int(gen() % 135) - 67;
             bool edge = abs(x) > 51 || abs(z) > 40;
             if (!edge && !f.forest(x, z))

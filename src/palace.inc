@@ -72,7 +72,7 @@ void home() {
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
-    text(156, 221, "Э Й Р А В Е Л Ь     /     1.3     •     ТОТАЛЬНАЯ ВОЙНА", 16, dim);
+    text(156, 221, "Э Й Р А В Е Л Ь     /     1.4     •     ЗОЛОТО И ТОРГОВЛЯ", 16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   2 000", [this] { exercise(false); }, true, 19);
         button(994, 168, 287, 58, "Осада   •   2 000", [this] { exercise(true); }, false, 19);
@@ -105,7 +105,21 @@ void home() {
     button(155, 755, 212, 39, music.device ? "Музыка и звук" : "Настроить звук",
            [this] { soundMenu = true; });
     button(376, 755, 212, 39, "Атлас 3D", [this] { gallery = true; }, true);
-    text(155, 711, "F5 — быстрое сохранение   •   F9 — загрузка", 16, dim);
+    button(155, 693, 212, 42,
+           string("Детали   ") + (field.detail == 0   ? "низкие"
+                                  : field.detail == 1 ? "средние"
+                                                      : "высокие"),
+           [this] {
+               field.detail = (field.detail + 1) % 3;
+               graphics(true);
+           });
+    button(
+        376, 693, 212, 42, showFPS ? "FPS   вкл." : "FPS   выкл.",
+        [this] {
+            showFPS = !showFPS;
+            graphics(true);
+        },
+        showFPS);
     text(694, 303, "Сохранения", 26, ink, 0, true);
     for (int i = 0; i < 4; i++) {
         int y = 371 + i * 91;

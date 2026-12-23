@@ -6,6 +6,16 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace trade {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Market, stock, change, previous, shop, level, port, made)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Route, from, to, good, carrier, days, left, cost, units, duty,
+                                   last, partner, sea, guard, repeat)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Bank, debt, arrears, banned, inflation, corruption, tariff,
+                                   interest, leak, reserve, supply, customs, margin, earned,
+                                   imports, exports, failures, attacks, completed, loans, patron,
+                                   opening, history, lines)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Network, banks, markets, treaties, bans, blockades, share)
+} // namespace trade
 namespace tactics {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Band, x, z, fromX, fromZ, goalX, goalZ, mode, shape, target)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(FieldOrders, bands, machine, tower, movement, section, streets,
@@ -71,15 +81,25 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 12},        {"staff", g.staff},
-              {"orders", g.orders},   {"bloodline", g.bloodline},
-              {"civic", g.civic},     {"freight", g.freight},
-              {"second", g.second},   {"commandSecond", g.commandSecond},
-              {"clash", g.clash},     {"palisades", g.palisades},
-              {"wards", g.wards},     {"line", g.line},
-              {"leaders", g.leaders}, {"operations", g.ops},
-              {"title", title},       {"world", w},
-              {"campaign", g},        {"view", v},
+    J data = {{"version", 13},
+              {"commerce", g.exchangeHouse},
+              {"staff", g.staff},
+              {"orders", g.orders},
+              {"bloodline", g.bloodline},
+              {"civic", g.civic},
+              {"freight", g.freight},
+              {"second", g.second},
+              {"commandSecond", g.commandSecond},
+              {"clash", g.clash},
+              {"palisades", g.palisades},
+              {"wards", g.wards},
+              {"line", g.line},
+              {"leaders", g.leaders},
+              {"operations", g.ops},
+              {"title", title},
+              {"world", w},
+              {"campaign", g},
+              {"view", v},
               {"rng", gen.str()}};
     string tmp = file + ".tmp";
     ofstream out(utf8Path(tmp));
@@ -91,7 +111,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
         if (old.is_object() && old.contains("version") &&
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
              old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
-             old["version"] == 11)) {
+             old["version"] == 11 || old["version"] == 12)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -117,7 +137,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
     };
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
           data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
-          data.at("version") == 11 || data.at("version") == 12);
+          data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -300,7 +320,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         temp.refresh(world);
     } else
         temp.kinInit(world, true);
-    if (data.at("version") == 12) {
+    if (data.at("version") >= 12) {
         auto& m = temp.orders;
         auto& staff = temp.staff;
         data.at("orders").get_to(m);
@@ -333,6 +353,32 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             temp.orders.movement = int(temp.b.time / .8 + 1e-8);
         }
     }
+    if (data.at("version") == 13) {
+        auto& net = temp.exchangeHouse;
+        data.at("commerce").get_to(net);
+        for (auto& m : net.markets) {
+            check(m.shop >= -1 && m.shop < int(temp.recipes.size()) && m.port >= 0 && m.port <= 2 &&
+                  m.level >= 0 && m.level <= 3);
+            for (int n : m.stock)
+                check(n >= 0 && n <= 100);
+        }
+        for (auto& a : net.banks) {
+            check(a.debt >= 0 && a.debt <= 900 && a.arrears >= 0 && a.arrears <= 3 &&
+                  a.tariff >= 0 && a.tariff <= 20 && a.inflation >= 0 && a.inflation <= 60 &&
+                  a.corruption >= 0 && a.corruption <= 40 && a.patron >= 0 && a.patron < 3);
+            check(a.lines.size() <= 4 && a.history.size() <= 24 && a.opening >= 0 &&
+                  a.opening < 1000000000000LL);
+            for (auto& t : a.lines)
+                check(t.from >= 0 && t.from < 60 && t.to >= 0 && t.to < 60 && t.to != t.from &&
+                      t.partner >= 0 && t.partner < 6 && t.good >= 0 && t.good < trade::Count &&
+                      t.carrier >= 0 && t.carrier < 3 && t.left > 0 && t.left <= t.days &&
+                      t.days <= 180 && t.units > 0 && t.units <= 16 && t.cost >= 0 &&
+                      t.cost < 100000 && t.duty >= 0 && t.duty <= t.cost);
+        }
+        for (int n : net.share)
+            check(n > 0 && n < 10000000);
+    } else
+        temp.openMarkets(world);
     w = std::move(world);
     g = std::move(temp);
     v = view;

@@ -6,6 +6,24 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    auto tradeData = J::parse(ifstream("data/commerce.json"));
+    for (auto& d : tradeData.at("goods")) {
+        trade::Ware x{d.at(0), d.at(1)};
+        if (x.base < 1 || x.base > 500)
+            throw runtime_error("Цена товара");
+        wares.push_back(x);
+    }
+    for (auto& d : tradeData.at("recipes")) {
+        trade::Recipe x{d.at(0), d.at(1), d.at(2), d.at(3)};
+        if (x.output < 0 || x.output >= trade::Count || x.amount < 1 || x.amount > 50)
+            throw runtime_error("Продукт");
+        for (auto a : x.inputs)
+            if (a[0] < 0 || a[0] >= trade::Count || a[1] <= 0 || a[1] > 50)
+                throw runtime_error("Сырьё");
+        recipes.push_back(x);
+    }
+    if (wares.size() != trade::Count || recipes.size() < 15)
+        throw runtime_error("Товары");
     auto traits = J::parse(ifstream("data/legacy.json"));
     traits.at("natures").get_to(natures);
     traits.at("goals").get_to(goals);
@@ -75,6 +93,7 @@ void Campaign::start(World& w, int h) {
     deploy(w);
     initLine(w);
     kinInit(w, false);
+    openMarkets(w);
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -171,6 +190,7 @@ void Campaign::day(World& w) {
         }
     }
     civicDay(w);
+    traffic(w);
     int ai = enemy;
     if (w.day == 1) {
         settle(w);
@@ -182,6 +202,7 @@ void Campaign::day(World& w) {
                 troops[i] = max(0, troops[i] - 15);
             f.gold = max(0LL, f.gold - cost);
         }
+        clearing(w);
         account(w);
         if (war && !offer && troops[ai] < 165 && recruit(w, ai))
             note(w, w.states[ai].name + " собирает подкрепление.");

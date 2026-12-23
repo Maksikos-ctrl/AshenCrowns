@@ -2,9 +2,9 @@ bool soundMenu = false;
 int previewSong = -1, lastLand = 0, lastHit = 0, lastWatch = 0, lastVolley = 0, lastFoot = 0;
 int stormBeat = -1;
 bool wasSiege = false;
-static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага",
-                                              "Первый иней",       "Под знамёнами",
-                                              "У ворот",           "Стяг рассвета"};
+static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
+                                              "Под знамёнами",     "У ворот",       "Стяг рассвета",
+                                              "Золотая мера"};
 void soundscape() {
     using S = Music;
     auto& battle = game.b;
@@ -20,11 +20,13 @@ void soundscape() {
                : panel == 20 && game.bloodline.wars[realm].rival >= 0 ? S::Banners
                : panel == 18 && chapter >= 0 && game.bloodline.book[chapter].kind == blood::Funeral
                    ? S::Frost
+               : panel == 22    ? S::Guild
                : panel >= 18    ? S::Hearth
                : village        ? S::Hearth
                : sky.snow >= 43 ? S::Frost
                                 : S::Road;
     int ambient = menu && !gallery                                  ? -1
+                  : panel == 22 && tabTrade == 5                    ? S::Quay
                   : sky.kind == 1                                   ? S::Rain
                   : sky.kind == 3 || sky.wind > 18 || sky.snow > 40 ? S::Wind
                   : (p.y < 150 || p.x < 130)                        ? S::Surf
@@ -133,9 +135,9 @@ void audioPanel() {
             music.play(Music::Signal);
     });
     text(285, 532, "Мелодии", 22, gold, 0, true);
-    for (int j = 0; j < 6; j++)
+    for (int j = 0; j < 7; j++)
         button(
-            285 + 292 * (j % 3), 581 + j / 3 * 60, 278, 47, titlesMusic[j],
+            285 + 220 * (j % 4), 581 + j / 4 * 60, 212, 47, titlesMusic[j],
             [this, j] {
                 previewSong = j;
                 if (!music.playing)

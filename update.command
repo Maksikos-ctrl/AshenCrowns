@@ -1,9 +1,9 @@
 #!/bin/bash
 set -eu
 target="${1:-$PWD}"
-if [[ ! -f "$target/src/blood.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.2.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.2. Укажите его папку первым аргументом."
+if [[ ! -f "$target/src/command.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.3.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 1.3. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -15,48 +15,43 @@ fi
 files=(
     CMakeLists.txt
     README.md
-    assets/sound/hooves.wav
-    assets/sound/masonry.wav
-    assets/sound/rally.wav
-    assets/sound/standards.wav
-    data/legacy.json
+    assets/sound/guild.wav
+    assets/sound/quay.wav
+    data/commerce.json
     docs/BENCHMARK.ru.md
     docs/GAMEPLAY.ru.md
     screenshots/audio.png
-    screenshots/battle.png
-    screenshots/engine.png
-    screenshots/front.png
-    screenshots/losses.png
-    screenshots/mass.png
+    screenshots/cargo.png
+    screenshots/chart.png
+    screenshots/charters.png
+    screenshots/cities.png
+    screenshots/industry.png
+    screenshots/markets.png
     screenshots/menu.png
-    screenshots/ranks.png
-    screenshots/siege.png
-    screenshots/staff.png
+    screenshots/quay.png
+    screenshots/square.png
+    screenshots/treasury.png
     src/army.inc
     src/battlefield.inc
-    src/blood.cpp
-    src/blood.hpp
     src/campaign.cpp
     src/campaign.hpp
-    src/command.cpp
-    src/command.hpp
+    src/civic.cpp
+    src/commerce.cpp
+    src/commerce.hpp
+    src/economy.cpp
+    src/exchange.inc
     src/field.hpp
-    src/knight.inc
+    src/lineage.cpp
     src/main.cpp
-    src/march.cpp
-    src/marshal.inc
     src/music.hpp
     src/palace.inc
     src/realms.cpp
     src/save.cpp
-    src/siege.inc
     src/sound.inc
-    src/tactical.inc
-    src/warfare.cpp
-    tests/command.cpp
-    tests/siege-v11.json
-    tests/sound.cpp
-    tools/war_drums.py
+    src/waterfront.inc
+    tests/century.cpp
+    tests/commerce.cpp
+    tests/field-v12.json
     update.command
 )
 for tool in cmake ctest; do

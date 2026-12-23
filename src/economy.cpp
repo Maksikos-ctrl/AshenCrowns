@@ -3,12 +3,27 @@
 using namespace std;
 // Zero-based province indexes. One order moves five units at the quoted price.
 int Campaign::price(const World& w, int i, int k, int extra) const {
-    auto& t = towns.at(i);
     auto& p = w.lands.at(i);
-    int demand = 24 + p.pop / 1600 + (war ? 8 : 0) + t.ruin * 3;
-    if (k == 0 && (w.month <= 2 || w.month == 12))
-        demand += 10;
-    return clamp((k * 3 + 5) * demand / (12 + t.stock.at(k) + extra), 2, 36);
+    auto& bank = exchangeHouse.banks[p.owner];
+    bool conflict = busy(p.owner) || (war && (p.owner == player || p.owner == enemy));
+    int demand = 26 + min(25, p.pop / 1400) + towns[i].ruin * 4;
+    if (conflict)
+        demand += k == 0 || k == 2 || (k >= 6 && k <= 8) ? 20 : 5;
+    if ((k == 0 || k == 1 || k == 9 || k == 11 || k == 12) && (w.month < 3 || w.month == 12))
+        demand += 11;
+    auto& m = exchangeHouse.markets[i];
+    if (m.shop >= 0)
+        for (auto x : recipes[m.shop].inputs)
+            if (x[0] == k)
+                demand += 9;
+    if (k == 0)
+        demand += civic[i].hunger / 4;
+    if (k >= 13 && p.building == "Рынок")
+        demand += 6;
+    int pivot = k < 3 ? 12 : 21;
+    return clamp(wares.at(k).base * demand * (100 + bank.inflation) /
+                     ((pivot + stock(i, k) + max(0, extra)) * 100),
+                 2, wares[k].base * 3);
 }
 int Campaign::flow(const World& w, int i, int k) const {
     auto& p = w.lands[i];
@@ -127,6 +142,7 @@ void Campaign::settle(World& w) {
             t.stock[k] = clamp(amount, 0, 100);
         }
         runWard(w, i);
+        craftGoods(w, i);
         t.revenue = revenue(w, i) + wards[i].surplus;
         fees[a] += t.revenue;
         w.states[a].gold += t.revenue;

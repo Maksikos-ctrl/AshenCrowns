@@ -28,6 +28,26 @@ void routes() {
             text(x, y + 12, to_string(game.fieldSize(a, kind == 3)), 12, gold, 1);
         }
     };
+    for (auto& t : game.exchangeHouse.banks[player].lines) {
+        auto a = point(t.from + 1), b = point(t.to + 1);
+        C col = t.sea ? 0x83e2ff : gold;
+        for (int k = 0; k < 60; k += 2) {
+            double p = k / 60.;
+            box(int(lerp(a.x, b.x, p)), int(lerp(a.y, b.y, p)), 5, 4, col);
+        }
+        double f = clamp(1. - (t.left - min(timer.fraction, 1.)) / t.days, 0., 1.);
+        int x = int(lerp(a.x, b.x, f)), y = int(lerp(a.y, b.y, f));
+        if (!t.sea)
+            marker({x, y}, player, 2);
+        else {
+            box(x - 17, y - 18, 34, 36, bg);
+            box(x - 17, y - 18, 34, 36, col, 255, true);
+            box(x - 11, y + 6, 23, 4, gold);
+            box(x - 5, y - 12, 2, 18, col);
+            for (int j = 0; j < 14; j++)
+                box(x - 2, y - 11 + j, j, 1, ink);
+        }
+    }
     for (auto& contest : game.bloodline.wars)
         if (contest.rival >= 0) {
             auto at = point(contest.land);

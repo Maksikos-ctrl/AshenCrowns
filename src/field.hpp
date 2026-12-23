@@ -152,4 +152,5 @@ struct Field {
 #include "knight.inc"
 #include "siege.inc"
 #include "battlefield.inc"
+#include "waterfront.inc"
 };

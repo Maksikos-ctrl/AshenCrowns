@@ -186,6 +186,9 @@ void Campaign::politics(World& w) {
                 continue;
             int pa = troops[a] + leaders[ruler(a)].skills[1] * 3 + w.rng() % 30;
             int pb = troops[b] + leaders[ruler(b)].skills[1] * 3 + w.rng() % 30;
+            // Forces stretched over many provinces need more garrison detachments.
+            pa -= max(0, count(w, a) - 10) * 6;
+            pb -= max(0, count(w, b) - 10) * 6;
             int win = pa > pb ? a : b, lose = win == a ? b : a;
             record(w, win, blood::Battle, line.throne[win],
                    "Дружина побеждает войско державы «" + w.states[lose].name + "».");
@@ -200,7 +203,7 @@ void Campaign::politics(World& w) {
                 if (target && troops[win] > troops[lose])
                     transfer(w, target, win);
                 r.conflict = 0;
-                r.peace = d + 180;
+                r.peace = d + 365;
                 r.opinion = -18;
                 letter(w, lose, win, "Принимаем условия мира. Снимаем осаду.");
             }
@@ -219,7 +222,9 @@ void Campaign::politics(World& w) {
                             adj = true;
                             break;
                         }
-                    int s = troops[a] - troops[b] - r.opinion + (adj ? 100 : 0);
+                    int s = troops[a] - troops[b] - r.opinion + (adj ? 100 : 0) -
+                            max(0, count(w, a) - 10) * 10 + (count(w, b) - 10) * 5 -
+                            (exchangeHouse.treaties[a * 6 + b] > d ? 65 : 0);
                     if (s > score) {
                         score = s;
                         choice = b;

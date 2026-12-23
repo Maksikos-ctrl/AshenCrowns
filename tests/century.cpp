@@ -1,0 +1,105 @@
+#include "campaign.hpp"
+#include <iostream>
+#include <chrono>
+#include <algorithm>
+#include <stdexcept>
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#include <stb_image.h>
+using namespace std;
+#define check(x) verify((x), __LINE__)
+void verify(bool ok, int line) {
+    if (!ok)
+        throw runtime_error("Century invariant " + to_string(line));
+}
+int main(int argc, char** argv) {
+    unsigned seed = argc > 1 ? stoul(argv[1]) : 847;
+    int hero = argc > 2 ? stoi(argv[2]) : 0;
+    World w(seed);
+    Campaign g(seed);
+    g.start(w, hero);
+    int width, height, channels;
+    auto pixels = stbi_load("assets/regions.png", &width, &height, &channels, 1);
+    check(pixels != nullptr);
+    for (int y = 1; y < height; y++)
+        for (int x = 1; x < width; x++) {
+            int i = y * width + x, a = pixels[i];
+            check(a <= 60);
+            for (int b : {pixels[i - width], pixels[i - 1]})
+                if (a && b && b != a)
+                    g.near[a][b] = g.near[b][a] = true;
+        }
+    stbi_image_free(pixels);
+    int months = 0, battles = 0, hunger = 0, poverty = 0, wars = 0;
+    long long peak = 0, cities = 0, active = 0;
+    auto begin = chrono::steady_clock::now();
+    while (w.year < 947 || w.month < 5 || (w.month == 5 && w.day < 12)) {
+        int d = w.elapsed;
+        g.day(w);
+        check(d + 1 == w.elapsed);
+        if (g.b.land) {
+            g.resolve(w);
+            battles++;
+        }
+        g.report.clear();
+        g.ops.notice = 0;
+        if (g.event >= 0)
+            check(g.choose(w, 1) || g.choose(w, 0));
+        if (g.war && !g.offer && w.elapsed - g.begin > 32 && w.states[g.player].gold > 350)
+            g.sign(w, {});
+        if (g.war && g.offer) {
+            check(g.sign(w, {}));
+            wars++;
+        }
+        if (w.day != 1)
+            continue;
+        ++months;
+        g.merchants(w, g.player);
+        if (g.troops[g.player] < 140)
+            g.recruit(w, g.player);
+        for (int a = 0; a < 6; a++) {
+            auto& f = w.states[a];
+            check(f.gold >= 0 && f.gold < 100000000);
+            if (!f.capital)
+                continue;
+            peak = max(peak, f.gold);
+            poverty += f.gold == 0;
+            active++;
+            hunger += g.starved[a];
+            auto& b = g.exchangeHouse.banks[a];
+            check(b.debt <= 900 && b.debt >= 0 && b.lines.size() <= 4);
+        }
+        for (int i = 0; i < 60; i++) {
+            cities++;
+            for (int k = 0; k < trade::Count; k++)
+                check(g.stock(i, k) >= 0 && g.stock(i, k) <= 100 && g.price(w, i, k) > 0);
+        }
+        if (months % 120 == 0) {
+            cout << months / 12 << "y";
+            for (auto& f : w.states)
+                cout << " " << f.gold;
+            cout << " pop=";
+            long long pop = 0;
+            for (auto& p : w.lands)
+                pop += p.pop;
+            cout << pop << " hunger=" << hunger << " elapsed=" << w.elapsed << endl;
+        }
+    }
+    int runs = 0, raids = 0, failures = 0, loans = 0, alive = 0;
+    for (int a = 0; a < 6; a++) {
+        auto& b = g.exchangeHouse.banks[a];
+        runs += b.completed;
+        raids += b.attacks;
+        failures += b.failures;
+        loans += b.loans;
+        alive += w.states[a].capital > 0;
+    }
+    cout << "seed=" << seed << " hero=" << hero << " days=" << w.elapsed << " months=" << months
+         << " survivors=" << alive << " peak=" << peak << " runs=" << runs << " raids=" << raids
+         << " defaults=" << failures << " loans=" << loans << " wars=" << wars
+         << " battles=" << battles << " hunger=" << 100. * hunger / cities
+         << "% zero=" << 100. * poverty / active
+         << "% seconds=" << chrono::duration<double>(chrono::steady_clock::now() - begin).count()
+         << endl;
+    check(months == 1200 && runs > 100);
+}

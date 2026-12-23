@@ -154,7 +154,7 @@ int Campaign::revenue(const World& w, int i) const {
     return result * (200 - civic[i].crime) / 200;
 }
 int Campaign::income(const World& w) const {
-    int sum = w.forecast(player) - wagesFor(player) - overhead();
+    int sum = w.forecast(player) - wagesFor(player) - overhead() - burden(w,player);
     for (int i = 0; i < 60; i++)
         if (w.lands[i].owner == player)
             sum += revenue(w, i) + inspectWard(w, i).profit;
