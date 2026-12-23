@@ -137,6 +137,13 @@ void barracks() {
          "Запас  " + to_string(f.food) + " / 60     •     Казна  " + to_string(state.gold) +
              "     •     Расход  " + to_string(g.wagesFor(player)) + " / мес.",
          17, ink);
+    button(
+        835, 144, 302, 39, "Генералы и пленные",
+        [this] {
+            staffPage = 0;
+            openPanel(21);
+        },
+        true);
     button(1150, 144, 139, 39, "Назад", [this] { panel = 0; });
     text(146, 211, "ОТРЯД", 14, dim);
     text(380, 211, "БОЙЦЫ", 14, dim);

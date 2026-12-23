@@ -6,6 +6,15 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace tactics {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Band, x, z, fromX, fromZ, goalX, goalZ, mode, shape, target)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(FieldOrders, bands, machine, tower, movement, section, streets,
+                                   terrain, width, relief, woods)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Service, soldier, xp, wins, wounded, jailer)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Record, land, winner, rounds, captured, streets, losses, leaders,
+                                   survivors)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Staff, commander, cells, officers, last, victories, fallen)
+} // namespace tactics
 namespace blood {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Person, face, nature, goal, health, strain, school, graduation,
                                    contact, claim)
@@ -62,7 +71,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 11},        {"bloodline", g.bloodline},
+    J data = {{"version", 12},        {"staff", g.staff},
+              {"orders", g.orders},   {"bloodline", g.bloodline},
               {"civic", g.civic},     {"freight", g.freight},
               {"second", g.second},   {"commandSecond", g.commandSecond},
               {"clash", g.clash},     {"palisades", g.palisades},
@@ -80,7 +90,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
         auto old = J::parse(ifstream(utf8Path(file)), nullptr, false);
         if (old.is_object() && old.contains("version") &&
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
-             old["version"] == 8 || old["version"] == 9 || old["version"] == 10)) {
+             old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
+             old["version"] == 11)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -106,7 +117,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
     };
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
           data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
-          data.at("version") == 11);
+          data.at("version") == 11 || data.at("version") == 12);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -117,7 +128,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         for (auto& f : temp.ops.army) {
             check(f.pos >= 0 && f.pos <= 60 && f.training >= -1 && f.training < 5);
             for (int n : f.men)
-                check(n >= 0 && n <= 240);
+                check(n >= 0 && n <= tactics::limit);
             for (int x : f.xp)
                 check(x >= 0 && x <= 200);
         }
@@ -207,7 +218,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         auto& state = temp.clash;
         check(f.pos >= 0 && f.pos <= 60 && f.food >= 0 && f.food <= 60 && f.training == -1);
         for (int n : f.men)
-            check(n >= 0 && n <= 240);
+            check(n >= 0 && n <= tactics::limit);
         for (int n : f.xp)
             check(n >= 0 && n <= 200);
         check((f.pos > 0) == (temp.fieldSize(temp.player, true) > 0) &&
@@ -232,14 +243,15 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
                 for (auto& wing : side.wings) {
                     check(wing.order >= 0 && wing.order < 3 && wing.fatigue >= 0 &&
                           wing.fatigue <= 100 && wing.morale >= 0 && wing.morale <= 100 &&
-                          wing.initial >= 0 && wing.initial <= 240);
+                          wing.initial >= 0 && wing.initial <= tactics::limit);
                     for (int n : wing.ranks)
-                        check(n >= 0 && n <= 240);
+                        check(n >= 0 && n <= tactics::limit);
                     check(wing.count() <= wing.initial);
                     alive += wing.count();
                 }
                 check(alive == temp.b.men[i] && alive <= temp.b.initial[i] &&
-                      temp.b.initial[i] <= 240 && temp.b.spirit[i] >= 0 && temp.b.spirit[i] <= 100);
+                      temp.b.initial[i] <= tactics::limit && temp.b.spirit[i] >= 0 &&
+                      temp.b.spirit[i] <= 100);
             }
         }
     } else if (temp.b.land) {
@@ -262,7 +274,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
                   f.left <= f.days && f.days <= 11);
         temp.refresh(world);
     }
-    if (data.at("version") == 11) {
+    if (data.at("version") >= 11) {
         auto& b = temp.bloodline;
         auto& src = data.at("bloodline");
         for (auto name : {"wars", "spy", "feasts"})
@@ -288,6 +300,39 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         temp.refresh(world);
     } else
         temp.kinInit(world, true);
+    if (data.at("version") == 12) {
+        auto& m = temp.orders;
+        auto& staff = temp.staff;
+        data.at("orders").get_to(m);
+        data.at("staff").get_to(staff);
+        check(staff.officers.size() == temp.court.size() && m.machine >= 0 && m.machine <= 3 &&
+              m.tower >= 0 && m.tower <= 100 && m.movement >= 0 && m.movement <= 160 &&
+              m.width >= 0 && m.width <= 24 && m.relief >= 0 && m.relief <= 6 && m.woods >= 0 &&
+              m.woods <= 20 && (!temp.b.land || m.width >= 8));
+        for (int i = 0; i < int(staff.officers.size()); ++i) {
+            auto& v = staff.officers[i];
+            check(v.soldier == i && v.jailer >= -1 && v.jailer < 6 && v.xp >= 0 && v.xp <= 210 &&
+                  v.wins >= 0 && v.wins < 100000);
+        }
+        for (int a = 0; a < 6; ++a) {
+            int j = staff.commander[a];
+            check(j >= -1 && j < int(temp.court.size()) && (j < 0 || temp.court[j].realm == a));
+            check(temp.troops[a] >= 0 && temp.troops[a] <= tactics::limit);
+            for (int n : staff.cells[a])
+                check(n >= 0 && n < 10000000);
+            for (auto& u : m.bands[a])
+                check(abs(u.x) <= 40 && abs(u.z) <= 40 && abs(u.fromX) <= 40 &&
+                      abs(u.fromZ) <= 40 && abs(u.goalX) <= 40 && abs(u.goalZ) <= 40 &&
+                      u.mode >= 0 && u.mode <= 4 && u.shape >= 0 && u.shape <= 3 &&
+                      u.target >= -1 && u.target <= 2);
+        }
+    } else {
+        temp.rollCall();
+        if (temp.b.land) {
+            temp.setField(world);
+            temp.orders.movement = int(temp.b.time / .8 + 1e-8);
+        }
+    }
     w = std::move(world);
     g = std::move(temp);
     v = view;

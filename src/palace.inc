@@ -56,6 +56,8 @@ void restore(int n) {
         timer.fraction = v.fraction;
         timer.paused = true;
         halt = true;
+        if (game.b.land)
+            resetBattleCamera();
         dirty = true;
         status.clear();
         selecting = false;
@@ -70,7 +72,12 @@ void home() {
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
-    text(156, 221, "Э Й Р А В Е Л Ь     /     1.2     •     КРОВЬ И НАСЛЕДИЕ", 16, dim);
+    text(156, 221, "Э Й Р А В Е Л Ь     /     1.3     •     ТОТАЛЬНАЯ ВОЙНА", 16, dim);
+    if (!started) {
+        button(720, 168, 263, 58, "Битва   •   2 000", [this] { exercise(false); }, true, 19);
+        button(994, 168, 287, 58, "Осада   •   2 000", [this] { exercise(true); }, false, 19);
+        text(1001, 237, "Учения без сохранения кампании", 14, dim, 1);
+    }
     box(155, 268, 1130, 1, line);
     box(646, 300, 1, 461, line);
     if (started) {

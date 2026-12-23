@@ -2,9 +2,22 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-1.2-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-1.3-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 1.3 · Total Warfare
+
+![Deployment of two armies](screenshots/mass.png)
+
+Start **Битва** or **Осада** on the title screen to command 1,000 soldiers against 1,000 opponents. These stand-alone drills leave campaign slots alone. See the [Russian guide](docs/GAMEPLAY.ru.md) and [benchmark notes](docs/BENCHMARK.ru.md).
+
+- Click a banner or a soldier to select a wing. Right-click ground to deploy on your side or march during combat. Right-click a hostile banner to pursue. Space pauses the action. Keys 4–7 switch between line, wedge, square and shield wall.
+- Move the camera with WASD, turn with Q/E and tilt with Up/Down. Scroll to zoom. V toggles the cinematic view, O toggles orbit and R restores the overview.
+- Break gates, run a blockade, assault by ladder or bring up a tower. Terrain, fatigue, ranged fire and cavalry change the outcome. The simulation resolves six formations on a fixed clock. Each soldier has a place in the formation, with visual detail set by distance.
+- Appoint a commander, earn honours, ransom captives and review battles in the chronicle. The new save format is 12. Formats 5–11 migrate on load. The first overwrite retains a versioned backup.
+
+![Siege](screenshots/engine.png)
 
 ## 1.2 · Blood & Legacy
 
@@ -19,7 +32,7 @@ Open a campaign and press **C** on the map. Select a courtier in the portrait ra
 - **Family.** Children inherit facial features. Portraits use the same 3D model as the hall, with up to 48 cached views. Five courses prepare a child for succession. Temperament, aspirations, illness, grief and personal loyalties influence the court.
 - **Politics.** A slighted claimant can take a province out of the tax rolls. A civil war runs for up to six fortnightly rounds. Send troops, seek terms or yield the crown. Other rulers choose heirs, arrange marriages and fund their households independently.
 - **History.** Select an entry under **Летопись** to inspect a participant or stage a wedding, coronation, funeral or feast. The ceremony uses the recorded monarch and date. The profile on the right shows the character's latest state.
-- **Migration.** The game reads formats 5–11 and writes 11. The first overwrite of a 1.1 slot retains a sibling `.v10` backup. The dynasty chronicle starts at migration. Keep the backup to return to 1.1.
+- **Migration.** Version 1.2 introduced format 11. The first overwrite of a 1.1 slot retains a sibling `.v10` backup. The dynasty chronicle starts at migration. Keep the backup to return to 1.1.
 - **Code.** See `src/blood.cpp` for relationships and succession conflicts, `src/dynasty.inc` for court controls, `src/effigy.inc` and `src/throne.inc` for rendering, and `data/legacy.json` for labels.
 
 ## 1.1 · Living Kingdoms
@@ -45,7 +58,7 @@ Visit **Городок → Осмотреть в 3D**. The town clock follows th
 | ![Rovengard](screenshots/atlas0.png) | ![Storm](screenshots/tempest.png) |
 
 - Visit **Атлас 3D** from the main menu. Browse twelve examples of regional architecture. Try six weather presets, rotate with Q and E and zoom with the wheel. The tour leaves your campaign untouched.
-- Listen to five original themes and fifteen effects. Open **Музыка и звук** for music, effects and ambient levels, device reconnection and track previews. Settings persist between sessions. If there is no device, use **Настроить звук** after connecting a headset.
+- Listen to six original themes and eighteen effects. Open **Музыка и звук** for music, effects and ambient levels, device reconnection and track previews. Settings persist between sessions. If there is no device, use **Настроить звук** after connecting a headset.
 - Watch wind catch flags, smoke drift and horses gallop as arrows arc overhead. Fog and thunderstorms reduce archer effectiveness. The same combat calculations apply during auto-resolution.
 - Version 1.0 introduced the audio settings and 3D atlas. Active sieges from 0.9 and 1.0 can continue in 1.2.
 
@@ -135,9 +148,9 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 1.1 checkout on macOS or Linux
+### Upgrade a 1.2 checkout on macOS or Linux
 
-Close the game. From the extracted **1.2** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **1.3** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 
@@ -175,11 +188,11 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-Twelve test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life, court politics and the interface. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Thirteen test suites cover the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life, court politics the interface and tactical command. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
-Version 1.2 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Construction is limited to the western district. Households and crews represent groups of residents. AI development uses local needs and a treasury reserve, with a fallback building order. Residents use scheduled routes. Rebellions are resolved in the province simulation. The player can command two field armies with a shared cap of 240 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
+Version 1.3 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Construction is limited to the western district. Households and crews represent groups of residents. AI development uses local needs and a treasury reserve, with a fallback building order. Residents use scheduled routes. Rebellions are resolved in the province simulation. The player can command two field armies with a shared cap of 1,000 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
 
 See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save compatibility and mechanics.
 

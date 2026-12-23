@@ -294,6 +294,8 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        drill = false;
+        field.cam = {};
         resumeWard = false;
         selecting = false;
         demands.clear();
@@ -361,6 +363,7 @@ struct UI {
 #include "atlas.inc"
 #include "sound.inc"
 #include "dynasty.inc"
+#include "marshal.inc"
     void menuview() {
         if (gallery) {
             tourView();
@@ -512,6 +515,7 @@ struct UI {
         if (menu || (modal() && panel != 17 && panel != 4))
             return;
         if (game.b.land) {
+            fieldCamera(dt);
             if (!halt)
                 game.fight(w, dt);
             if (!game.b.land) {
@@ -549,7 +553,9 @@ struct UI {
                 timer.fraction = game.b.land ? (6 + (w.elapsed + game.b.land) % 15) / 24. : 0;
                 timer.paused = true;
                 drag = false;
-                halt = game.b.land && game.clash.siege;
+                halt = game.b.land != 0;
+                if (halt)
+                    resetBattleCamera();
                 if (game.b.land) {
                     sel = game.b.land;
                     dirty = true;
@@ -569,6 +575,10 @@ struct UI {
         auto& b = game.b;
         field.draw(b, player, game.enemy, w, game, hour());
         precipitation(game.climate(w, b.land - 1));
+        if (field.cam.clean)
+            return;
+        flagsView();
+        orderBar();
 #include "tactical.inc"
     }
     void popup() {
@@ -634,7 +644,15 @@ struct UI {
                  g.finished ? (won ? "Континент объединён" : "Держава пала")
                             : (won ? "Победа" : "Поражение"),
                  38, gold, 1, true);
-            text(720, 351, g.report, 24, ink, 1);
+            text(720, 340, g.report, 24, ink, 1);
+            if (g.staff.last.land) {
+                auto& v = g.staff.last;
+                text(720, 389,
+                     "Раунды  " + to_string(v.rounds) + "    •    Взято в плен  " +
+                         to_string(v.captured) + "    •    Победы короны  " +
+                         to_string(g.staff.victories[player]),
+                     16, gold, 1);
+            }
             for (int i : {player, g.enemy})
                 text(720, 435 + 52 * (i != player),
                      w.states[i].name + "    •    потери " + to_string(b.initial[i] - b.men[i]) +
@@ -656,10 +674,14 @@ struct UI {
             }
             button(
                 528, 616, 384, 52,
-                g.finished ? "Главное меню"
-                : g.offer  ? "Обсудить договор"
-                           : "Вернуться на карту",
+                (drill || g.finished) ? "Главное меню"
+                : g.offer             ? "Обсудить договор"
+                                      : "Вернуться на карту",
                 [this] {
+                    if (drill) {
+                        endExercise();
+                        return;
+                    }
                     game.report.clear();
                     if (game.finished) {
                         menu = true;
@@ -773,6 +795,10 @@ struct UI {
         if (panel == 16 && game.line.alarm == 4) {
             game.line.alarm = 0;
             palaceDoor();
+        }
+        if (panel == 21) {
+            marshalView();
+            return;
         }
         if (panel >= 18) {
             dynastyView();
@@ -1033,6 +1059,8 @@ struct UI {
                 palaceDoor();
                 return;
             }
+            if (drill && k == SDLK_F5)
+                return;
             if (k == SDLK_F5 && started && !game.finished) {
                 saveSlot(1);
                 if (status == "Игра сохранена")
@@ -1048,6 +1076,14 @@ struct UI {
                 return;
             }
             if (k == SDLK_ESCAPE && !menu && game.b.land) {
+                if (field.cam.clean) {
+                    field.cam.clean = field.cam.orbit = false;
+                    return;
+                }
+                if (drill) {
+                    endExercise();
+                    return;
+                }
                 menu = true;
                 slots();
                 return;
@@ -1090,6 +1126,10 @@ struct UI {
                 click(e.button.x, e.button.y);
             return;
         }
+        if (!menu && game.b.land && e.type == SDL_MOUSEBUTTONDOWN &&
+            (e.button.button == SDL_BUTTON_LEFT || e.button.button == SDL_BUTTON_RIGHT) &&
+            pointOrder(e.button.x, e.button.y, e.button.button == SDL_BUTTON_RIGHT))
+            return;
         if (!menu && (game.b.land || modal())) {
             if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT)
                 click(e.button.x, e.button.y);
@@ -1099,7 +1139,7 @@ struct UI {
             }
             if (game.b.land) {
                 if (e.type == SDL_MOUSEWHEEL)
-                    field.dist = clamp(field.dist - e.wheel.y * 2, 22., 54.);
+                    field.cam.distance = clamp(field.cam.distance - e.wheel.y * 4, 11., 168.);
                 if (e.type == SDL_KEYDOWN) {
                     auto k = e.key.keysym.sym;
                     if (k == SDLK_SPACE && !e.key.repeat)
@@ -1108,8 +1148,16 @@ struct UI {
                         game.issue(k - SDLK_1);
                     if (!game.clash.siege && k == SDLK_TAB && !e.key.repeat)
                         game.clash.selected = (game.clash.selected + 1) % 4;
-                    if (k == SDLK_q || k == SDLK_e)
-                        field.angle += (k == SDLK_q ? -.12 : .12);
+                    if (k == SDLK_v && !e.key.repeat) {
+                        field.cam.clean = !field.cam.clean;
+                        field.cam.orbit = field.cam.clean;
+                    }
+                    if (k == SDLK_r)
+                        resetBattleCamera();
+                    if (k == SDLK_o && !e.key.repeat)
+                        field.cam.orbit = !field.cam.orbit;
+                    if (k >= SDLK_4 && k <= SDLK_7)
+                        shapeOrder(k - SDLK_4);
                 }
             } else if ((chronicle || panel) && e.type == SDL_KEYDOWN &&
                        e.key.keysym.sym == SDLK_ESCAPE) {
@@ -1790,15 +1838,115 @@ void test_ui(UI& u) {
     require(u.game.line.throne[0] == 4 && u.panel == 18);
     u.frame();
     snap("coronation.bmp");
+    u.endExercise();
+    u.frame();
+    u.click(805, 191);
+    require(u.drill && u.halt && u.game.b.land && !u.game.clash.siege);
+    u.frame();
+    require(u.field.drawn.units == 2000);
+    snap("mass.bmp");
+    auto flag = u.field.flags[0][1];
+    require(u.pointOrder(flag.x, flag.y, false) && u.game.clash.selected == 1);
+    u.click(208, 675);
+    require(u.game.orders.bands[0][1].shape == tactics::Wedge);
+    auto dest = u.field.project({-21, u.game.orders.elevation(-21, 0), 0});
+    require(u.pointOrder(int(dest.x * 1.5), int(dest.y * 1.5), true));
+    require(abs(u.game.orders.bands[0][1].x + 21) < .5);
+    u.halt = false;
+    for (int i = 0; i < 45; i++)
+        u.update(.1);
+    u.field.cam.distance = 32;
+    u.frame();
+    snap("ranks.bmp");
+    u.exercise(true);
+    u.frame();
+    u.click(260, 674);
+    require(u.game.orders.machine == tactics::Trebuchet);
+    u.frame();
+    snap("engine.bmp");
+    u.halt = false;
+    for (int i = 0; i < 32; i++)
+        u.update(.1);
+    require(u.game.clash.watch >= 3);
+    u.start(0);
+    u.game.summon(u.w, 0);
+    u.openPanel(21);
+    u.frame();
+    snap("staff.bmp");
     cout << "Interface OK\n";
 }
+void measure(UI& u) {
+    auto now = []() { return 1000. * SDL_GetPerformanceCounter() / SDL_GetPerformanceFrequency(); };
+    for (bool siege : {false, true}) {
+        u.exercise(siege);
+        u.field.cam.distance = 135;
+        vector<double> frames;
+        int visible = 0, checksum = 0;
+        for (int i = -10; i < 150; i++) {
+            u.field.cam.yaw = .20 * sin(i * .043);
+            u.moment += .04;
+            double begin = now();
+            u.frame();
+            SDL_RenderPresent(r);
+            double ms = now() - begin;
+            require(u.field.drawn.units == 2000);
+            if (i >= 0) {
+                frames.push_back(ms);
+                visible += u.field.drawn.visible;
+            }
+        }
+        double mean = 0, sim = 0;
+        for (double t : frames)
+            mean += t / frames.size();
+        sort(frames.begin(), frames.end());
+        for (int n = 0; n < 500; n++) {
+            Campaign g = u.game;
+            World w = u.w;
+            double begin = now();
+            g.resolve(w);
+            sim += now() - begin;
+            require(!g.b.land);
+            checksum += g.staff.last.rounds;
+        }
+        cout << (siege ? "siege" : "field") << " units=2000 visible=" << visible / 150.
+             << " fps=" << 1000 / mean << " avg_ms=" << mean << " median_ms=" << frames[75]
+             << " p95_ms=" << frames[142] << " simulation_ms=" << sim / 500
+             << " rounds=" << checksum / 500. << endl;
+    }
+    // A real-time sample from deployment to first melee, including input update and LOD changes.
+    u.exercise(false);
+    u.halt = false;
+    vector<double> frames;
+    double total = 0;
+    int peak = 0;
+    for (int i = 0; i < 180; i++) {
+        double t = i / 179.;
+        double begin = now();
+        u.field.cam.distance = 125 - 106 * t;
+        u.field.cam.z = -11 * (1 - t);
+        u.field.cam.pitch = .65 - .28 * t;
+        u.update(1. / 30);
+        u.frame();
+        SDL_RenderPresent(r);
+        frames.push_back(now() - begin);
+        total += frames.back();
+        peak = max(peak, u.field.drawn.full);
+    }
+    sort(frames.begin(), frames.end());
+    require(peak > 0 && u.game.b.step > 0);
+    cout << "advance start=2000 end=" << u.field.drawn.units << " peak_full=" << peak
+         << " fps=" << 180000 / total << " avg_ms=" << total / 180 << " median_ms=" << frames[90]
+         << " p95_ms=" << frames[170] << endl;
+}
 int main(int argc, char** argv) {
-    bool test = false;
+    bool test = false, benchmark = false;
     unsigned seed = random_device{}();
     try {
         for (int i = 1; i < argc; i++) {
             string arg = argv[i];
-            if (arg == "--test")
+            if (arg == "--benchmark")
+                test = benchmark = true;
+            else if (arg == "--test")
                 test = true;
             else if (arg == "--seed" && i + 1 < argc)
                 seed = stoul(argv[++i]);
@@ -1834,7 +1982,9 @@ int main(int argc, char** argv) {
             u.music.open(!test);
             u.testing = test;
             u.slots();
-            if (test)
+            if (benchmark)
+                measure(u);
+            else if (test)
                 test_ui(u);
             else {
                 auto prev = SDL_GetPerformanceCounter();

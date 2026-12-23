@@ -1,68 +1,120 @@
-// Gate runs along the z axis, between the opposing armies.
-void rampart(const Engagement& fight, int facing, C banner, bool timber, double t) {
-    C stone = timber ? 0x997044 : 0xb6aca0;
-    C dark = timber ? 0x533421 : 0x716957;
-    for (int flank : {-1, 1}) {
-        for (int j = 0; j < 10; j++) {
-            double z = flank * (2.5 + j);
-            block(0, 0, z, 1.58, 3.54, 1.01, stone);
-            block(0, 3.48, z, 1.82, .22, 1.01, dark);
-            block(0, 3.68, z, 1.52, timber ? .94 : .69, .58, stone, timber ? .05 : 1.);
-            if (timber)
-                block(-facing * .84, .03, z, .23, 3.63, .18, dark);
+// The breach and the subsequent streets share the same gate axis.
+void citadel(const Campaign& g, const World& w, double t) {
+    auto& f = g.orders;
+    bool urban = f.streets;
+    int s = g.b.attacker == g.player ? 1 : -1;
+    C stone = g.palisades[g.b.land - 1] ? 0xa57949 : 0xbba994, dark = tint(stone, .68);
+    C brass = 0xe7b657, wood = 0x6a3924;
+    double wallX = urban ? -9 * s : 0;
+    for (int k = -21; k <= 21; k++) {
+        double z = k * 2.;
+        if (abs(k) < 2) {
+            double gate = g.clash.wall * .045;
+            if (gate > 0)
+                block(wallX, 0, z, 1.47, gate, 2, wood);
             else
-                for (int k = 0; k < 4; k++)
-                    block(0, .81 + k * .82, z, 1.62, .043, 1, dark);
+                for (int j = 0; j < 4; j++)
+                    block(wallX + sin(k * 71 + j) * 1.57, .01, z + j * .37 - .65, .88,
+                          .17 + j * .11, .65, dark, .7);
+            continue;
         }
-        for (int j : {3, 11}) {
-            double z = flank * j;
-            block(0, 0, z, 2.7, 5.75, 2.6, stone);
-            for (int a : {-1, 1}) {
-                block(a * 1.35, 3.38, z, .08, 1.1, .29, 0x302721);
-                block(a * 1.38, 4.7, z, .14, .12, 2.62, dark);
+        bool tower = abs(k) == 2 || abs(k) % 8 == 0;
+        double h = tower ? 7 : 4.7;
+        double damage = (100 - g.clash.wall) * .032 * max(0., 1. - abs(k) / 6.);
+        if (abs(k) < 6)
+            h -= damage;
+        double width = tower ? 3.8 : 1.9;
+        block(wallX, 0, z, width, h, tower ? 3.7 : 2, stone);
+        block(wallX, h - .29, z, width + .25, .32, tower ? 4 : 2, dark);
+        for (int a : {-1, 1})
+            block(wallX + a * (width * .5 - .19), h, z, .51, .73, tower ? 2.45 : 1.03, stone);
+        if (tower) {
+            block(wallX - s * 1.95, h - 2, z, .17, 1.19, .3, 0x423734);
+            block(wallX, h, z, .1, 3.8, .12, wood);
+            block(wallX, h + 2, z + .9, .14, 1.49, 1.84,
+                  w.states[w.lands[g.b.land - 1].owner].color);
+        }
+    }
+    for (int lane : {-3, -1, 1, 3})
+        for (int j = 0; j < 7; j++) {
+            double x = s * ((urban ? 12 : 6) + j * 5.8), z = lane * f.width * .5;
+            double h = (urban && !cam.clean ? 1.65 : 3.) + ((j * 7 + lane + 18) % 4) * .64;
+            block(x, 0, z, 4.7, h, 4.4, j % 3 ? 0xe0c596 : 0xc2b09a);
+            block(x, h, z, 5.25, 2.4, 5.06, j % 2 ? 0xa14831 : 0x614d53, .12);
+            block(x, h - .41, z, 4.82, .21, 4.48, wood);
+            for (int k : {-1, 1}) {
+                block(x + 1.23 * k, 1.56, z, 1.03, 1.06, 4.46, 0x503b30);
+                block(x, 0, z + k * 2.22, 1.11, 2, .07, wood);
             }
-            block(0, 5.7, z, 3.07, .38, 3.02, dark);
-            block(0, 6.08, z, 3.5, 2.35, 3.5, 0x754331, .065);
-            block(0, 8.35, z, .084, 1.66, .084, 0x423e30);
-            block(-facing * .77, 9.23, z + .09 * sin(t * 4), 1.6, .76, .11, banner);
-        }
-    }
-    for (int plank = 0; plank < 10; plank++) {
-        double z = (plank - 4.5) * .37;
-        double h = 3.91 - max(0., (100 - fight.wall) * .032) * max(0., 1. - abs(z) * .62);
-        block(0, .02, z, .83, h, .35, plank % 2 ? 0x6a3924 : 0x7d4928);
-    }
-    block(0, 3.9, 0, 1.78, .74, 4, stone);
-    for (int j : {-1, 1})
-        block(0, .68, j * .87, .89, .24, 1.6, 0x332e2b);
-    if ((facing == 1 && fight.method == 0) || facing == -1 || fight.wall < 70) {
-        double x = -facing * 3.48;
-        for (int a : {-1, 1}) {
-            block(x, .55, a * .86, 3.4, .33, .23, 0x624426);
-            for (int j : {-1, 1}) {
-                block(x + j * 1.23, .04, a, 1., 1., .24, 0x392920, .79);
-                block(x + j * 1.13, .63, a * .86, .23, 1.61, .23, 0x774825);
+            block(x + 1.1, h + .25, z + .6, .75, 2.65, .83, stone);
+            if ((urban || g.clash.wall < 57) && j == 0) {
+                for (int k = 0; k < 12; k++) {
+                    double a = fmod(t * .55 + k / 12., 1.);
+                    block(x + .88 * sin(t * 4 + k) + a * 2, h + 6 * a, z + .8 * cos(t * 2 + k),
+                          .43 + a, .62 + a, .43 + a,
+                          a < .26   ? 0xff9928
+                          : a < .44 ? 0xee5922
+                                    : 0x62544b,
+                          .65);
+                }
             }
         }
-        block(x, 2.18, 0, 4, .85, 2.36, 0x995634, .61);
-        double swing = .52 * cos(t * 6.283);
-        block(x + facing * swing, 1.02, 0, 4.49, .62, .62, 0x855937);
-        block(x + facing * (2.23 + swing), .94, 0, .53, .78, .81, 0x464952);
-    }
-    if (fight.ladders || (facing == 1 && fight.method == 2)) {
-        for (int j : {-1, 1}) {
-            double z = j * 6.3;
-            for (int k : {-1, 1})
-                block(-facing * 3.2, 0, z + .52 * k, .14, 4.8, .14, 0x563821, 1, 2.6 * facing);
-            for (int k = 1; k <= 10; k++)
-                block(-facing * (3.2 - k * .24), .44 * k, z, .16, .11, 1.11, 0xdfb372);
+    if (urban)
+        return;
+    int m = f.machine;
+    double phase = fmod(t, m == tactics::Trebuchet ? 3. : 1.) / (m == tactics::Trebuchet ? 3. : 1.);
+    for (int k : {-1, 1}) {
+        double x = -s * (m == tactics::Tower ? 9. - f.tower * .066 : m == tactics::Ram ? 3.2 : 7.);
+        double z = k * (m == tactics::Tower ? 8. : m == tactics::Ram ? 1.32 : 6.);
+        block(x, .6, z, 3.66, .35, 2.31, wood);
+        for (int j : {-1, 1})
+            for (int l : {-1, 1}) {
+                block(x + j * 1.2, .03, z + l * 1.17, 1.08, 1.06, .31, 0x492f20, .81);
+                block(x + j * 1.2, .43, z + l * 1.33, .33, .29, .12, brass);
+            }
+        if (m == tactics::Tower) {
+            for (int j : {-1, 1})
+                for (int l : {-1, 1})
+                    block(x + j * 1.48, .9, z + l * .91, .3, 6, .29, wood);
+            for (int j = 0; j < 10; j++)
+                block(x, 1 + j * .56, z, 3.14, .47, 2.1, j % 2 ? 0x98633c : 0x82502f);
+            for (int j : {-1, 1})
+                block(x, 6.51, z + j * .97, 3.28, 1.03, .22, wood);
+            block(x + s * 1.92, 6.41, z, 2.1, .19, 2, 0xd39858);
+        } else if (m == tactics::Ram) {
+            for (int a : {-1, 1})
+                block(x + .8 * a, .92, z, .27, 1.7, 1.86, wood);
+            block(x, 2.35, z, 4.22, .84, 2.33, 0x794329, .52);
+            double end = x + s * (2.5 + .7 * cos(t * 6.28));
+            block(end - s * 2.5, 1.31, z, 5.12, .47, .47, 0xb67940);
+            block(end, 1.24, z, .77, .71, .67, 0x555568);
+        } else {
+            bool heavy = m == tactics::Trebuchet;
+            double h = heavy ? 4. : 2.1, L = heavy ? 3.86 : 2.2;
+            for (int j : {-1, 1})
+                bone(x + j * 1.37, .91, z, x, h, .24, wood);
+            double a = .25 + min(1., phase * 4.) * (1 - phase) * 2.46;
+            double dx = s * L * cos(a), dy = L * sin(a);
+            bone(x + dx * .44, h - dy * .44, z, x - dx, h + dy, .16, 0xc1894b);
+            block(x + dx * .44, h - dy * .44, z, .84, heavy ? 1.12 : .45, 1.36, wood);
+            block(x - dx, h + dy, z, .87, .29, .91, 0x4c3129);
+            if (phase > .22) {
+                double u = (phase - .22) / .78;
+                block(x * (1 - u), h + L + (3 - h - L) * u + 4 * u * (1 - u) * (heavy ? 6 : 3),
+                      z * (1 - u), .64, .7, .66, 0x463c36, .74);
+                if (u > .82)
+                    for (int j = 0; j < 7; j++)
+                        block(-s * (u - .82) * j * 3, 2 + j * .24, (j - 3) * .51, .33, .42, .49,
+                              j % 2 ? brass : dark);
+            }
         }
     }
-    if (fight.wall < 65)
-        for (int j = 0; j < 15; j++) {
-            double phase = fmod(.5 * t + .143 * j, 1.);
-            block(phase * 1.5 + .45 * sin(j * 4.), 3.5 + phase * 5, (j % 2 ? 1 : -1) * 1.3,
-                  .23 + phase * .6, .34 + phase * .53, .34 + phase * .4,
-                  j % 2 ? 0x73665e : 0x554f4e);
+    if (g.clash.ladders > 0)
+        for (int k : {-1, 1}) {
+            double z = k * 11.;
+            for (int l : {-1, 1})
+                bone(-s * 3, 0, z + l * .48, -s * .82, 5.6, .094, wood);
+            for (int i = 1; i <= 9; i++)
+                block(-s * (3 - i * .212), i * .54, z, .15, .13, 1.08, 0xbf8546);
         }
 }

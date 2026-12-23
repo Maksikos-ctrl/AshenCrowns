@@ -177,7 +177,7 @@ void Campaign::politics(World& w) {
         return a != player && w.states[a].capital && (!war || enemy != a);
     };
     for (int a = 0; a < 6; a++)
-        if (freeSide(a) && troops[a] < 130)
+        if (freeSide(a) && troops[a] < clamp(troops[player] + 20, 130, tactics::limit))
             recruit(w, a);
     for (int a = 0; a < 6; a++)
         for (int b = a + 1; b < 6; b++) {
@@ -187,6 +187,8 @@ void Campaign::politics(World& w) {
             int pa = troops[a] + leaders[ruler(a)].skills[1] * 3 + w.rng() % 30;
             int pb = troops[b] + leaders[ruler(b)].skills[1] * 3 + w.rng() % 30;
             int win = pa > pb ? a : b, lose = win == a ? b : a;
+            record(w, win, blood::Battle, line.throne[win],
+                   "Дружина побеждает войско державы «" + w.states[lose].name + "».");
             troops[lose] = max(0, troops[lose] - 49);
             troops[win] = max(0, troops[win] - 21);
             if (troops[lose] <= 50 || d - r.conflict >= 90) {

@@ -2,8 +2,9 @@ bool soundMenu = false;
 int previewSong = -1, lastLand = 0, lastHit = 0, lastWatch = 0, lastVolley = 0, lastFoot = 0;
 int stormBeat = -1;
 bool wasSiege = false;
-static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
-                                              "Под знамёнами", "У ворот"};
+static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага",
+                                              "Первый иней",       "Под знамёнами",
+                                              "У ворот",           "Стяг рассвета"};
 void soundscape() {
     using S = Music;
     auto& battle = game.b;
@@ -13,7 +14,9 @@ void soundscape() {
     bool village = panel == 4 || panel == 17 || cinema >= 0;
     int song = gallery       ? (sky.snow ? S::Frost : S::Hearth)
                : menu        ? (soundMenu && previewSong >= 0 ? previewSong : S::Road)
-               : battle.land ? (game.clash.siege ? S::Breach : S::Banners)
+               : battle.land ? (game.clash.siege                ? S::Breach
+                                : battle.initial[player] >= 500 ? S::Standards
+                                                                : S::Banners)
                : panel == 20 && game.bloodline.wars[realm].rival >= 0 ? S::Banners
                : panel == 18 && chapter >= 0 && game.bloodline.book[chapter].kind == blood::Funeral
                    ? S::Frost
@@ -60,6 +63,8 @@ void soundscape() {
         int tick = game.clash.watch;
         if (tick != lastWatch) {
             lastWatch = tick;
+            if (tick % 3 == 0 && game.clash.wall < 100)
+                music.play(S::Masonry, .72f);
             bool ram = battle.attacker == player
                            ? game.clash.method == 0
                            : game.clash.stores >= 4 && game.participant(game.enemy).food >= 9;
@@ -75,6 +80,14 @@ void soundscape() {
         }
         if (battle.step != lastHit) {
             lastHit = battle.step;
+            if (lastHit == 1)
+                music.play(S::Rally, .88f);
+            if (lastHit % 2 && !game.orders.streets)
+                for (auto& flank : game.clash.sides[player].wings)
+                    if (flank.ranks[3]) {
+                        music.play(S::Hooves, .66f, -.2f);
+                        break;
+                    }
             music.play(S::Iron + lastHit % 3, .9f, lastHit % 2 ? .48f : -.48f);
             music.play(S::Step, .55f);
         }
@@ -120,7 +133,7 @@ void audioPanel() {
             music.play(Music::Signal);
     });
     text(285, 532, "Мелодии", 22, gold, 0, true);
-    for (int j = 0; j < 5; j++)
+    for (int j = 0; j < 6; j++)
         button(
             285 + 292 * (j % 3), 581 + j / 3 * 60, 278, 47, titlesMusic[j],
             [this, j] {

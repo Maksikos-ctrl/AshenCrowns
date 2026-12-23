@@ -3,6 +3,7 @@
 #include "borough.hpp"
 #include "civic.hpp"
 #include "blood.hpp"
+#include "command.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -103,6 +104,19 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    tactics::FieldOrders orders;
+    tactics::Staff staff;
+    void rollCall();
+    void summon(const World&, int);
+    bool available(const World&, int, int) const;
+    bool appointGeneral(const World&, int, int);
+    int lead(int) const;
+    bool ransom(World&, int, int, int officer = -1);
+    void honours(World&, int);
+    void setField(const World&);
+    bool direct(int, int, double = 0, double = 0, int = -1);
+    void advanceFront();
+    int opponent(int, int) const;
     blood::Legacy bloodline;
     std::vector<std::string> natures, goals, schools, rites;
     void kinInit(const World&, bool);

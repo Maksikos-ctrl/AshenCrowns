@@ -3,7 +3,19 @@
 #include <string>
 #include <vector>
 namespace blood {
-enum Rite { Crown, Wedding, Banquet, Funeral, Birth, Education, Pact, Secrets, Rebellion, Peace };
+enum Rite {
+    Crown,
+    Wedding,
+    Banquet,
+    Funeral,
+    Birth,
+    Education,
+    Pact,
+    Secrets,
+    Rebellion,
+    Peace,
+    Battle
+};
 struct Entry {
     int day, realm, kind, who, other, sovereign;
     std::string date, text;

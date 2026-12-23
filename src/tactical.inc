@@ -8,9 +8,11 @@ box(0, 0, W, 115, bg, 247);
 box(0, 114, W, 2, gold);
 text(720, 15, w.lands[b.land - 1].name, 26, gold, 1, true);
 text(720, 58,
-     c.siege  ? "ОСАДА   /   РАУНД " + to_string(c.watch + 1)
-     : attack ? "ВТОРЖЕНИЕ"
-              : "ОБОРОНА",
+     c.siege               ? "ОСАДА   /   РАУНД " + to_string(c.watch + 1)
+     : game.orders.streets ? "БОЙ НА УЛИЦАХ"
+     : halt && !b.time     ? "РАССТАНОВКА"
+     : attack              ? "ВТОРЖЕНИЕ"
+                           : "ОБОРОНА",
      16, ink, 1);
 text(720, 85, skyName(game.climate(w, b.land - 1)), 14, dim, 1);
 for (int i : {player, enemy}) {
@@ -20,15 +22,20 @@ for (int i : {player, enemy}) {
          roles[c.sides[i].corps] + "    •    " + to_string(b.men[i]) + " бойцов    •    дух " +
              to_string(b.spirit[i]) + "%",
          16);
+    int general = game.staff.commander[i];
+    text(x, 94,
+         general < 0 ? "Без командира"
+                     : game.court[general].name + "   /   " + game.staff.officers[general].title(),
+         14, gold);
     box(x, 84, 396, 8, line);
     box(x, 84, 396 * b.spirit[i] / 100, 8, i == player ? green : 0xe08163);
 }
 box(0, 704, W, 226, bg, 248);
 box(0, 704, W, 2, 0xb38b55);
 if (c.siege) {
-    string attackNames[] = {"Таран", "Блокада", "Лестницы"};
+    string attackNames[] = {"Обстрел ворот", "Блокада", "Лестницы"};
     string defenseNames[] = {"Чинить ворота", "Вылазка", "Паёк"};
-    string hintsA[] = {"Разбить ворота и начать полевой бой",
+    string hintsA[] = {"Разбить ворота и ворваться на улицы",
                        "Запасы города −2 за раунд   •   расход провианта осады +3",
                        "Взойти на стены быстрее ценой потерь"};
     string hintsD[] = {"Задержать таран у ворот",
@@ -70,7 +77,9 @@ if (c.siege) {
     text(1277, 775, "Tab   /   выбор участка", 15, dim, 1);
     text(1277, 803, "Приказ   •   " + lanes[c.selected], 15, gold, 1);
 }
-button(24, 840, 164, 45, halt ? "Продолжить" : "Пауза", [this] { halt = !halt; }, halt, 17);
+button(
+    24, 840, 164, 45, halt ? (!b.time && !c.watch ? "Начать" : "Продолжить") : "Пауза",
+    [this] { halt = !halt; }, halt, 17);
 button(
     199, 840, 139, 45, "Автобой",
     [this] {
@@ -98,8 +107,6 @@ button(
     },
     false, 17);
 text(720, 896,
-     c.siege ? "Календарь на паузе    •    Пробел — пауза осады    •    Q / E — поворот    •    F5 "
-               "— сохранить"
-             : "Охват бьёт натиск   •   Щиты держат охват   •   Натиск ломает щиты     /     "
-               "Пробел — пауза    •    Q / E — поворот",
+     "ЛКМ  выбор   /   ПКМ  позиция или знамя врага   /   Пробел  пауза   /   WASD  камера   /   Q "
+     "E  поворот   /   ↑ ↓  наклон   /   V  кино   /   R  сброс",
      15, dim, 1);

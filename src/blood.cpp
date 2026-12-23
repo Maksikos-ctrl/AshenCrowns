@@ -13,6 +13,7 @@ static unsigned fate(unsigned n) {
     return n ^ (n >> 16);
 }
 void Campaign::kinGrow() {
+    rollCall();
     auto& v = bloodline.people;
     while (v.size() < court.size()) {
         int i = int(v.size());

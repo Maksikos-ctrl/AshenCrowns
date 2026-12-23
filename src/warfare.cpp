@@ -1,6 +1,7 @@
 #include "campaign.hpp"
 #include <algorithm>
 #include <numeric>
+#include <cmath>
 using namespace std;
 
 int Wing::count() const {
@@ -148,6 +149,7 @@ bool Campaign::invade(World& w, int a, int id, int corps) {
         b.spirit[i] = (source == 2 || participant(i).food) ? 100 : 68;
         deployWings(i);
     }
+    setField(w);
     note(w,
          w.states[a].name + (clash.siege ? " • осада • " : " • битва • ") + w.lands[id - 1].name);
     return true;
@@ -186,6 +188,25 @@ void Campaign::siegeTick(World& w) {
         breach = max(0, breach - 4);
     if (defense == 1)
         breach = max(0, breach - 7);
+    if (a != player)
+        orders.machine = s.watch < 4    ? tactics::Trebuchet
+                         : defense == 1 ? tactics::Tower
+                                        : tactics::Catapult;
+    if (attack != 1) {
+        int engine = orders.machine;
+        if (engine == tactics::Trebuchet && s.watch % 3 == 0) {
+            breach += 28;
+            food = max(0, food - 1);
+        }
+        if (engine == tactics::Catapult) {
+            breach += 5;
+            b.spirit[d] = max(0, b.spirit[d] - 3);
+        }
+        if (engine == tactics::Tower) {
+            orders.tower = min(100, orders.tower + (defense == 1 ? 10 : 17));
+            breach /= 2;
+        }
+    }
     s.wall = max(0, s.wall - breach);
     if (attack == 2)
         s.ladders += defense == 1 ? 12 : 21;
@@ -224,11 +245,20 @@ void Campaign::siegeTick(World& w) {
         report += " • капитуляция";
         return;
     }
-    if (!s.wall || s.ladders >= 100) {
+    if (!s.wall || s.ladders >= 100 || orders.tower >= 100) {
+        orders.streets = true;
+        orders.section = !s.wall ? 0 : orders.tower >= 100 ? 1 : -1;
+        for (int i : {a, d})
+            for (auto& u : orders.bands[i]) {
+                u.fromX = u.x = (i == player ? -1 : 1) * (i == a ? -3. : 12.);
+                u.fromZ = u.z = clamp(u.z, -orders.width, orders.width);
+            }
         s.siege = false;
         b.time = 0;
         s.selected = 3;
-        note(w, s.wall ? "Лестницы на стенах • штурм" : "Ворота разбиты • штурм");
+        note(w, orders.tower >= 100 ? "Башня у стены • бой на улицах"
+                : s.wall            ? "Лестницы на стенах • штурм"
+                                    : "Ворота разбиты • бой на улицах");
     }
 }
 void Campaign::exchange(World& w) {
@@ -253,16 +283,12 @@ void Campaign::exchange(World& w) {
             int n = wing.count();
             if (!n || !wing.morale)
                 continue;
-            int t = k;
-            if (!targets[t].count() || !targets[t].morale) {
-                t = -1;
-                for (int q = 0; q < 3; q++)
-                    if (targets[q].count() && targets[q].morale &&
-                        (t < 0 || abs(k - q) < abs(k - t)))
-                        t = q;
-                if (t < 0)
-                    continue;
-            }
+            int t = opponent(i, k);
+            if (t < 0)
+                continue;
+            auto& u = orders.bands[i][k];
+            auto& v = orders.bands[sides[1 - index]][t];
+            double range = hypot(u.x - v.x, u.z - v.z);
             auto& foe = targets[t];
             int o = wing.order;
             int strength = 0;
@@ -296,13 +322,45 @@ void Campaign::exchange(World& w) {
                            (foe.order == 1 ? 16 : 0) - wing.fatigue / 2;
             if (i != b.attacker)
                 modifier += (p.terrain == "Горы" ? 12 : 0) + (clash.wall > 0 ? 16 : 0);
+            int flank = abs(u.z - v.z) > 4 && range < 10 ? 18 : 0;
+            if (v.shape == tactics::Box)
+                flank = 0;
+            modifier += lead(i) + flank +
+                        int((orders.elevation(u.x, u.z) - orders.elevation(v.x, v.z)) * 7);
+            if (u.shape == tactics::Wedge)
+                modifier += wing.fatigue < 45 ? 20 : -8;
+            if (v.shape == tactics::Shields)
+                modifier -= 16;
+            if (v.shape == tactics::Box && wing.ranks[3] * 7 > n)
+                modifier -= 27;
+            if (u.shape == tactics::Line && range > 5)
+                modifier += 14;
+            if (orders.forest(v.x, v.z))
+                modifier -= wing.ranks[3] * 7 > n ? 26 : 10;
+            if (orders.streets)
+                modifier += (i == b.attacker ? -12 : 6) - (wing.ranks[3] * 7 > n ? 20 : 0);
+            if (u.mode == tactics::Withdraw)
+                continue;
+            if (range > 6) {
+                if (!wing.ranks[2] || range > (sky.mist ? 12 : 21))
+                    continue;
+                strength = wing.ranks[2] * units[2].power * 2;
+            }
             int hits = max(1, (strength * max(30, modifier)) / 11500 + int(w.rng() % 3));
             if (i == player && hero == 8 && o == 2)
                 hits += k == 1 ? 2 : 1;
             loss[1 - index][t] += hits;
             shock[1 - index][t] += k == t ? 2 : 12;
+            if (!targets[k].morale && k != t)
+                shock[1 - index][t] += 3;
         }
     }
+    for (int q = 0; q < 2; q++)
+        for (int j = 0; j < 3; j++) {
+            auto& ranks = clash.sides[sides[q]].wings;
+            if ((j > 0 && !ranks[j - 1].morale) || (j < 2 && !ranks[j + 1].morale))
+                shock[q][j] += 12;
+        }
     // Flat casualty prevention applies once to the whole line.
     int saved = hero == 0 ? 1 : hero == 10 && b.attacker != player ? 3 : 0;
     while (saved-- > 0) {
@@ -333,6 +391,12 @@ void Campaign::exchange(World& w) {
         }
         b.spirit[i] = standing ? max(1, morale / max(1, b.men[i])) : 0;
     }
+    if (b.step >= 48 && b.spirit[player] && b.spirit[enemy]) {
+        int d = b.attacker == player ? enemy : player;
+        finish(w,
+               b.men[b.attacker] * b.spirit[b.attacker] > b.men[d] * b.spirit[d] ? b.attacker : d);
+        return;
+    }
     if (!b.spirit[player] || !b.spirit[enemy]) {
         int victor = b.spirit[player]  ? player
                      : b.spirit[enemy] ? enemy
@@ -356,8 +420,11 @@ void Campaign::fight(World& w, double dt) {
     if (!b.land)
         return;
     b.time += dt;
-    while (b.land && b.time + 1e-9 >= 4 + (b.step + 1) * .8)
-        exchange(w);
+    while (b.land && b.time + 1e-9 >= (orders.movement + 1) * .8) {
+        advanceFront();
+        if (orders.movement >= 6)
+            exchange(w);
+    }
 }
 void Campaign::resolve(World& w) {
     for (int i = 0; i < 120 && b.land; i++)

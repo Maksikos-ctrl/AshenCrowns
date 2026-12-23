@@ -23,7 +23,7 @@ int main() {
         return total;
     };
     auto render = [&]() { mixer.mix(samples.data(), samples.size() / 2); };
-    for (int song = 0; song < 5; song++) {
+    for (int song = 0; song < Music::Rain; song++) {
         mixer.scene(song, -1);
         render();
         CHECK(energy(0) > 0 && energy(1) == energy(0));

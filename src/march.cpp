@@ -148,7 +148,7 @@ bool Campaign::hire(World& w, int id, int k) {
 bool Campaign::muster(World& w, int side, int id, int k) {
     auto& f = ops.army[side];
     if (id < 1 || id > 60 || k < 0 || k >= 5 || moving(side) || !f.pos ||
-        w.lands[f.pos - 1].owner != side || troops[side] + incoming(side) + 10 > 240)
+        w.lands[f.pos - 1].owner != side || troops[side] + incoming(side) + 10 > tactics::limit)
         return false;
     auto& p = w.lands[id - 1];
     int price = side == player ? quote(k) : units[k].price;
@@ -295,7 +295,7 @@ void Campaign::advance(World& w) {
                     continue;
                 }
             }
-            int add = min(10, 240 - troops[a]);
+            int add = min(10, tactics::limit - troops[a]);
             if (add) {
                 f.xp[k] = (f.men[k] * f.xp[k] + add * (k ? 50 : 0)) / (f.men[k] + add);
                 f.men[k] += add;

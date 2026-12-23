@@ -11,7 +11,7 @@ Campaign::Campaign(unsigned seed) {
     traits.at("goals").get_to(goals);
     traits.at("schools").get_to(schools);
     traits.at("rites").get_to(rites);
-    if (natures.size() != 6 || goals.size() != 4 || schools.size() != 5 || rites.size() != 10)
+    if (natures.size() != 6 || goals.size() != 4 || schools.size() != 5 || rites.size() != 11)
         throw runtime_error("Проверьте правила двора");
     for (auto& d : J::parse(ifstream("data/buildings.json"))) {
         borough::Plan p{d.at("name"), d.at("job"),  d.at("gold"),     d.at("wood"),
@@ -158,6 +158,18 @@ void Campaign::day(World& w) {
     family(w);
     seasons(w);
     kinDay(w);
+    if (w.day == 1) {
+        for (auto& o : staff.officers) {
+            int i = o.soldier;
+            if (!living(i)) {
+                o.jailer = -1;
+                continue;
+            }
+            if (o.jailer >= 0 && court[i].realm != player && o.jailer != player &&
+                w.states[court[i].realm].gold > 240)
+                ransom(w, court[i].realm, o.jailer, i);
+        }
+    }
     civicDay(w);
     int ai = enemy;
     if (w.day == 1) {
@@ -228,7 +240,7 @@ bool Campaign::choose(World& w, int which) {
         return false;
     w.states[player].gold += c.gold;
     p.loyalty = clamp(p.loyalty + c.loyalty, 0, 100);
-    troops[player] = min(240, troops[player] + c.troops);
+    troops[player] = min(tactics::limit, troops[player] + c.troops);
     note(w, p.name + " • " + s.title + " — " + c.label);
     stress = clamp(stress + tension(c), 0, 100);
     glory += prestige(c);
@@ -269,6 +281,7 @@ void Campaign::finish(World& w, int winner) {
         if (i != winner && f.pos == p.id)
             f.pos = w.states[i].capital;
     }
+    honours(w, winner);
     glory += winner == player ? 12 : -6;
     if (winner != old) {
         auto& t = towns[p.id - 1];
