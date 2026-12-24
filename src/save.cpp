@@ -6,6 +6,18 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace sea {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Hull, kind, hp, crew, xp)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Fleet, boats, target, eta, mission, build, ready, reserve,
+                                   admiral, wins, balance, fame, purse)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Island, owner, population, fort, goods, resource, peace, seen)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Unit, boat, side, original, aim, order, fire, leak, reload,
+                                   effect, victim, sunk, x, z, bearing, dx, dz)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Engagement, units, attacker, defender, place, steps, result,
+                                   wind, hits, captured, rank, captain)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Ocean, islands, fleets, clash, settlements, battles, voyages,
+                                   charter, bulletin)
+} // namespace sea
 namespace trade {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Market, stock, change, previous, shop, level, port, made)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Route, from, to, good, carrier, days, left, cost, units, duty,
@@ -81,7 +93,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 13},
+    J data = {{"version", 14},
+              {"ocean", g.ocean},
               {"commerce", g.exchangeHouse},
               {"staff", g.staff},
               {"orders", g.orders},
@@ -111,7 +124,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
         if (old.is_object() && old.contains("version") &&
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
              old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
-             old["version"] == 11 || old["version"] == 12)) {
+             old["version"] == 11 || old["version"] == 12 || old["version"] == 13)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -137,7 +150,8 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
     };
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
           data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
-          data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13);
+          data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
+          data.at("version") == 14);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -353,7 +367,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             temp.orders.movement = int(temp.b.time / .8 + 1e-8);
         }
     }
-    if (data.at("version") == 13) {
+    if (data.at("version") >= 13) {
         auto& net = temp.exchangeHouse;
         data.at("commerce").get_to(net);
         for (auto& m : net.markets) {
@@ -379,6 +393,43 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             check(n > 0 && n < 10000000);
     } else
         temp.openMarkets(world);
+    if (data.at("version") == 14) {
+        data.at("ocean").get_to(temp.ocean);
+        auto& net = temp.ocean;
+        auto& b = net.clash;
+        auto hull = [&](auto& h, bool combat) {
+            check(h.kind >= 0 && h.kind < (combat ? 6 : 5));
+            auto& d = temp.designs[h.kind];
+            check(h.hp >= (combat ? 0 : 1) && h.hp <= d.hull * (h.kind == 5 ? 3 : 1) &&
+                  h.crew >= 1 && h.crew <= d.crew && h.xp >= 0 && h.xp <= 160);
+        };
+        for (auto& p : net.islands)
+            check(p.owner >= -1 && p.owner <= 8 && p.population >= 0 && p.population <= 1200 &&
+                  p.goods >= 0 && p.goods <= 60 && p.fort >= 0 && p.fort <= 3 && p.resource >= 0 &&
+                  p.resource < trade::Count);
+        for (auto& f : net.fleets) {
+            check(f.boats.size() <= 8 && f.admiral >= 0 && f.admiral <= 1 && f.target >= -1 &&
+                  f.target < 60 && f.build >= -1 && f.build < 5 && f.reserve >= 0 &&
+                  f.reserve <= 200 && f.mission >= 0 && f.mission <= 3);
+            for (auto& h : f.boats)
+                hull(h, false);
+            for (int n : f.fame)
+                check(n >= 0 && n <= 250);
+        }
+        check(b.place >= -1 && b.place < 60 && b.attacker >= 0 && b.attacker < 9 &&
+              b.defender >= 0 && b.defender < 9 && b.attacker != b.defender && b.steps >= 0 &&
+              b.steps <= 1200 && b.units.size() <= 17 && b.result >= -1 && b.result <= 1);
+        if (b.active())
+            check(!b.units.empty() && (b.attacker == temp.player || b.defender == temp.player));
+        for (auto& u : b.units) {
+            hull(u.boat, true);
+            check(u.side >= 0 && u.side <= 1 && u.aim >= -1 && u.aim < int(b.units.size()) &&
+                  u.victim >= -1 && u.victim < int(b.units.size()) && abs(u.x) < 100 &&
+                  abs(u.z) < 100 && abs(u.dx) < 100 && abs(u.dz) < 100 && abs(u.bearing) < 10000 &&
+                  u.order >= 0 && u.order <= sea::Hold && u.effect >= 0 && u.effect <= 6);
+        }
+    } else
+        temp.chart(world);
     w = std::move(world);
     g = std::move(temp);
     v = view;

@@ -84,6 +84,7 @@ struct Image {
     }
 };
 #include "campaign.hpp"
+#include "ocean_gl.hpp"
 #include "field.hpp"
 struct UI {
     Font sans{"assets/DejaVuSans.ttf"}, serif{"assets/DejaVuSerif-Bold.ttf"};
@@ -294,6 +295,8 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        practice = false;
+        island = 1;
         drill = false;
         field.cam = {};
         resumeWard = false;
@@ -365,6 +368,7 @@ struct UI {
 #include "dynasty.inc"
 #include "marshal.inc"
 #include "exchange.inc"
+#include "admiralty.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -510,6 +514,10 @@ struct UI {
             return;
         }
         moment += dt;
+        if (panel == 24) {
+            navalStep(dt);
+            return;
+        }
         if (cinema >= 0) {
             cinema += dt;
             field.angle += dt * .32;
@@ -556,6 +564,11 @@ struct UI {
             timer.fraction--;
             int revision = game.revision, offer = game.offer;
             game.day(w);
+            if (game.ocean.clash.active()) {
+                seaBattle(false);
+                timer.fraction = 0;
+                return;
+            }
             if (game.ops.notice) {
                 game.ops.notice = 0;
                 dirty = true;
@@ -834,6 +847,14 @@ struct UI {
             game.line.alarm = 0;
             palaceDoor();
         }
+        if (panel == 23) {
+            navalOffice();
+            return;
+        }
+        if (panel == 24) {
+            navalScene();
+            return;
+        }
         if (panel == 22) {
             exchangeView();
             return;
@@ -942,8 +963,9 @@ struct UI {
             529, 888, 148, 31, game.bloodline.wars[player].rival < 0 ? "Двор 3D   C" : "Мятеж   C",
             [this] { palaceDoor(); }, game.bloodline.wars[player].rival >= 0);
         button(684, 888, 118, 31, "Торговля", [this] { marketDoor(); }, true);
-        text(860, 891, timer.paused ? "На паузе" : to_string(1 << (timer.speed - 1)) + " дн/с", 17,
-             gold, 1);
+        button(811, 888, 100, 31, "Флот  N", [this] { seaDoor(); });
+        text(945, 892, timer.paused ? "Пауза" : "×" + to_string(1 << (timer.speed - 1)), 14, gold,
+             1);
         for (int i = 1; i <= 5; i++)
             button(
                 930 + i * 50, 887, 44, 33, to_string(i), [this, i] { timer.speed = i; },
@@ -1065,6 +1087,43 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if (!menu && panel == 24) {
+            if (e.type == SDL_MOUSEBUTTONDOWN ||
+                (e.type == SDL_KEYDOWN && e.key.keysym.sym != SDLK_ESCAPE))
+                msg.clear();
+            if (e.type == SDL_MOUSEWHEEL)
+                seaZoom = clamp(seaZoom - 4 * e.wheel.y, 28., 110.);
+            if (e.type == SDL_MOUSEMOTION) {
+                mx = e.motion.x;
+                my = e.motion.y;
+            }
+            if (e.type == SDL_MOUSEBUTTONDOWN)
+                seaClick(e.button.x, e.button.y, e.button.button == SDL_BUTTON_RIGHT);
+            if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+                auto k = e.key.keysym.sym;
+                if (k == SDLK_SPACE)
+                    freezeSea = !freezeSea;
+                if (k == SDLK_m)
+                    music.toggle();
+                if (k == SDLK_ESCAPE) {
+                    if (practice || !game.ocean.clash.active() || msg == "retreat")
+                        leaveSea();
+                    else {
+                        freezeSea = true;
+                        msg = "retreat";
+                    }
+                }
+                if (k == SDLK_F5 && !practice)
+                    saveSlot(1);
+                if (k == SDLK_F9 && !practice)
+                    restore(1);
+            }
+            return;
+        }
+        if (!menu && panel == 23 && e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) {
+            panel = 0;
+            return;
+        }
         if (!menu && panel == 22) {
             if (e.type == SDL_MOUSEWHEEL && tabTrade == 5)
                 portZoom = clamp(portZoom - e.wheel.y * 2, 24., 57.);
@@ -1103,6 +1162,10 @@ struct UI {
             if (k == SDLK_m) {
                 if (!e.key.repeat)
                     music.toggle();
+                return;
+            }
+            if (k == SDLK_n && !menu && !modal() && !game.b.land && cinema < 0) {
+                seaDoor();
                 return;
             }
             if (k == SDLK_t && !menu && !modal() && !game.b.land && cinema < 0) {
@@ -1967,6 +2030,44 @@ void test_ui(UI& u) {
     require(u.game.exchangeHouse.banks[u.player].debt == 300);
     u.frame();
     snap("treasury.bmp");
+    u.start(4);
+    u.frame();
+    u.click(860, 901);
+    u.frame();
+    require(u.panel == 23 && !u.game.ocean.charter);
+    u.click(798, 565);
+    u.frame();
+    require(u.game.ocean.charter);
+    snap("archipelago.bmp");
+    u.click(451, 106);
+    u.frame();
+    snap("dock.bmp");
+    u.click(578, 286);
+    require(u.game.ocean.fleets[2].build == 0);
+    u.sampleSea();
+    u.frame();
+    snap("armada.bmp");
+    u.seaClick(264, 793, false);
+    require(u.flagship == 1);
+    auto& battle = u.game.ocean.clash;
+    u.seaClick(641, 450, true);
+    require(battle.units[1].order == sea::Move);
+    u.frame();
+    u.seaClick(266, 882, false);
+    auto vSea = u.field.project({battle.units[7].x, 1, battle.units[7].z});
+    u.seaClick(int(vSea.x * 1.5), int(vSea.y * 1.5), true);
+    require(battle.units[1].order == sea::Ram);
+    u.freezeSea = false;
+    u.navalStep(7.5);
+    u.seaZoom = 53;
+    u.frame();
+    snap("broadside.bmp");
+    u.navalStep(122);
+    require(!battle.active());
+    u.frame();
+    snap("aftermath.bmp");
+    u.leaveSea();
+    require(u.menu && !u.started);
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
@@ -1995,6 +2096,26 @@ void measure(UI& u) {
              << " avg_ms=" << total / 120 << " median_ms=" << frames[60]
              << " p95_ms=" << frames[113] << endl;
     }
+    u.sampleSea();
+    u.freezeSea = false;
+    vector<double> navy;
+    for (int i = -10; i < 240; i++) {
+        u.seaYaw = .27 * sin(i * .04);
+        u.seaZoom = 85 - max(0, i) * .15;
+        double start = now();
+        u.update(1. / 15);
+        u.frame();
+        SDL_RenderPresent(r);
+        if (i >= 0)
+            navy.push_back(now() - start);
+    }
+    sort(navy.begin(), navy.end());
+    double sum = 0;
+    for (auto ms : navy)
+        sum += ms;
+    cout << "naval ships=12 fort=1 fps=" << 240000 / sum << " avg_ms=" << sum / 240
+         << " p95_ms=" << navy[227] << " hits=" << u.game.ocean.clash.hits << endl;
+    u.leaveSea();
     for (bool siege : {false, true}) {
         u.exercise(siege);
         u.field.cam.distance = 135;
@@ -2057,11 +2178,13 @@ void measure(UI& u) {
          << " p95_ms=" << frames[170] << endl;
 }
 int main(int argc, char** argv) {
-    bool test = false, benchmark = false;
+    bool test = false, benchmark = false, gl = false;
     unsigned seed = random_device{}();
     try {
         for (int i = 1; i < argc; i++) {
             string arg = argv[i];
+            if (arg == "--opengl")
+                gl = true;
             if (arg == "--benchmark")
                 test = benchmark = true;
             else if (arg == "--test")
@@ -2080,15 +2203,34 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+        int glDriver = -1;
+        if (gl)
+            for (int j = 0; j < SDL_GetNumRenderDrivers(); ++j) {
+                SDL_RendererInfo inf{};
+                if (SDL_GetRenderDriverInfo(j, &inf) == 0 && string(inf.name) == "opengl")
+                    glDriver = j;
+            }
+        if (glDriver >= 0)
+            SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
         auto win = SDL_CreateWindow("Пепельные короны", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
             throw runtime_error(SDL_GetError());
-        r = SDL_CreateRenderer(win, -1,
-                               test ? SDL_RENDERER_SOFTWARE
-                                    : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+        if (glDriver >= 0) {
+            r = SDL_CreateRenderer(win, glDriver, SDL_RENDERER_ACCELERATED);
+            if (r && !oceanGL.init()) {
+                SDL_DestroyRenderer(r);
+                r = nullptr;
+            }
+        }
+        if (gl)
+            cerr << (oceanGL.available ? "OpenGL sea mesh" : "SDL fallback") << endl;
+        if (!r)
+            r = SDL_CreateRenderer(win, -1,
+                                   test ? SDL_RENDERER_SOFTWARE
+                                        : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
         if (!r)
             r = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
         if (!r)

@@ -18,6 +18,7 @@ int main(int argc, char** argv) {
     World w(seed);
     Campaign g(seed);
     g.start(w, hero);
+    g.ocean.charter = true;
     int width, height, channels;
     auto pixels = stbi_load("assets/regions.png", &width, &height, &channels, 1);
     check(pixels != nullptr);
@@ -37,6 +38,12 @@ int main(int argc, char** argv) {
         int d = w.elapsed;
         g.day(w);
         check(d + 1 == w.elapsed);
+        auto& fleetBattle = g.ocean.clash;
+        if (fleetBattle.active()) {
+            while (fleetBattle.active())
+                fleetBattle.tick(g.designs);
+            g.finishSea(w, fleetBattle);
+        }
         if (g.b.land) {
             g.resolve(w);
             battles++;
@@ -55,6 +62,12 @@ int main(int argc, char** argv) {
             continue;
         ++months;
         g.merchants(w, g.player);
+        if ((w.month + g.player) % 3 == 0)
+            g.oceanAI(w, g.player);
+        for (auto& p : g.ocean.islands)
+            check(p.owner >= -1 && p.owner <= 8 && p.population >= 0 && p.population <= 1200);
+        for (auto& f : g.ocean.fleets)
+            check(f.boats.size() <= 8);
         if (g.troops[g.player] < 140)
             g.recruit(w, g.player);
         for (int a = 0; a < 6; a++) {
@@ -98,8 +111,9 @@ int main(int argc, char** argv) {
          << " survivors=" << alive << " peak=" << peak << " runs=" << runs << " raids=" << raids
          << " defaults=" << failures << " loans=" << loans << " wars=" << wars
          << " battles=" << battles << " hunger=" << 100. * hunger / cities
-         << "% zero=" << 100. * poverty / active
-         << "% seconds=" << chrono::duration<double>(chrono::steady_clock::now() - begin).count()
+         << "% zero=" << 100. * poverty / active << "% voyages=" << g.ocean.voyages
+         << " naval=" << g.ocean.battles << " founded=" << g.ocean.settlements
+         << " seconds=" << chrono::duration<double>(chrono::steady_clock::now() - begin).count()
          << endl;
     check(months == 1200 && runs > 100);
 }

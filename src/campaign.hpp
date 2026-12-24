@@ -5,6 +5,7 @@
 #include "blood.hpp"
 #include "command.hpp"
 #include "commerce.hpp"
+#include "sea.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -105,6 +106,22 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    sea::Ocean ocean;
+    std::vector<sea::Design> designs;
+    std::vector<std::string> islandNames, kingdoms;
+    void chart(const World&);
+    int berth(const World&, int) const;
+    long long& chest(World&, int);
+    bool shipwright(World&, int, int);
+    bool hands(World&, int, int, int);
+    bool bastion(World&, int, int);
+    bool sail(World&, int, int, int);
+    void maritime(World&);
+    void oceanAI(World&, int);
+    sea::Engagement engage(int, int, int) const;
+    void finishSea(World&, sea::Engagement&);
+    void arrival(World&, int);
+    int islandsOf(int) const;
     trade::Network exchangeHouse;
     std::vector<trade::Ware> wares;
     std::vector<trade::Recipe> recipes;

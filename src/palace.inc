@@ -63,6 +63,8 @@ void restore(int n) {
         selecting = false;
         if (game.offer >= 2 && game.report.empty() && game.event < 0 && !game.b.land)
             council(8);
+        if (game.ocean.clash.active())
+            seaBattle(false);
     } catch (...) {
         status = "Слот не прочитан. Партия не изменена.";
     }
@@ -72,7 +74,7 @@ void home() {
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
-    text(156, 221, "Э Й Р А В Е Л Ь     /     1.4     •     ЗОЛОТО И ТОРГОВЛЯ", 16, dim);
+    text(156, 221, "Э Й Р А В Е Л Ь     /     1.5     •     МОРЯ И ИМПЕРИИ", 16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   2 000", [this] { exercise(false); }, true, 19);
         button(994, 168, 287, 58, "Осада   •   2 000", [this] { exercise(true); }, false, 19);
@@ -92,6 +94,8 @@ void home() {
         for (int i = 0; i < 6; i++)
             portrait(2 * i + i % 2, 155 + 73 * i, 324, 67);
     }
+    if (!started)
+        button(155, 421, 433, 57, "Морской бой   •   3D", [this] { sampleSea(); }, false, 20);
     if (started && !game.finished)
         button(155, 468, 433, 59, "Продолжить", [this] { menu = false; }, true, 22);
     button(

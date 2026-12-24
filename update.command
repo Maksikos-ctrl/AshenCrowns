@@ -1,9 +1,9 @@
 #!/bin/bash
 set -eu
 target="${1:-$PWD}"
-if [[ ! -f "$target/src/command.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.3.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.3. Укажите его папку первым аргументом."
+if [[ ! -f "$target/src/commerce.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.4.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 1.4. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -15,43 +15,35 @@ fi
 files=(
     CMakeLists.txt
     README.md
-    assets/sound/guild.wav
-    assets/sound/quay.wav
-    data/commerce.json
+    assets/sound/bell.wav
+    assets/sound/charts.wav
+    assets/sound/rigging.wav
+    data/sea.json
     docs/BENCHMARK.ru.md
     docs/GAMEPLAY.ru.md
+    screenshots/aftermath.png
+    screenshots/archipelago.png
+    screenshots/armada.png
     screenshots/audio.png
-    screenshots/cargo.png
-    screenshots/chart.png
-    screenshots/charters.png
-    screenshots/cities.png
-    screenshots/industry.png
-    screenshots/markets.png
+    screenshots/broadside.png
+    screenshots/dock.png
     screenshots/menu.png
-    screenshots/quay.png
-    screenshots/square.png
-    screenshots/treasury.png
-    src/army.inc
-    src/battlefield.inc
+    src/admiralty.inc
     src/campaign.cpp
     src/campaign.hpp
-    src/civic.cpp
-    src/commerce.cpp
-    src/commerce.hpp
-    src/economy.cpp
-    src/exchange.inc
     src/field.hpp
-    src/lineage.cpp
     src/main.cpp
     src/music.hpp
+    src/ocean_gl.hpp
     src/palace.inc
-    src/realms.cpp
     src/save.cpp
+    src/sea.cpp
+    src/sea.hpp
+    src/seascape.inc
     src/sound.inc
-    src/waterfront.inc
     tests/century.cpp
-    tests/commerce.cpp
-    tests/field-v12.json
+    tests/freight-v13.json
+    tests/sea.cpp
     update.command
 )
 for tool in cmake ctest; do

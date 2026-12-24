@@ -6,6 +6,20 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    auto tides = J::parse(ifstream("data/sea.json"));
+    tides.at("names").get_to(islandNames);
+    tides.at("kingdoms").get_to(kingdoms);
+    for (auto& d : tides.at("designs")) {
+        designs.push_back(
+            {d.at(0), d.at(1), d.at(2), d.at(3), d.at(4), d.at(5), d.at(6), d.at(7), d.at(8)});
+        auto& spec = designs.back();
+        if (spec.hull < 1 || spec.hull > 1000 || spec.crew < 1 || spec.crew > 500 ||
+            spec.guns < 1 || spec.guns > 200 || spec.speed < 0 || spec.speed > 30 ||
+            spec.price < 0 || spec.wood < 0 || spec.iron < 0 || spec.days < 0)
+            throw runtime_error("Параметры корабля");
+    }
+    if (designs.size() != 6 || kingdoms.size() != 3 || islandNames.size() != 60)
+        throw runtime_error("Морская карта");
     auto tradeData = J::parse(ifstream("data/commerce.json"));
     for (auto& d : tradeData.at("goods")) {
         trade::Ware x{d.at(0), d.at(1)};
@@ -94,6 +108,7 @@ void Campaign::start(World& w, int h) {
     initLine(w);
     kinInit(w, false);
     openMarkets(w);
+    chart(w);
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -168,7 +183,7 @@ bool Campaign::recruit(World& w, int side) {
     return hired;
 }
 void Campaign::day(World& w) {
-    if (b.land || event >= 0 || finished || !report.empty())
+    if (ocean.clash.active() || b.land || event >= 0 || finished || !report.empty())
         return;
     w.tick();
     workSites(w);
@@ -191,6 +206,8 @@ void Campaign::day(World& w) {
     }
     civicDay(w);
     traffic(w);
+    if (ocean.charter)
+        maritime(w);
     int ai = enemy;
     if (w.day == 1) {
         settle(w);

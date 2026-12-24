@@ -44,6 +44,10 @@ struct Field {
     void triangle(V a, V b, V c, C color) {
         if (min({a.z, b.z, c.z}) <= 0)
             return;
+        if (oceanGL.drawing) {
+            oceanGL.submit(a, b, c, color);
+            return;
+        }
         double bx = b.x - a.x, by = b.y - a.y, cx = c.x - a.x, cy = c.y - a.y,
                det = bx * cy - by * cx;
         if (abs(det) < .01)
@@ -153,4 +157,5 @@ struct Field {
 #include "siege.inc"
 #include "battlefield.inc"
 #include "waterfront.inc"
+#include "seascape.inc"
 };
