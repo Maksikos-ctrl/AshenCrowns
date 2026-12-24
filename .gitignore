@@ -13,3 +13,6 @@ build*/
 *.obj
 *.save
 *.tmp
+
+# Keep Wavefront art in source control
+!assets/models/*.obj

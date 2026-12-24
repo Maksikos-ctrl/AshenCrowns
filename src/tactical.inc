@@ -15,6 +15,8 @@ text(720, 58,
                            : "ОБОРОНА",
      16, ink, 1);
 text(720, 85, skyName(game.climate(w, b.land - 1)), 14, dim, 1);
+if (!c.siege && !game.road.fallen && !game.road.captive && game.road.wound <= w.elapsed)
+    button(824, 41, 154, 40, "В бой   G", [this] { takeRoad(); });
 for (int i : {player, enemy}) {
     int x = i == player ? 32 : 1008;
     text(x, 12, w.states[i].name, 19, ink, 0, true);

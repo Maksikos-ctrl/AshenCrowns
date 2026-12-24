@@ -58,6 +58,8 @@ void restore(int n) {
         halt = true;
         if (game.b.land)
             resetBattleCamera();
+        if (game.road.mode != quest::Map)
+            roadPause = true;
         dirty = true;
         status.clear();
         selecting = false;
@@ -74,7 +76,7 @@ void home() {
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
-    text(156, 221, "Э Й Р А В Е Л Ь     /     1.6     •     ВЕРА И КУЛЬТУРА", 16, dim);
+    text(156, 221, "Э Й Р А В Е Л Ь     /     1.7     •     ПУТЬ ГЕРОЯ", 16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   2 000", [this] { exercise(false); }, true, 19);
         button(994, 168, 287, 58, "Осада   •   2 000", [this] { exercise(true); }, false, 19);

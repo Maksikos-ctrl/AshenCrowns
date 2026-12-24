@@ -2,9 +2,9 @@ bool soundMenu = false;
 int previewSong = -1, lastLand = 0, lastHit = 0, lastWatch = 0, lastVolley = 0, lastFoot = 0;
 int stormBeat = -1;
 bool wasSiege = false;
-static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
-                                              "Под знамёнами",     "У ворот",       "Стяг рассвета",
-                                              "Золотая мера",      "Линия прилива", "Песнь сводов"};
+static constexpr const char* titlesMusic[] = {
+    "Можжевеловый путь", "Танец у очага", "Первый иней",   "Под знамёнами", "У ворот",
+    "Стяг рассвета",     "Золотая мера",  "Линия прилива", "Песнь сводов",  "Дорога на юг"};
 void soundscape() {
     using S = Music;
     auto& battle = game.b;
@@ -34,6 +34,11 @@ void soundscape() {
                   : (gallery ? tourHour : hour()) < 6 || (gallery ? tourHour : hour()) >= 20
                       ? S::Wind
                       : S::Birds;
+    if (!menu && game.road.mode != quest::Map) {
+        music.scene(game.road.mode == quest::Front || game.road.trial ? S::Banners : S::Journey,
+                    game.road.room < 0 ? S::Birds : -1);
+        return;
+    }
     if (!menu && panel == 25) {
         music.scene(S::Minster, -1);
         return;
@@ -143,16 +148,16 @@ void audioPanel() {
             music.play(Music::Signal);
     });
     text(285, 532, "Мелодии", 22, gold, 0, true);
-    for (int j = 0; j < 9; j++)
+    for (int j = 0; j < 10; j++)
         button(
-            j == 8 ? 985 : 285 + (j >= 4 ? 175 : 220) * (j % 4), j < 4 ? 581 : 641,
-            j < 4 ? 212 : 169, 47, titlesMusic[j],
+            j < 4 ? 285 + 220 * j : 285 + 146 * (j - 4), j < 4 ? 581 : 641, j < 4 ? 212 : 142, 47,
+            titlesMusic[j],
             [this, j] {
                 previewSong = j;
                 if (!music.playing)
                     music.toggle();
             },
-            (previewSong < 0 ? 0 : previewSong) == j, 17);
+            (previewSong < 0 ? 0 : previewSong) == j, j < 4 ? 17 : 14);
     text(285, 709,
          music.device ? "Мелодия меняется при переходе между картой, городом и боем."
                       : "Проверьте устройство вывода и файлы assets/sound.",

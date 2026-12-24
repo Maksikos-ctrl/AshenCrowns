@@ -1,7 +1,5 @@
-struct Fighter {
-    double x, z;
-    int side, lane, kind, id, row;
-};
+using Fighter = quest::Fighter;
+vector<Fighter> group;
 struct Viewport {
     double yaw = .31, distance = 70, pitch = .61, x = 0, z = 0;
     bool orbit = false, clean = false;
@@ -45,34 +43,14 @@ void divide(const Campaign& g) {
             flags[a][j] = flag.z > 0 && r.count()
                               ? SDL_Point{int(flag.x * W / width), int(flag.y * H / height)}
                               : SDL_Point{-900, -900};
-            int dir = a == g.player ? 1 : -1, n = r.count(), shape = u.shape;
-            int cols = clamp(int(ceil(sqrt(n) * (shape == tactics::Box    ? 1
-                                                 : shape == tactics::Line ? 1.39
-                                                                          : 1.13))),
-                             3, 24);
-            if (f.streets)
-                cols = min(cols, max(4, int(f.width) - 5));
-            int k = 0;
-            for (int type : {1, 4, 0, 2, 3})
-                for (int i = 0; i < r.ranks[type]; i++, k++) {
-                    int row = k / cols;
-                    double file = k % cols - (min(cols, n - row * cols) - 1) * .5;
-                    double d = shape == tactics::Shields ? .71 : .92;
-                    double dx = (row * (shape == tactics::Shields ? .83 : 1.08) +
-                                 (shape == tactics::Wedge ? abs(file) * .83 : 0));
-                    double xx = x - dir * dx, zz = z + file * d;
-                    if (f.streets) {
-                        // Houses bound three parallel roads. Funnel the rear ranks through the
-                        // gate.
-                        zz = round(z / f.width) * f.width + file * d;
-                        if (abs(xx + (g.b.attacker == g.player ? 9 : -9)) < 1.6)
-                            zz = clamp(zz, -2.36, 2.36);
-                    }
-                    int bx = clamp(int((xx + 80) / 10), 0, 15),
-                        bz = clamp(int((zz + 80) / 10), 0, 15);
-                    sectors[bz * 16 + bx].push_back({xx, zz, a, j, type, k, row});
-                    ++drawn.units;
-                }
+            group.clear();
+            g.formation(a, j, group);
+            for (auto& man : group) {
+                int bx = clamp(int((man.x + 80) / 10), 0, 15),
+                    bz = clamp(int((man.z + 80) / 10), 0, 15);
+                sectors[bz * 16 + bx].push_back(man);
+                ++drawn.units;
+            }
         }
 }
 void distant(V p, int side, int type, int dir, double phase, C cloth, bool active) {
@@ -119,6 +97,8 @@ void soldier(const Fighter& man, const Campaign& g, const World& w, double t) {
     int a = man.side, j = man.lane, dir = a == g.player ? 1 : -1;
     double x = man.x, z = man.z, y = g.orders.elevation(x, z);
     auto p = project({x, y, z});
+    if (g.road.mode == quest::Front && p.z > 1. / (dist - .45) && abs(p.x - 480) < 145)
+        return;
     if (p.z <= 0 || p.x < -40 || p.x > width + 40 || p.y < -20 || p.y > height + 115)
         return;
     ++drawn.visible;
@@ -272,12 +252,15 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
             double x = lerp(u.fromX, u.x, mixStep(g)), z = lerp(u.fromZ, u.z, mixStep(g)),
                    y = f.elevation(x, z);
             bool picked = a == player && (g.clash.selected == 3 || g.clash.selected == j);
-            block(x, y, z, .11, 4.7, .11, 0x49271a);
-            block(x, y + 4.7, z, .26, .56, .27, 0xffca50, .03);
-            for (int k = 0; k < 9; k++) {
-                block(x - s * (.138 + k * .29), y + 3.26 + .1 * sin(t * 4 + .52 * k),
-                      z + .21 * cos(t * 4 + k * .63), .327, 1.41, .093,
-                      k == 0 || k == 8 ? 0xffcd6b : w.states[a].color);
+            if (g.road.mode != quest::Front ||
+                hypot(x - g.road.body.x, z - g.road.body.z) > dist + 2) {
+                block(x, y, z, .11, 4.7, .11, 0x49271a);
+                block(x, y + 4.7, z, .26, .56, .27, 0xffca50, .03);
+                for (int k = 0; k < 9; k++) {
+                    block(x - s * (.138 + k * .29), y + 3.26 + .1 * sin(t * 4 + .52 * k),
+                          z + .21 * cos(t * 4 + k * .63), .327, 1.41, .093,
+                          k == 0 || k == 8 ? 0xffcd6b : w.states[a].color);
+                }
             }
             if (picked && !cam.clean)
                 for (int k = -5; k <= 5; k++)
@@ -303,6 +286,12 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
                           .27 + phase * .2, .21, .38, snow ? 0xe5e2dd : 0xbda270, .43);
                 }
         }
+    if (g.road.mode == quest::Front) {
+        auto& h = g.road;
+        modelY = 0;
+        avatar(h.body, f.elevation(h.body.x, h.body.z), w.states[player].color, h.gear, h.worn, t,
+               hour);
+    }
     if (gpu) {
         oceanGL.finish();
         if (sunlight < .98)

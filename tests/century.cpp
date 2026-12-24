@@ -31,6 +31,7 @@ int main(int argc, char** argv) {
                     g.near[a][b] = g.near[b][a] = true;
         }
     stbi_image_free(pixels);
+    int entries = 0, champions = 0;
     int months = 0, battles = 0, hunger = 0, poverty = 0, wars = 0;
     long long peak = 0, cities = 0, active = 0;
     auto begin = chrono::steady_clock::now();
@@ -61,6 +62,30 @@ int main(int argc, char** argv) {
         if (w.day != 1)
             continue;
         ++months;
+        // A separate economic stress test: the reigning house enters two tournaments a year.
+        if (argc > 3 && (w.month == 3 || w.month == 9) && w.states[g.player].gold >= 70) {
+            int index = w.states[g.player].capital - 1;
+            if (g.adventure(w, quest::Visit, index)) {
+                auto& h = g.road;
+                h.body.x = 2.7;
+                h.body.z = 3;
+                check(g.adventure(w, quest::Enter, 3));
+                int before = h.duels;
+                if (g.adventure(w, quest::Contest)) {
+                    entries++;
+                    g.adventure(w, quest::Equip, 3);
+                    quest::Input attack;
+                    attack.attack = true;
+                    for (int t = 0; t < 600 && h.trial; t++)
+                        g.stride(w, attack, .05);
+                    check(!h.trial && h.valid());
+                    champions += h.duels - before;
+                }
+                while (h.mode == quest::TownWalk)
+                    check(g.adventure(w, quest::Leave));
+            }
+        }
+        check(g.road.valid());
         g.merchants(w, g.player);
         g.faithAI(w, g.player);
         check(g.validFaith());
@@ -131,6 +156,9 @@ int main(int argc, char** argv) {
          << " conversions=" << h.changes << " integrations=" << h.unions << " splits=" << h.splits
          << " healed=" << h.reconciled << " journeys=" << h.pilgrimages
          << " holidays=" << h.festivals << " holy=" << h.wars << " ";
+    cout << "entered=" << entries << " champions=" << champions << " ";
+    if (argc > 3)
+        check(entries > 0 && champions > 0);
     cout << "seed=" << seed << " hero=" << hero << " days=" << w.elapsed << " months=" << months
          << " survivors=" << alive << " peak=" << peak << " runs=" << runs << " raids=" << raids
          << " defaults=" << failures << " loans=" << loans << " wars=" << wars

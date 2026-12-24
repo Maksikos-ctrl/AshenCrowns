@@ -1,0 +1,4 @@
+newmtl brass
+Kd 0.53 0.32 0.09
+newmtl lamp
+Kd 1.0 0.79 0.36

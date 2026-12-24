@@ -85,6 +85,7 @@ struct Image {
 };
 #include "campaign.hpp"
 #include "ocean_gl.hpp"
+#include "mesh.hpp"
 #include "field.hpp"
 struct UI {
     Font sans{"assets/DejaVuSans.ttf"}, serif{"assets/DejaVuSerif-Bold.ttf"};
@@ -295,6 +296,7 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        heroClear();
         practice = false;
         island = 1;
         drill = false;
@@ -370,6 +372,7 @@ struct UI {
 #include "exchange.inc"
 #include "admiralty.inc"
 #include "synod.inc"
+#include "hero_ui.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -515,6 +518,10 @@ struct UI {
             return;
         }
         moment += dt;
+        if (game.road.mode != quest::Map) {
+            heroUpdate(dt);
+            return;
+        }
         if (panel == 24) {
             navalStep(dt);
             return;
@@ -844,6 +851,14 @@ struct UI {
             menuview();
             return;
         }
+        if (panel == 26) {
+            rescueView();
+            return;
+        }
+        if (game.road.mode != quest::Map) {
+            heroView();
+            return;
+        }
         if (panel == 16 && game.line.alarm == 4) {
             game.line.alarm = 0;
             palaceDoor();
@@ -919,7 +934,9 @@ struct UI {
             [this] { timer.paused = !timer.paused; }, timer.paused, 18);
         box(M, T, 1, N, line);
         box(1108, 116, 7, 55, own.color);
-        button(1290, 94, 121, 35, "Вера   F", [this] { faithDoor(); });
+        button(1204, 94, 101, 35, game.road.captive ? "Плен  R" : "Герой  R",
+               [this] { takeRoad(); });
+        button(1311, 94, 100, 35, "Вера   F", [this] { faithDoor(); });
         text(1130, 110, p.id == own.capital ? "СТОЛИЦА" : "ПРОВИНЦИЯ", 14, gold);
         text(1128, 134, p.name, 26, ink, 0, true);
         button(
@@ -1091,6 +1108,20 @@ struct UI {
         }
         if (e.type == SDL_AUDIODEVICEADDED && !e.adevice.iscapture && !music.device) {
             music.open(!testing);
+            return;
+        }
+        if (!menu && game.road.mode != quest::Map && e.type != SDL_QUIT) {
+            roadEvent(e);
+            return;
+        }
+        if (!menu && e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_r &&
+            !modal() && !game.b.land && cinema < 0) {
+            takeRoad();
+            return;
+        }
+        if (!menu && game.b.land && !game.clash.siege && e.type == SDL_KEYDOWN && !e.key.repeat &&
+            e.key.keysym.sym == SDLK_g) {
+            takeRoad();
             return;
         }
         if (!menu && panel == 25) {
@@ -2122,10 +2153,88 @@ void test_ui(UI& u) {
     act(1214, 110);
     require(u.faithTab == 4);
     snap("knowledge.bmp");
+    u.start(0);
+    u.frame();
+    act(1248, 107);
+    require(u.game.road.mode == quest::TownWalk);
+    snap("hero.bmp");
+    u.roadAction(quest::Mount);
+    u.frame();
+    snap("rider.bmp");
+    u.roadAction(quest::Mount);
+    u.rpgMenu = 1;
+    u.frame();
+    snap("satchel.bmp");
+    u.rpgMenu = 0;
+    u.game.road.body.x = -2.7;
+    u.game.road.body.z = -7;
+    u.interact();
+    require(u.game.road.room == 0);
+    u.frame();
+    snap("inn.bmp");
+    u.game.road.body.z = 1.7;
+    u.interact();
+    u.frame();
+    snap("talk.bmp");
+    u.rpgMenu = 0;
+    u.roadAction(quest::Leave);
+    u.game.road.body.x = 2.7;
+    u.game.road.body.z = 3;
+    u.interact();
+    u.game.road.body.z = 1.7;
+    u.interact();
+    u.frame();
+    act(735, 473);
+    require(u.game.road.trial == 1);
+    u.frame();
+    snap("lists.bmp");
+    u.exercise(false);
+    u.frame();
+    u.takeRoad();
+    u.frame();
+    require(u.game.road.mode == quest::Front);
+    snap("front.bmp");
+    u.roadAction(quest::Order, 2);
+    u.roadAction(quest::Leave);
+    require(u.halt && u.game.b.land);
+    u.frame();
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
     auto now = []() { return 1000. * SDL_GetPerformanceCounter() / SDL_GetPerformanceFrequency(); };
+    auto profile = [&](string name) {
+        vector<double> frames;
+        double total = 0;
+        for (int i = -10; i < 120; i++) {
+            double begin = now();
+            if (u.game.road.mode != quest::Map) {
+                quest::Input movement;
+                movement.forward = i < 45 ? 1 : 0;
+                movement.turn = i < 45 ? 0 : .35;
+                u.moment += 1. / 30;
+                u.advanceHero(1. / 30, movement);
+            } else
+                u.update(1. / 30);
+            u.frame();
+            SDL_RenderPresent(r);
+            if (i >= 0) {
+                frames.push_back(now() - begin);
+                total += frames.back();
+            }
+        }
+        sort(frames.begin(), frames.end());
+        cout << name << " fps=" << 120000 / total << " avg_ms=" << total / 120
+             << " p95_ms=" << frames[113] << endl;
+    };
+    u.start(0);
+    u.openPanel(4);
+    profile("town");
+    u.start(0);
+    u.takeRoad();
+    profile("hero");
+    u.exercise(false);
+    u.takeRoad();
+    profile("personal");
     u.start(0);
     u.faithDoor();
     u.wideNave = u.insideNave = true;
@@ -2287,10 +2396,10 @@ int main(int argc, char** argv) {
             }
         if (glDriver >= 0)
             SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-        auto win = SDL_CreateWindow(
-            "Пепельные короны 1.6  •  Вера и культура", SDL_WINDOWPOS_CENTERED,
-            SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
-            test ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        auto win = SDL_CreateWindow("Пепельные короны 1.7  •  Путь героя", SDL_WINDOWPOS_CENTERED,
+                                    SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
+                                    test ? SDL_WINDOW_HIDDEN
+                                         : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
             throw runtime_error(SDL_GetError());
         if (glDriver >= 0) {

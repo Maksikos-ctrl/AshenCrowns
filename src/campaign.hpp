@@ -7,6 +7,7 @@
 #include "commerce.hpp"
 #include "sea.hpp"
 #include "faith.hpp"
+#include "adventure.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -107,6 +108,18 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    quest::Story road;
+    std::vector<quest::Weapon> weapons;
+    std::vector<std::string> gearNames, skillNames;
+    bool adventure(World&, quest::Act, int arg = 0);
+    int gearPrice(const World&, int) const;
+    void stride(World&, quest::Input, double);
+    void heroDay(World&);
+    void battlefieldReward(World&, bool);
+    void heroStep(World&, quest::Input, double);
+    void formation(int, int, std::vector<quest::Fighter>&) const;
+    int contact(const World&, double) const;
+    int contract(const World&) const;
     faith::Archive church;
     std::vector<faith::Rite> creeds;
     std::vector<faith::Study> studies;

@@ -154,7 +154,8 @@ int Campaign::revenue(const World& w, int i) const {
     return result * (200 - civic[i].crime) / 200;
 }
 int Campaign::income(const World& w) const {
-    int sum = church.synods[player].balance + w.forecast(player) - wagesFor(player) - overhead() - burden(w,player);
+    int sum = church.synods[player].balance + w.forecast(player) - wagesFor(player) - overhead() -
+              burden(w, player);
     for (int i = 0; i < 60; i++)
         if (w.lands[i].owner == player)
             sum += revenue(w, i) + inspectWard(w, i).profit;
@@ -251,6 +252,9 @@ void Campaign::enthrone(World& w, int a, int i) {
     l.trait = natures[profile.nature];
     record(w, a, blood::Crown, i, court[i].name + " принимает корону.");
     if (a == player) {
+        int inheritance = road.bag;
+        road = {};
+        road.bag = inheritance;
         stress = profile.strain;
         line.threat = 0;
         line.conspirator = -1;

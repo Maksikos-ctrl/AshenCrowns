@@ -6,6 +6,19 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    auto heroData = J::parse(ifstream("data/hero.json"));
+    heroData.at("skills").get_to(skillNames);
+    heroData.at("equipment").get_to(gearNames);
+    for (auto& d : heroData.at("weapons")) {
+        weapons.push_back({d.at(0), d.at(1), d.at(2), d.at(3), d.at(4), d.at(5)});
+        auto& item = weapons.back();
+        if (item.skill < 0 || item.skill > 2 || item.damage <= 0 || item.damage > 200 ||
+            item.range < 1 || item.range > 70 || item.energy < 1 || item.energy > 100 ||
+            item.delay < .1 || item.delay > 10)
+            throw runtime_error("Параметры оружия");
+    }
+    if (weapons.size() != 6 || skillNames.size() != 10 || gearNames.size() != 10)
+        throw runtime_error("data/hero.json");
     auto faithData = J::parse(ifstream("data/faith.json"));
     for (auto& d : faithData.at("rites")) {
         creeds.push_back({d.at(0), d.at(1), d.at(2), d.at(3), d.at(4), d.at(5)});
@@ -205,6 +218,7 @@ void Campaign::day(World& w) {
     if (ocean.clash.active() || b.land || event >= 0 || finished || !report.empty())
         return;
     w.tick();
+    heroDay(w);
     workSites(w);
     daily(w);
     politics(w);
@@ -339,6 +353,7 @@ void Campaign::finish(World& w, int winner) {
         if (i != winner && f.pos == p.id)
             f.pos = w.states[i].capital;
     }
+    battlefieldReward(w, winner == player);
     honours(w, winner);
     glory += winner == player ? 12 : -6;
     if (winner != old) {

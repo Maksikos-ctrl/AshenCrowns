@@ -1,9 +1,9 @@
 #!/bin/bash
 set -eu
 target="${1:-$PWD}"
-if [[ ! -f "$target/src/sea.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.5.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.5. Укажите его папку первым аргументом."
+if [[ ! -f "$target/src/faith.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.6.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 1.6. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -13,51 +13,57 @@ if [[ "$target" == "$(pwd -P)" ]]; then
     exit 1
 fi
 files=(
+    .gitignore
     CMakeLists.txt
     README.md
-    assets/sound/chime.wav
-    assets/sound/minster.wav
-    assets/sound/pages.wav
-    data/factions.json
-    data/faith.json
+    assets/models/lantern.mtl
+    assets/models/lantern.obj
+    assets/models/standard.bin
+    assets/models/standard.gltf
+    assets/models/sun.png
+    assets/sound/boot.wav
+    assets/sound/gallop.wav
+    assets/sound/journey.wav
+    assets/sound/steel.wav
+    data/hero.json
     docs/BENCHMARK.ru.md
     docs/GAMEPLAY.ru.md
     screenshots/audio.png
-    screenshots/cathedral.png
-    screenshots/clergy.png
-    screenshots/knowledge.png
+    screenshots/front.png
+    screenshots/hero.png
+    screenshots/inn.png
+    screenshots/lists.png
     screenshots/menu.png
-    screenshots/mission.png
-    screenshots/nave.png
-    screenshots/parish.png
-    screenshots/pilgrim.png
+    screenshots/rider.png
+    screenshots/satchel.png
+    screenshots/talk.png
+    src/adventure.cpp
+    src/adventure.hpp
+    src/avatar.inc
     src/battlefield.inc
     src/campaign.cpp
     src/campaign.hpp
-    src/faith.cpp
-    src/faith.hpp
     src/field.hpp
+    src/hero_ui.inc
     src/lineage.cpp
     src/main.cpp
+    src/mesh.cpp
+    src/mesh.hpp
     src/music.hpp
-    src/ocean_gl.hpp
     src/palace.inc
-    src/realms.cpp
-    src/sanctuary.inc
     src/save.cpp
     src/sound.inc
-    src/synod.inc
-    src/warfare.cpp
+    src/tactical.inc
+    src/walk.inc
     tests/century.cpp
-    tests/convoy-v14.json
-    tests/faith.cpp
-    tests/sea.cpp
+    tests/convoy-v15.json
+    tests/hero.cpp
     update.command
 )
 for tool in cmake ctest; do
     command -v "$tool" >/dev/null || { echo "Не найден $tool. В macOS выполните brew install cmake sdl2"; exit 1; }
 done
-for folder in src assets assets/sound data tests screenshots docs tools build; do
+for folder in src assets assets/models assets/sound data tests screenshots docs tools build; do
     if [[ -L "$target/$folder" ]]; then echo "Символическая ссылка в проекте $folder"; exit 1; fi
 done
 for f in "${files[@]}"; do
