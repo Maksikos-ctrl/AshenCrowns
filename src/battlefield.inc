@@ -81,6 +81,14 @@ void distant(V p, int side, int type, int dir, double phase, C cloth, bool activ
     int x = int(p.x), y = int(p.y);
     int r = max(1, int(q * .34));
     auto rect = [&](int cx, int cy, int a, int b, C color, float offset = 0) {
+        if (oceanGL.drawing) {
+            if (a <= 0 || b <= 0)
+                return;
+            double x = cx, y = cy, z = p.z + offset;
+            triangle({x, y, z}, {x + a, y, z}, {x + a, y + b, z}, color);
+            triangle({x, y, z}, {x + a, y + b, z}, {x, y + b, z}, color);
+            return;
+        }
         int l = max(0, cx), hi = min(width, cx + a);
         for (int yy = max(0, cy); yy < min(height, cy + b); yy++) {
             int k = yy * width + l;
@@ -186,8 +194,13 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
     sn = sin(cam.yaw);
     up = cam.pitch;
     forward = sqrt(1 - up * up);
-    fill(depth.begin(), depth.end(), 0);
-    fill(pixels.begin(), pixels.end(), 0xafc9db);
+    if (oceanGL.available)
+        box(0, 0, W, H, 0xafc9db);
+    const bool gpu = oceanGL.start(r);
+    if (!gpu) {
+        fill(depth.begin(), depth.end(), 0);
+        fill(pixels.begin(), pixels.end(), 0xafc9db);
+    }
     for (int j = -23; j < 23; j++)
         for (int i = -23; i < 23; i++) {
             double x = i * 4, z = j * 4;
@@ -290,6 +303,14 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
                           .27 + phase * .2, .21, .38, snow ? 0xe5e2dd : 0xbda270, .43);
                 }
         }
+    if (gpu) {
+        oceanGL.finish();
+        if (sunlight < .98)
+            box(0, 0, W, H, 0x1b2440, int(180 * (1 - sunlight)));
+        if (sky.mist)
+            box(0, 0, W, H, 0xc0caca, 48);
+        return;
+    }
     atmosphere(sky, t, hour);
     SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
     SDL_RenderCopy(r, tex, nullptr, nullptr);

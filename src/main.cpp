@@ -369,6 +369,7 @@ struct UI {
 #include "marshal.inc"
 #include "exchange.inc"
 #include "admiralty.inc"
+#include "synod.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -847,6 +848,10 @@ struct UI {
             game.line.alarm = 0;
             palaceDoor();
         }
+        if (panel == 25) {
+            synodView();
+            return;
+        }
         if (panel == 23) {
             navalOffice();
             return;
@@ -914,6 +919,7 @@ struct UI {
             [this] { timer.paused = !timer.paused; }, timer.paused, 18);
         box(M, T, 1, N, line);
         box(1108, 116, 7, 55, own.color);
+        button(1290, 94, 121, 35, "Вера   F", [this] { faithDoor(); });
         text(1130, 110, p.id == own.capital ? "СТОЛИЦА" : "ПРОВИНЦИЯ", 14, gold);
         text(1128, 134, p.name, 26, ink, 0, true);
         button(
@@ -1087,6 +1093,19 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if (!menu && panel == 25) {
+            if (e.type == SDL_MOUSEWHEEL)
+                naveScale = clamp(naveScale - e.wheel.y * .06, .75, 1.35);
+            if (e.type == SDL_KEYDOWN) {
+                auto key = e.key.keysym.sym;
+                if (key == SDLK_ESCAPE && wideNave) {
+                    wideNave = false;
+                    return;
+                }
+                if (key == SDLK_q || key == SDLK_e)
+                    naveYaw = clamp(naveYaw + (key == SDLK_q ? -.12 : .12), -1.6, 1.6);
+            }
+        }
         if (!menu && panel == 24) {
             if (e.type == SDL_MOUSEBUTTONDOWN ||
                 (e.type == SDL_KEYDOWN && e.key.keysym.sym != SDLK_ESCAPE))
@@ -1162,6 +1181,10 @@ struct UI {
             if (k == SDLK_m) {
                 if (!e.key.repeat)
                     music.toggle();
+                return;
+            }
+            if (k == SDLK_f && !menu && !modal() && !game.b.land && cinema < 0) {
+                faithDoor();
                 return;
             }
             if (k == SDLK_n && !menu && !modal() && !game.b.land && cinema < 0) {
@@ -2068,10 +2091,62 @@ void test_ui(UI& u) {
     snap("aftermath.bmp");
     u.leaveSea();
     require(u.menu && !u.started);
+    u.start(0);
+    u.frame();
+    auto act = [&](int x, int y) {
+        u.click(x, y);
+        u.frame();
+    };
+    act(1330, 107);
+    require(u.panel == 25 && u.parish == 6);
+    snap("parish.bmp");
+    act(1010, 370);
+    act(1010, 370);
+    require(u.game.church.places[6].level == 3);
+    snap("cathedral.bmp");
+    act(1010, 789);
+    act(387, 809);
+    require(u.insideNave && u.game.church.festivals == 1);
+    act(155, 808);
+    snap("nave.bmp");
+    act(1260, 40);
+    act(390, 110);
+    require(u.faithTab == 1);
+    snap("clergy.bmp");
+    act(627, 110);
+    require(u.faithTab == 2);
+    snap("pilgrim.bmp");
+    act(927, 110);
+    require(u.faithTab == 3);
+    snap("mission.bmp");
+    act(1214, 110);
+    require(u.faithTab == 4);
+    snap("knowledge.bmp");
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
     auto now = []() { return 1000. * SDL_GetPerformanceCounter() / SDL_GetPerformanceFrequency(); };
+    u.start(0);
+    u.faithDoor();
+    u.wideNave = u.insideNave = true;
+    u.game.ritual(u.w, 0, faith::Build, 6);
+    u.game.ritual(u.w, 0, faith::Build, 6);
+    u.game.ritual(u.w, 0, faith::Feast, 0);
+    vector<double> nave;
+    double churchMs = 0;
+    for (int k = -10; k < 120; k++) {
+        double start = now();
+        u.update(1. / 30);
+        u.frame();
+        SDL_RenderPresent(r);
+        if (k >= 0) {
+            nave.push_back(now() - start);
+            churchMs += nave.back();
+        }
+    }
+    sort(nave.begin(), nave.end());
+    cout << "cathedral fps=" << 120000 / churchMs << " avg_ms=" << churchMs / 120
+         << " p95_ms=" << nave[113] << endl;
     u.start(4);
     u.marketDoor();
     u.draft.from = 24;
@@ -2212,10 +2287,10 @@ int main(int argc, char** argv) {
             }
         if (glDriver >= 0)
             SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-        auto win = SDL_CreateWindow("Пепельные короны", SDL_WINDOWPOS_CENTERED,
-                                    SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
-                                    test ? SDL_WINDOW_HIDDEN
-                                         : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        auto win = SDL_CreateWindow(
+            "Пепельные короны 1.6  •  Вера и культура", SDL_WINDOWPOS_CENTERED,
+            SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
+            test ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
             throw runtime_error(SDL_GetError());
         if (glDriver >= 0) {
@@ -2226,7 +2301,7 @@ int main(int argc, char** argv) {
             }
         }
         if (gl)
-            cerr << (oceanGL.available ? "OpenGL sea mesh" : "SDL fallback") << endl;
+            cerr << (oceanGL.available ? "OpenGL land + sea" : "SDL fallback") << endl;
         if (!r)
             r = SDL_CreateRenderer(win, -1,
                                    test ? SDL_RENDERER_SOFTWARE

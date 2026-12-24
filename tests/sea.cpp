@@ -96,5 +96,5 @@ int main(int argc, char** argv) {
     CHECK(!g2.ocean.charter && g2.islandsOf(6) == 5);
     saveGame("legacy13.json", w2, g2, v);
     CHECK(fs::file_size("legacy13.json.v13") == fs::file_size(argv[1]));
-    std::cout << "Fleet, orders, archipelago, save v14 and migration v13 OK\n";
+    std::cout << "Fleet, orders, archipelago, save v15 and migration v13 OK\n";
 }

@@ -6,6 +6,7 @@
 #include "command.hpp"
 #include "commerce.hpp"
 #include "sea.hpp"
+#include "faith.hpp"
 #include <array>
 struct Leader {
     std::string name, title;
@@ -106,6 +107,18 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    faith::Archive church;
+    std::vector<faith::Rite> creeds;
+    std::vector<faith::Study> studies;
+    void initFaith(World&);
+    bool validFaith() const;
+    int patron(const World&, int) const;
+    int foundations(int, int) const;
+    void faithMonth(World&);
+    void faithAI(World&, int);
+    void holyPeace(World&, int, bool);
+    void bless(World&, int, int);
+    bool ritual(World&, int, faith::Action, int value = 0);
     sea::Ocean ocean;
     std::vector<sea::Design> designs;
     std::vector<std::string> islandNames, kingdoms;

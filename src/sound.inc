@@ -4,7 +4,7 @@ int stormBeat = -1;
 bool wasSiege = false;
 static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
                                               "Под знамёнами",     "У ворот",       "Стяг рассвета",
-                                              "Золотая мера",      "Линия прилива"};
+                                              "Золотая мера",      "Линия прилива", "Песнь сводов"};
 void soundscape() {
     using S = Music;
     auto& battle = game.b;
@@ -34,6 +34,10 @@ void soundscape() {
                   : (gallery ? tourHour : hour()) < 6 || (gallery ? tourHour : hour()) >= 20
                       ? S::Wind
                       : S::Birds;
+    if (!menu && panel == 25) {
+        music.scene(S::Minster, -1);
+        return;
+    }
     if (!menu && (panel == 23 || panel == 24)) {
         music.scene(panel == 23 ? S::Charts : S::Standards, S::Rigging);
         return;
@@ -139,9 +143,10 @@ void audioPanel() {
             music.play(Music::Signal);
     });
     text(285, 532, "Мелодии", 22, gold, 0, true);
-    for (int j = 0; j < 8; j++)
+    for (int j = 0; j < 9; j++)
         button(
-            285 + 220 * (j % 4), 581 + j / 4 * 60, 212, 47, titlesMusic[j],
+            j == 8 ? 985 : 285 + (j >= 4 ? 175 : 220) * (j % 4), j < 4 ? 581 : 641,
+            j < 4 ? 212 : 169, 47, titlesMusic[j],
             [this, j] {
                 previewSong = j;
                 if (!music.playing)

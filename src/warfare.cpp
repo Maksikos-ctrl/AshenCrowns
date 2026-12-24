@@ -317,6 +317,8 @@ void Campaign::exchange(World& w) {
                                     : leaders[ruler(i)].skills[1] / 3;
             if (i == player && hero == 2 && b.attacker == player)
                 bonus += 3;
+            if (church.synods[i].holy >= 0)
+                bonus += 3;
             int modifier = 100 + bonus * 3 + (k != t ? 46 : 0) +
                            ((o - foe.order + 3) % 3 == 1 ? 31 : 0) + (o == 2 ? 15 : 0) -
                            (foe.order == 1 ? 16 : 0) - wing.fatigue / 2;

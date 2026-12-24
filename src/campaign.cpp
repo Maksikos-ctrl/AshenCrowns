@@ -6,6 +6,22 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    auto faithData = J::parse(ifstream("data/faith.json"));
+    for (auto& d : faithData.at("rites")) {
+        creeds.push_back({d.at(0), d.at(1), d.at(2), d.at(3), d.at(4), d.at(5)});
+        auto& f = creeds.back();
+        if (f.site < 1 || f.site > 60 || f.month < 1 || f.month > 12)
+            throw runtime_error("Место праздника");
+    }
+    for (auto& d : faithData.at("studies")) {
+        studies.push_back({d.at(0), d.at(1), d.at(2), d.at(3)});
+        auto& study = studies.back();
+        if (study.parent < -1 || study.parent >= int(studies.size()) - 1 || study.price < 1 ||
+            study.price > 1000)
+            throw runtime_error("Ветвь знаний");
+    }
+    if (creeds.size() != 5 || studies.size() != 9)
+        throw runtime_error("data/faith.json");
     auto tides = J::parse(ifstream("data/sea.json"));
     tides.at("names").get_to(islandNames);
     tides.at("kingdoms").get_to(kingdoms);
@@ -109,6 +125,7 @@ void Campaign::start(World& w, int h) {
     kinInit(w, false);
     openMarkets(w);
     chart(w);
+    initFaith(w);
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -161,6 +178,8 @@ bool Campaign::declare(World& w, int target, bool incomingWar) {
         if (chosen)
             fortify(w, chosen, target);
     }
+    if (incomingWar)
+        bless(w, target, player);
     if (incomingWar)
         ops.notice = 1;
     note(w, "Началась война • " + w.states[target].name);
@@ -220,6 +239,7 @@ void Campaign::day(World& w) {
             f.gold = max(0LL, f.gold - cost);
         }
         clearing(w);
+        faithMonth(w);
         account(w);
         if (war && !offer && troops[ai] < 165 && recruit(w, ai))
             note(w, w.states[ai].name + " собирает подкрепление.");

@@ -115,6 +115,8 @@ bool Campaign::sign(World& w, vector<int> ids) {
             c.route.clear();
     if (second.pos && w.lands[second.pos - 1].owner != player)
         second.pos = w.states[player].capital;
+    holyPeace(w, player, !ids.empty());
+    holyPeace(w, enemy, offer == 3 && !lost.empty());
     war = false;
     record(w, player, blood::Peace, line.throne[player], "Подписан мир. Война окончена.");
     truce = r.peace;
@@ -186,6 +188,10 @@ void Campaign::politics(World& w) {
                 continue;
             int pa = troops[a] + leaders[ruler(a)].skills[1] * 3 + w.rng() % 30;
             int pb = troops[b] + leaders[ruler(b)].skills[1] * 3 + w.rng() % 30;
+            if (church.synods[a].holy == b)
+                pa += 15;
+            if (church.synods[b].holy == a)
+                pb += 15;
             // Forces stretched over many provinces need more garrison detachments.
             pa -= max(0, count(w, a) - 10) * 6;
             pb -= max(0, count(w, b) - 10) * 6;
@@ -202,6 +208,8 @@ void Campaign::politics(World& w) {
                         target = p.id;
                 if (target && troops[win] > troops[lose])
                     transfer(w, target, win);
+                holyPeace(w, win, true);
+                holyPeace(w, lose, false);
                 r.conflict = 0;
                 r.peace = d + 365;
                 r.opinion = -18;
@@ -225,6 +233,13 @@ void Campaign::politics(World& w) {
                     int s = troops[a] - troops[b] - r.opinion + (adj ? 100 : 0) -
                             max(0, count(w, a) - 10) * 10 + (count(w, b) - 10) * 5 -
                             (exchangeHouse.treaties[a * 6 + b] > d ? 65 : 0);
+                    auto& courtFaith = church.synods[a];
+                    if (courtFaith.rite == church.synods[b].rite)
+                        s -= 25;
+                    else if (courtFaith.edict == 2)
+                        s += 15;
+                    if (courtFaith.schisms)
+                        s -= 35;
                     if (s > score) {
                         score = s;
                         choice = b;
@@ -236,6 +251,7 @@ void Campaign::politics(World& w) {
             if (score >= 70 && troops[a] >= 90 && w.states[a].gold >= 60) {
                 w.states[a].gold -= 60;
                 r.conflict = d;
+                bless(w, a, choice);
                 for (int side : {a, choice})
                     for (auto& p : w.lands)
                         if (p.owner == side && border(w, side == a ? choice : a, p.id) &&

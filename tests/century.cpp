@@ -62,6 +62,8 @@ int main(int argc, char** argv) {
             continue;
         ++months;
         g.merchants(w, g.player);
+        g.faithAI(w, g.player);
+        check(g.validFaith());
         if ((w.month + g.player) % 3 == 0)
             g.oceanAI(w, g.player);
         for (auto& p : g.ocean.islands)
@@ -107,6 +109,28 @@ int main(int argc, char** argv) {
         loans += b.loans;
         alive += w.states[a].capital > 0;
     }
+    int faiths[5]{}, cultures[6]{}, foreign = 0, universities = 0, studies = 0;
+    for (int i = 0; i < 60; i++) {
+        auto& p = g.church.places[i];
+        faiths[p.rite]++;
+        cultures[p.culture]++;
+        foreign += p.culture != w.lands[i].owner;
+        universities += p.university;
+    }
+    for (auto& c : g.church.synods)
+        for (int j = 0; j < 9; j++)
+            studies += c.knows(j);
+    auto& h = g.church;
+    cout << "faiths=";
+    for (auto n : faiths)
+        cout << n << "/";
+    cout << " cultures=";
+    for (auto n : cultures)
+        cout << n << "/";
+    cout << " foreign=" << foreign << " universities=" << universities << " studies=" << studies
+         << " conversions=" << h.changes << " integrations=" << h.unions << " splits=" << h.splits
+         << " healed=" << h.reconciled << " journeys=" << h.pilgrimages
+         << " holidays=" << h.festivals << " holy=" << h.wars << " ";
     cout << "seed=" << seed << " hero=" << hero << " days=" << w.elapsed << " months=" << months
          << " survivors=" << alive << " peak=" << peak << " runs=" << runs << " raids=" << raids
          << " defaults=" << failures << " loans=" << loans << " wars=" << wars

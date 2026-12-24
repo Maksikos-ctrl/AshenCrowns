@@ -1,9 +1,9 @@
 #!/bin/bash
 set -eu
 target="${1:-$PWD}"
-if [[ ! -f "$target/src/commerce.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.4.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.4. Укажите его папку первым аргументом."
+if [[ ! -f "$target/src/sea.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.5.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 1.5. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -15,34 +15,42 @@ fi
 files=(
     CMakeLists.txt
     README.md
-    assets/sound/bell.wav
-    assets/sound/charts.wav
-    assets/sound/rigging.wav
-    data/sea.json
+    assets/sound/chime.wav
+    assets/sound/minster.wav
+    assets/sound/pages.wav
+    data/factions.json
+    data/faith.json
     docs/BENCHMARK.ru.md
     docs/GAMEPLAY.ru.md
-    screenshots/aftermath.png
-    screenshots/archipelago.png
-    screenshots/armada.png
     screenshots/audio.png
-    screenshots/broadside.png
-    screenshots/dock.png
+    screenshots/cathedral.png
+    screenshots/clergy.png
+    screenshots/knowledge.png
     screenshots/menu.png
-    src/admiralty.inc
+    screenshots/mission.png
+    screenshots/nave.png
+    screenshots/parish.png
+    screenshots/pilgrim.png
+    src/battlefield.inc
     src/campaign.cpp
     src/campaign.hpp
+    src/faith.cpp
+    src/faith.hpp
     src/field.hpp
+    src/lineage.cpp
     src/main.cpp
     src/music.hpp
     src/ocean_gl.hpp
     src/palace.inc
+    src/realms.cpp
+    src/sanctuary.inc
     src/save.cpp
-    src/sea.cpp
-    src/sea.hpp
-    src/seascape.inc
     src/sound.inc
+    src/synod.inc
+    src/warfare.cpp
     tests/century.cpp
-    tests/freight-v13.json
+    tests/convoy-v14.json
+    tests/faith.cpp
     tests/sea.cpp
     update.command
 )

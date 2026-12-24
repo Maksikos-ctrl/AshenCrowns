@@ -157,5 +157,6 @@ struct Field {
 #include "siege.inc"
 #include "battlefield.inc"
 #include "waterfront.inc"
+#include "sanctuary.inc"
 #include "seascape.inc"
 };

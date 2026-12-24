@@ -1,6 +1,6 @@
 #pragma once
 // SDL owns the context and the menu. Use its desktop compatibility context
-// only for the sea mesh. No GL import library is needed by the SDL fallback.
+// for land and sea geometry. No GL import library is needed by the SDL fallback.
 struct OceanGL {
     bool drawing = false, available = false;
     using One = void (*)(unsigned);
@@ -53,7 +53,7 @@ struct OceanGL {
     template <class Point> void submit(Point a, Point b, Point c, unsigned rgb) {
         colour(rgb >> 16, rgb >> 8, rgb);
         for (auto p : {a, b, c})
-            vertex(float(p.x / 480. - 1), float(1 - p.y / 310.), float(1 - p.z * 10));
+            vertex(float(p.x / 480. - 1), float(1 - p.y / 310.), float(1 - p.z * 1.5));
     }
     void finish() {
         end();
