@@ -207,6 +207,7 @@ void Campaign::siegeTick(World& w) {
             breach /= 2;
         }
     }
+    breach += atlas.nation[a].guns * 4;
     s.wall = max(0, s.wall - breach);
     if (attack == 2)
         s.ladders += defense == 1 ? 12 : 21;
@@ -309,6 +310,7 @@ void Campaign::exchange(World& w) {
                 if ((i == 0 && j == 3) || (i == 1 && j == 2) || (i == 2 && j == 4) ||
                     (i == 3 && j == 1) || (i == 4 && j == 4) || (i == 5 && j == 2))
                     skill += 3;
+                skill += atlas.nation[i].count(0) / 3 + (j == 2 ? atlas.nation[i].rifles : 0);
                 strength += skill * wing.ranks[j];
             }
             int bonus = i == player ? leaders[hero].power + leaders[hero].skills[1] / 4 +
@@ -348,6 +350,7 @@ void Campaign::exchange(World& w) {
                     continue;
                 strength = wing.ranks[2] * units[2].power * 2;
             }
+            modifier += 4 * atlas.nation[i].guns + 4 * int(owns(i, 5));
             int hits = max(1, (strength * max(30, modifier)) / 11500 + int(w.rng() % 3));
             if (i == player && hero == 8 && o == 2)
                 hits += k == 1 ? 2 : 1;

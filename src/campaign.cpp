@@ -6,6 +6,17 @@ using namespace std;
 using J = nlohmann::json;
 Campaign::Campaign(unsigned seed) {
     key = seed;
+    auto d18 = J::parse(ifstream("data/discovery.json"));
+    d18.at("lands").get_to(names18);
+    d18.at("nations").get_to(nations18);
+    d18.at("wonders").get_to(wonders18);
+    d18.at("jobs").get_to(jobs18);
+    for (auto& d : d18.at("tech"))
+        tree.push_back({d.at(0), d.at(1), d.at(2), d.at(3)});
+    if (tree.size() != 60 || names18.size() != 120 || jobs18.size() != 16 ||
+        nations18.size() != 6 || wonders18.size() != 8)
+        throw runtime_error("Каталог открытий");
+    initAtlas();
     auto heroData = J::parse(ifstream("data/hero.json"));
     heroData.at("skills").get_to(skillNames);
     heroData.at("equipment").get_to(gearNames);
@@ -139,6 +150,7 @@ void Campaign::start(World& w, int h) {
     openMarkets(w);
     chart(w);
     initFaith(w);
+    initAtlas();
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -219,6 +231,7 @@ void Campaign::day(World& w) {
         return;
     w.tick();
     heroDay(w);
+    progress(w);
     workSites(w);
     daily(w);
     politics(w);

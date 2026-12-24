@@ -45,6 +45,9 @@ struct Field {
         if (min({a.z, b.z, c.z}) <= 0)
             return;
         if (oceanGL.drawing) {
+            if (max({a.x, b.x, c.x}) < 0 || min({a.x, b.x, c.x}) >= width ||
+                max({a.y, b.y, c.y}) < 0 || min({a.y, b.y, c.y}) >= height)
+                return;
             oceanGL.submit(a, b, c, color);
             return;
         }
@@ -156,6 +159,7 @@ struct Field {
 #include "knight.inc"
 #include "siege.inc"
 #include "avatar.inc"
+#include "monuments.inc"
 #include "walk.inc"
 #include "battlefield.inc"
 #include "waterfront.inc"

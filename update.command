@@ -1,9 +1,9 @@
 #!/bin/bash
 set -eu
 target="${1:-$PWD}"
-if [[ ! -f "$target/src/faith.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.6.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.6. Укажите его папку первым аргументом."
+if [[ ! -f "$target/src/adventure.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.7.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 1.7. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -13,51 +13,55 @@ if [[ "$target" == "$(pwd -P)" ]]; then
     exit 1
 fi
 files=(
-    .gitignore
     CMakeLists.txt
     README.md
-    assets/models/lantern.mtl
-    assets/models/lantern.obj
-    assets/models/standard.bin
-    assets/models/standard.gltf
-    assets/models/sun.png
-    assets/sound/boot.wav
-    assets/sound/gallop.wav
-    assets/sound/journey.wav
-    assets/sound/steel.wav
-    data/hero.json
+    assets/sound/horizon.wav
+    assets/sound/seal.wav
+    assets/sound/survey.wav
+    data/discovery.json
     docs/BENCHMARK.ru.md
     docs/GAMEPLAY.ru.md
     screenshots/audio.png
-    screenshots/front.png
+    screenshots/camp.png
+    screenshots/contact.png
+    screenshots/growth.png
     screenshots/hero.png
-    screenshots/inn.png
-    screenshots/lists.png
     screenshots/menu.png
+    screenshots/newlands.png
     screenshots/rider.png
     screenshots/satchel.png
+    screenshots/science.png
     screenshots/talk.png
+    screenshots/wonder0.png
+    screenshots/wonder1.png
+    screenshots/wonder2.png
+    screenshots/wonder3.png
+    screenshots/wonder4.png
+    screenshots/wonder5.png
+    screenshots/wonder6.png
+    screenshots/wonder7.png
     src/adventure.cpp
-    src/adventure.hpp
-    src/avatar.inc
     src/battlefield.inc
     src/campaign.cpp
     src/campaign.hpp
+    src/discovery.cpp
+    src/discovery.hpp
+    src/expedition.inc
     src/field.hpp
     src/hero_ui.inc
-    src/lineage.cpp
     src/main.cpp
-    src/mesh.cpp
-    src/mesh.hpp
+    src/monuments.inc
     src/music.hpp
     src/palace.inc
     src/save.cpp
+    src/sea.cpp
+    src/seascape.inc
     src/sound.inc
-    src/tactical.inc
     src/walk.inc
+    src/warfare.cpp
     tests/century.cpp
-    tests/convoy-v15.json
-    tests/hero.cpp
+    tests/discovery.cpp
+    tests/horseman-v16.json
     update.command
 )
 for tool in cmake ctest; do

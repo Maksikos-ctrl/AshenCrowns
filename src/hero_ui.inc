@@ -12,6 +12,10 @@ void heroClear() {
 void takeRoad() {
     heroClear();
     timer.paused = true;
+    if (game.atlas.nation[player].aboard || game.atlas.destination >= 0) {
+        game.note(w, "Герой в пути");
+        return;
+    }
     if (game.road.captive) {
         openPanel(26);
         return;
@@ -65,20 +69,18 @@ void roadAction(quest::Act act, int value = 0) {
                                       : "Поручение исполнено");
 }
 string taskName(int j) {
-    static const string labels[] = {"Нет поручений", "Доставить грамоту",
-                                    "Передать 5 хлеба из обоза", "Победить разбойника"};
-    return labels[j];
+    return game.jobs18.at(j);
 }
 void interact() {
     auto& h = game.road;
     if (h.mode != quest::TownWalk || h.trial)
         return;
     int n = game.contact(w, hour());
-    if (n == 9) {
+    if (n == 99) {
         roadAction(quest::Leave);
         return;
     }
-    if (n >= 4 && n < 8) {
+    if (h.room < 0 && n >= 4 && n < 10) {
         if (h.body.horse) {
             h.tell("Спешьтесь клавишей H");
             return;
@@ -324,6 +326,8 @@ void parley() {
                                    "Мирен", "Вирна", "Олин",  "Кира"};
     string person = n == 0   ? "Трактирщик"
                     : n == 2 ? "Староста"
+                    : n == 4 ? "Учитель"
+                    : n == 5 ? "Лекарь"
                     : n == 3 ? "Распорядитель"
                              : names[(h.place + max(0, n)) % 8];
     box(180, 300, 1080, 554, 0x102126, 250);
@@ -334,7 +338,12 @@ void parley() {
          : h.rep > 12 ? "Вас здесь знают. Купцы готовы уступить в цене."
                       : "Давайте обсудим дела нашей общины.",
          19);
-    if (n == 0)
+    if (n == 4 || n == 5)
+        button(230, 455, 975, 46,
+               n == 4 ? "Изучать карты   /   18 монет"
+                      : "Помочь лекарю и вылечиться   /   18 монет",
+               [this, n] { decree(n == 4 ? age::Lecture : age::Treat); });
+    else if (n == 0)
         roadButton(230, 455, 975, "Перевязка и пополнение стрел   /   14 золота", Rest);
     else if (n == 3)
         roadButton(230, 455, 975,
@@ -372,7 +381,7 @@ void heroView() {
     auto& h = g.road;
     auto& m = h.body;
     bool front = h.mode == quest::Front;
-    static const string sites[] = {"Таверна", "Кузница", "Рынок", "Ристалище"};
+    static const string sites[] = {"Таверна", "Кузница", "Рынок", "Ристалище", "Школа", "Лазарет"};
     if (front) {
         field.cam.x = m.x;
         field.cam.z = m.z;
@@ -439,8 +448,8 @@ void heroView() {
     } else if (h.room < 0) {
         box(23, 105, 347, 109, bg, 218);
         text(40, 119, "Улица мастеров", 18, gold);
-        text(40, 151, "Слева    Таверна  /  Рынок", 16);
-        text(40, 179, "Справа  Кузница  /  Ристалище", 16);
+        text(40, 151, "Слева   Таверна / Рынок / Школа", 16);
+        text(40, 179, "Справа  Кузница / Турнир / Лазарет", 16);
         if (h.job) {
             box(838, 105, 578, 84, bg, 222);
             text(1398, 118, taskName(h.job) + "   •   " + w.lands[h.target].name, 17, gold, 2);
@@ -451,15 +460,15 @@ void heroView() {
         }
     }
     int n = g.contact(w, hour());
-    string prompt = front         ? "Tab   Отряд " + to_string(g.clash.selected + 1) +
-                                        "     1   Охват     2   Щиты     3   Натиск"
-                    : h.trial     ? "ЛКМ  Атака      ПКМ  Блок      A / D  Сторона удара"
-                    : n >= 10     ? "F    Заговорить"
-                    : n == 9      ? "F    Выйти"
-                    : n >= 4      ? "F    " + sites[n - 4]
-                    : n >= 0      ? "F    Поговорить"
-                    : h.room >= 0 ? "Подойдите к стойке    /    Esc  Выход"
-                                  : "F    Взаимодействие";
+    string prompt = front                  ? "Tab   Отряд " + to_string(g.clash.selected + 1) +
+                                                 "     1   Охват     2   Щиты     3   Натиск"
+                    : h.trial              ? "ЛКМ  Атака      ПКМ  Блок      A / D  Сторона удара"
+                    : n >= 10 && n != 99   ? "F    Заговорить"
+                    : n == 99              ? "F    Выйти"
+                    : h.room < 0 && n >= 4 ? "F    " + sites[n - 4]
+                    : n >= 0               ? "F    Поговорить"
+                    : h.room >= 0          ? "Подойдите к стойке    /    Esc  Выход"
+                                           : "F    Взаимодействие";
     if (roadPause)
         prompt = "Пауза    /    P  Продолжить";
     else if (h.show > 0)

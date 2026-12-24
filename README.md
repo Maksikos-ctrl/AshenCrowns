@@ -2,9 +2,23 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-1.7-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-1.8-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 1.8 · Age of Discovery
+
+![First contact](screenshots/contact.png)
+
+Press **U** on the campaign map. In Arden, open **Экспедиции**, choose province **127**, lead the voyage and chart the coast. Return to the campaign and unpause. With the additional trust from surveying you can negotiate with the river houses, open a trading post and send 120 settlers from the capital.
+
+| Research | Building commission |
+| --- | --- |
+| ![Six disciplines](screenshots/science.png) | ![Observatory](screenshots/wonder3.png) |
+
+Six disciplines and four eras share the treasury and calendar with the existing campaign. The world now has 60 mainland provinces, 60 islands and 120 overseas lands on separate charts. Six new regional societies trade with the playable kingdoms. They do not have playable courts. Travel, camps and expeditions use commands and a calendar. Wonders have 3D tabletop previews. Arquebusiers and artillery are formation upgrades. See the [Russian guide](docs/GAMEPLAY.ru.md) for all thresholds and limitations, and the [benchmark report](docs/BENCHMARK.ru.md) for 100 and 300 year runs.
+
+Simulation lives in `src/discovery.cpp`, research and geography in `data/discovery.json`, charts in `src/expedition.inc`, models in `src/monuments.inc`. The loader accepts save versions 5–17, writes version 17 and backs up the first overwritten old slot.
 
 ## 1.7 · Rise of a Hero
 
@@ -16,9 +30,9 @@ Choose Arden and press **R** on the map. Visit the inn on the left, speak to the
 | --- | --- |
 | ![Battle](screenshots/front.png) | ![Lists](screenshots/lists.png) |
 
-The hero spends the realm's gold, draws on local stock and affects loyalty, crime and casualties. Heirs keep the equipment. The district is a separate playable street with four services in each friendly mainland province. Quests use three templates. Battles use wing simulation and formation positions. The procedural joint rig animates rigid parts. Static prop examples are in `assets/models`. See [controls and limits](docs/GAMEPLAY.ru.md) and [measured performance](docs/BENCHMARK.ru.md).
+The hero spends the realm's gold, draws on local stock and affects loyalty, crime and casualties. Heirs keep the equipment. The district is a separate playable street with six services in each friendly mainland province. Quests use 15 templates. Battles use wing simulation and formation positions. The procedural joint rig animates rigid parts. Static prop examples are in `assets/models`. See [controls and limits](docs/GAMEPLAY.ru.md) and [measured performance](docs/BENCHMARK.ru.md).
 
-Rules live in `src/adventure.cpp`, the catalog in `data/hero.json`, controls in `src/hero_ui.inc` and rendering in `src/walk.inc` and `src/avatar.inc`. Default rendering uses SDL2. Try `--opengl` for the street, arena and battles. Saves use format 16 and load formats 5–16. First overwrite keeps the previous format in a sibling file such as `.v15`.
+Rules live in `src/adventure.cpp`, the catalog in `data/hero.json`, controls in `src/hero_ui.inc` and rendering in `src/walk.inc` and `src/avatar.inc`. Default rendering uses SDL2. Try `--opengl` for the street, arena and battles. Saves use format 17 and load formats 5–17. First overwrite keeps the previous format in a sibling file such as `.v16`.
 
 ## 1.6 · Faith & Culture
 
@@ -215,9 +229,9 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 1.6 checkout on macOS or Linux
+### Upgrade a 1.7 checkout on macOS or Linux
 
-Close the game. From the extracted **1.7** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **1.8** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 
@@ -258,14 +272,14 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-Twenty-one test suites cover hero gameplay, faith, ships, migration, trade, four century campaigns, the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life, court politics, the interface and tactical command. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Twenty-five test suites cover hero gameplay, faith, ships, migration, trade, four 100-year and three 300-year campaigns, the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life, court politics, the interface and tactical command. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
-Version 1.7 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Manual building placement is limited to the western district. Industrial sites and ports use their own slots. Households and crews represent groups of residents. AI development uses local needs and a treasury reserve, with a fallback building order. Residents use scheduled routes. Rebellions are resolved in the province simulation. The player can command two field armies with a shared cap of 1,000 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
+Version 1.8 uses stylized low-poly geometry. The twelve regional landmarks are part of the scenery. Manual building placement is limited to the western district. Industrial sites and ports use their own slots. Households and crews represent groups of residents. AI development uses local needs and a treasury reserve, with a fallback building order. Residents use scheduled routes. Rebellions are resolved in the province simulation. The player can command two field armies with a shared cap of 1,000 soldiers. AI kingdoms retain one army each. Only one force per side fights at a time. Siege rounds pause the campaign calendar. Battles between AI rulers resolve on the campaign map.
 
 See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save compatibility and mechanics.
 
 ## Credits and licensing
 
-The journey theme, footsteps, gallop and steel effects were generated for 1.7. The minster theme, chimes and parchment effect were generated for 1.6. The sea chart theme, rigging ambience and bell were generated for 1.5. The guild theme and quay ambience were generated for 1.4 and edited into loops. Ashen Crowns uses SDL2, nlohmann/json, stb and DejaVu fonts. Third-party notices are included in `vendor/` and `assets/`. No project-wide open-source license has been selected yet.
+The horizon theme, seal and landing effects were generated for 1.8. The journey theme, footsteps, gallop and steel effects were generated for 1.7. The minster theme, chimes and parchment effect were generated for 1.6. The sea chart theme, rigging ambience and bell were generated for 1.5. The guild theme and quay ambience were generated for 1.4 and edited into loops. Ashen Crowns uses SDL2, nlohmann/json, stb and DejaVu fonts. Third-party notices are included in `vendor/` and `assets/`. No project-wide open-source license has been selected yet.

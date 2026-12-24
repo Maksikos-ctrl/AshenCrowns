@@ -15,6 +15,7 @@ void verify(bool ok, int line) {
 int main(int argc, char** argv) {
     unsigned seed = argc > 1 ? stoul(argv[1]) : 847;
     int hero = argc > 2 ? stoi(argv[2]) : 0;
+    int years = argc > 4 ? stoi(argv[4]) : 100;
     World w(seed);
     Campaign g(seed);
     g.start(w, hero);
@@ -35,7 +36,7 @@ int main(int argc, char** argv) {
     int months = 0, battles = 0, hunger = 0, poverty = 0, wars = 0;
     long long peak = 0, cities = 0, active = 0;
     auto begin = chrono::steady_clock::now();
-    while (w.year < 947 || w.month < 5 || (w.month == 5 && w.day < 12)) {
+    while (w.year < 847 + years || w.month < 5 || (w.month == 5 && w.day < 12)) {
         int d = w.elapsed;
         g.day(w);
         check(d + 1 == w.elapsed);
@@ -86,6 +87,8 @@ int main(int argc, char** argv) {
             }
         }
         check(g.road.valid());
+        check(g.validAtlas());
+        g.exploreAI(w, g.player);
         g.merchants(w, g.player);
         g.faithAI(w, g.player);
         check(g.validFaith());
@@ -167,5 +170,21 @@ int main(int argc, char** argv) {
          << " naval=" << g.ocean.battles << " founded=" << g.ocean.settlements
          << " seconds=" << chrono::duration<double>(chrono::steady_clock::now() - begin).count()
          << endl;
-    check(months == 1200 && runs > 100);
+    check(months == years * 12 && runs > 100);
+    long long total = 0, budget = 0;
+    for (auto& p : w.lands)
+        total += p.pop;
+    for (auto& f : w.states)
+        if (f.capital)
+            budget += f.gold;
+    cout << "progress years=" << years << " population=" << total << " treasury=" << budget
+         << " surveys=" << g.atlas.surveys << " colonies=" << g.atlas.colonies
+         << " migrants=" << g.atlas.migrants << " wonders="
+         << count_if(g.atlas.wonders.begin(), g.atlas.wonders.end(), [](int a) { return a > 0; })
+         << " powers=";
+    for (int a = 0; a < 6; a++)
+        if (w.states[a].capital)
+            cout << a << ":" << g.atlas.nation[a].era + 1 << "/" << g.atlas.nation[a].count()
+                 << " ";
+    cout << endl;
 }

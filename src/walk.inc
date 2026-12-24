@@ -4,6 +4,7 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
     int i = h.place;
     bool indoor = h.room >= 0, arena = h.trial > 0;
     int rank = g.civic[i].rank;
+    int era = g.atlas.nation[g.player].era;
     modelY = 0;
     blueprint = false;
     lamps.clear();
@@ -93,10 +94,22 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
     if (!indoor && !arena) {
         const C roofs[] = {0x924431, 0x2d6368, 0x4c5d6e, 0xb95a37, 0x4b7f96, 0x574b5d};
         int culture = g.church.places[i].culture;
+        if (g.atlas.city[i].road)
+            for (int j = -18; j <= 18; j++)
+                block(0, .012, j, 6, .02, .94, j % 2 ? 0xa49b8b : 0xafaa98);
+        if (era >= 1)
+            for (int k : {-1, 1})
+                for (int z = -12; z <= 12; z += 8) {
+                    block(3 * k, 0, z, .14, 3, .14, oak);
+                    block(3 * k, 2.7, z, .51, .51, .51, 0xffcb70);
+                    if (era == 3)
+                        block(3 * k, 3.2, z, .79, .54, .79, 0x446366, .04);
+                }
         for (auto house : quest::district(g.key + i, rank)) {
             auto [x, z, width, depth_, kind] = house;
             int k = x < 0 ? -1 : 1;
-            double front = x - k * width * .5, height_ = 3.1 + rank * 1.24 + (kind % 2) * .62;
+            double front = x - k * width * .5,
+                   height_ = 2.85 + .45 * era + .26 * g.urban(w, i) + rank * .8 + (kind % 2) * .62;
             // Cut away any building between the camera and hero.
             bool cut = false;
             for (int q = 1; q <= 10; q++)
@@ -105,7 +118,10 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
                     cut = true;
             if (cut)
                 continue;
-            C pigment = kind == 1 ? 0xb6a08b : kind == 3 ? 0xddb879 : 0xe9ce99;
+            C pigment = era >= 2    ? 0xc2b7a4
+                        : kind == 1 ? 0xb6a08b
+                        : kind == 3 ? 0xddb879
+                                    : 0xe9ce99;
             shade(x, z, width * .51, depth_ * .51, height_);
             block(x, 0, z, width, height_, depth_, pigment);
             block(x, 0, z, width + .17, .52, depth_ + .15, 0x83796b);
@@ -132,7 +148,7 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
             block(front - .33 * k, 1.06, z + .39, .13, .16, .17, brass);
             relicAt(lantern, front - .36 * k, 1.73, z - 1.11, .76, time, 1.07 + .1 * sin(time * 6));
             glow(front - .44 * k, 2, z - 1.11, 2.7, .8);
-            if (kind < 4) {
+            if (kind < 6) {
                 for (int j = -4; j <= 4; j++)
                     block(front - .76 * k, 2.46 + .03 * cos(time + j), z + j * .58, 1.74, .19, .59,
                           j % 2       ? 0xffdea3
@@ -201,6 +217,16 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
         quest::Body host;
         host.z = 4.75;
         host.yaw = 3.14;
+        if (h.room == 4)
+            for (int k = 0; k < 8; k++) {
+                block(-3.9, .45 + k * .32, 1, 1, .26, 2, k % 2 ? 0xa64129 : 0x26485a);
+                block(2.8, .4 + k * .21, 3.2, 1.3, .19, 1, oak);
+            }
+        if (h.room == 5)
+            for (int k : {-1, 1}) {
+                block(3.5 * k, .37, .45, 1.58, .47, 3.82, 0xddd4bd);
+                block(3.5 * k, .85, 1.82, 1.32, .24, .68, 0x8caaa0);
+            }
         avatar(host, 0, cloth, -1, 0, time, 12, true);
         block(0, 0, -1.2, 3.21, .04, 7.1, cloth);
     }

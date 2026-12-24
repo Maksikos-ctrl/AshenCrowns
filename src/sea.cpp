@@ -231,7 +231,7 @@ bool Campaign::shipwright(World& w, int a, int k) {
     }
     gold -= cost;
     f.build = k;
-    f.ready = w.elapsed + d.days;
+    f.ready = w.elapsed + max(1, d.days - 2 * int(owns(a, 7)));
     return true;
 }
 bool Campaign::hands(World& w, int a, int i, int action) {
@@ -325,7 +325,9 @@ sea::Engagement Campaign::engage(int a, int d, int place) const {
         auto& f = ocean.fleets[side ? d : a];
         int n = f.boats.size();
         b.captain[side] = f.admiral;
-        b.rank[side] = min(4, f.fame[f.admiral] / 50);
+        int realm = side ? d : a;
+        b.rank[side] =
+            min(4, f.fame[f.admiral] / 50 + (realm < 6 ? atlas.nation[realm].count(2) / 3 : 0));
         for (int i = 0; i < n; ++i) {
             sea::Unit u;
             u.boat = f.boats[i];

@@ -1,7 +1,7 @@
 double swell(double x, double z, double t) {
     return .22 * sin(.37 * x + .19 * z + t * 1.6) + .14 * cos(.48 * z - t * 2);
 }
-void shipModel(const sea::Unit& u, C paint, double time, int index) {
+void shipModel(const sea::Unit& u, C paint, double time, int index, int grade) {
     auto& h = u.boat;
     double x = u.x, z = u.z, y = swell(x, z, time) - u.sunk * .28;
     if (h.kind == 5) {
@@ -54,7 +54,7 @@ void shipModel(const sea::Unit& u, C paint, double time, int index) {
     for (int s : {-1, 1})
         quad(pt(-1, .03, s * beam), pt(-2, .07, s * (beam + .25)), pt(-length - 3, .12, s * 2.9),
              pt(-length, .05, s * 2), 0x92d8d1);
-    for (int m = 0; m < (h.kind == 3 || h.kind == 2 ? 2 : 1); m++) {
+    for (int m = 0; m < (h.kind == 3 || h.kind == 2 || grade >= 2 ? 2 : 1); m++) {
         double l = m ? -2.8 : .9, H = m ? 5.8 : h.kind == 3 ? 9 : 7;
         quad(pt(l - .12, 1, 0), pt(l + .12, 1, 0), pt(l + .1, H + 1, 0), pt(l - .1, H + 1, 0),
              0x59351e);
@@ -138,7 +138,7 @@ void seascape(const sea::Engagement& b, double t, double yaw, double zoom, doubl
         }
     for (int i = 0; i < int(b.units.size()); ++i) {
         auto& u = b.units[i];
-        shipModel(u, u.side == own ? 0x2264a6 : 0xb1382a, t, i);
+        shipModel(u, u.side == own ? 0x2264a6 : 0xb1382a, t, i, b.rank[u.side]);
         if (u.effect && u.victim >= 0) {
             auto& v = b.units[u.victim];
             double p = 1 - u.effect / 6.;

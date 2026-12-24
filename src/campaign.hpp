@@ -1,5 +1,6 @@
 #pragma once
 #include "world.hpp"
+#include "discovery.hpp"
 #include "borough.hpp"
 #include "civic.hpp"
 #include "blood.hpp"
@@ -108,6 +109,24 @@ struct Lineage {
     std::string herald;
 };
 struct Campaign {
+    age::Atlas atlas;
+    std::vector<age::Tech> tree;
+    std::vector<std::string> names18, nations18, wonders18, jobs18;
+    void initAtlas();
+    bool discover(World&, int, age::Work, int = 0, int = 0);
+    void exploreAI(World&, int);
+    void progress(World&);
+    bool validAtlas() const;
+    int urban(const World&, int) const;
+    std::array<int, 3> classes(const World&, int) const;
+    int science(const World&, int) const;
+    std::string ageGate(const World&, int) const;
+    bool knows(int a, int tech) const {
+        return a >= 0 && a < 6 && atlas.nation[a].known[tech];
+    }
+    bool owns(int a, int k) const {
+        return a >= 0 && a < 6 && atlas.wonders[k] == a + 1;
+    }
     quest::Story road;
     std::vector<quest::Weapon> weapons;
     std::vector<std::string> gearNames, skillNames;

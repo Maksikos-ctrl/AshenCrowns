@@ -23,11 +23,11 @@ bool quest::Story::valid() const {
     return (!trial || (mode == TownWalk && round >= 1 && foeHP > 0 && (trial != 2 || job == 3))) &&
            (!captive || mode == Map) && captive >= 0 && wound >= 0 && completed >= 0 &&
            duels >= 0 && kills >= 0 && trophies >= 0 && mode >= Map && mode <= quest::Front &&
-           place >= -1 && place < 60 && (mode == Map || place >= 0) && room >= -1 && room < 4 &&
+           place >= -1 && place < 60 && (mode == Map || place >= 0) && room >= -1 && room < 6 &&
            (room < 0 || (mode == TownWalk && !trial && !p.horse)) && bag > 0 && bag < 1024 &&
            gear >= 0 && gear < 6 && (bag & (1 << gear)) && (worn & ~bag) == 0 && !(worn & 63) &&
            health >= 0 && health <= 100 && abs(double(rep)) <= 100 && xp >= 0 && xp <= 1100 &&
-           level > 0 && level <= 50 && job >= 0 && job <= 3 && origin >= -1 && origin < 60 &&
+           level > 0 && level <= 50 && job >= 0 && job <= 15 && origin >= -1 && origin < 60 &&
            target >= -1 && target < 60 && (!job || (origin >= 0 && target >= 0)) && reward >= 0 &&
            reward <= 500 && trial >= 0 && trial <= 2 && round >= 0 && round <= 3 && arrows >= 0 &&
            arrows <= 24 && foeHP >= 0 && foeHP <= 300 && abs(foeX) < 80 && abs(foeZ) < 80 &&
@@ -47,7 +47,7 @@ vector<House> quest::district(unsigned seed, int rank) {
         }
     for (int j = 0; j < 2 + rank; j++)
         for (int k : {-1, 1})
-            h.push_back({k * 16., -12. + j * 7, 4.7, 5.25, 4 + j % 2});
+            h.push_back({k * 16., -12. + j * 7, 4.7, 5.25, 6 + j % 2});
     return h;
 }
 vector<Walker> quest::walkers(int site, int rank, double hour) {
@@ -72,12 +72,12 @@ int Campaign::contact(const World&, double hour) const {
     if (h.mode != TownWalk || h.trial)
         return -1;
     if (h.room >= 0)
-        return m.z > 1 ? h.room : (m.z < -3 ? 9 : -1);
+        return m.z > 1 ? h.room : (m.z < -3 ? 99 : -1);
     int id = -1;
     double best = 2.65;
     for (auto& d : district(key + h.place, civic[h.place].rank)) {
         double distance = hypot(m.x - copysign(3.9, d.x), m.z - d.z);
-        if (d.type < 4 && distance < best) {
+        if (d.type < 6 && distance < best) {
             best = distance;
             id = 4 + d.type;
         }
@@ -101,7 +101,14 @@ int Campaign::contract(const World& w) const {
         return 3;
     if (towns[i].stock[0] < 10)
         return 2;
-    return 1 + (key + i + w.elapsed / 10 + road.completed) % 3;
+    int kind = 1 + (key + i + w.elapsed / 10 + road.completed) % 15;
+    if (kind == 13) {
+        for (int k = 0; k < (knows(player, 22) ? 120 : 60); k++)
+            if (!(atlas.coast[k].seen & (1 << player)))
+                return 13;
+        return 12;
+    }
+    return kind;
 }
 int Campaign::gearPrice(const World& w, int k) const {
     if (road.place < 0 || k < 0 || k > 9)
@@ -151,12 +158,15 @@ bool Campaign::adventure(World& w, Act action, int v) {
             h.room = -1;
             m = {};
             m.x = k % 2 ? 2.75 : -2.75;
-            m.z = k < 2 ? -7 : 3;
+            m.z = k < 2 ? -7 : k < 4 ? 3 : 13;
         } else
             h.mode = Map;
         return true;
     }
     if (h.captive || h.fallen)
+        return false;
+    if ((action == Visit || action == Enlist) &&
+        (atlas.nation[player].aboard || atlas.destination >= 0))
         return false;
     if (action == Visit) {
         if (h.mode != Map || b.land || event >= 0 || finished || ocean.clash.active() || v < 0 ||
@@ -231,7 +241,7 @@ bool Campaign::adventure(World& w, Act action, int v) {
     int i = h.place;
     auto& land = w.lands[i];
     if (action == Enter) {
-        if (v < 0 || v >= 4 || h.room >= 0 || contact(w, 12) != 4 + v || m.horse)
+        if (v < 0 || v >= 6 || h.room >= 0 || contact(w, 12) != 4 + v || m.horse)
             return false;
         h.room = v;
         m = {};
@@ -295,12 +305,31 @@ bool Campaign::adventure(World& w, Act action, int v) {
         reputation(-12);
         return true;
     }
+    auto mark = [&](int job) {
+        switch (job) {
+        case 10:
+            return h.duels;
+        case 11:
+            return atlas.camped;
+        case 12:
+            return atlas.digs;
+        case 13:
+            return atlas.nation[player].returns;
+        case 14:
+            return atlas.books;
+        case 15:
+            return atlas.thesis;
+        default:
+            return 0;
+        }
+    };
     if (action == Accept) {
         if (h.job || d < h.nextJob || h.rep < -40)
             return false;
         h.job = contract(w);
         h.origin = h.target = i;
-        h.deadline = d + 22;
+        h.deadline = d + (h.job >= 10 ? 160 : 22);
+        h.supplies = mark(h.job);
         if (h.job == 1)
             for (int j = 1; j < 60; j++) {
                 int next = (i + j) % 60;
@@ -317,6 +346,21 @@ bool Campaign::adventure(World& w, Act action, int v) {
     if (action == Submit) {
         if (!h.job || i != h.target || d > h.deadline)
             return false;
+        if (h.job >= 10 && mark(h.job) <= h.supplies)
+            return false;
+        if (h.job >= 4 && h.job < 10) {
+            int good = array<int, 6>{trade::Wood,   trade::Iron, trade::Tools,
+                                     trade::Horses, trade::Salt, trade::Wine}[h.job - 4];
+            int qty = array<int, 6>{3, 2, 2, 1, 2, 1}[h.job - 4];
+            if (stock(i, good) < qty)
+                return false;
+            stock(i, good) -= qty;
+            h.learn(Craft, 10);
+            if (h.job == 4 || h.job == 5)
+                atlas.city[i].road = min(2, atlas.city[i].road + 1);
+            if (h.job == 8)
+                civic[i].hunger = max(0, civic[i].hunger - 8);
+        }
         if (h.job == 2) {
             if (goods[0] < 5)
                 return false;
@@ -542,7 +586,8 @@ void Campaign::heroStep(World& w, Input in, double dt) {
             aim(f.x, f.z, f.lane, f.kind);
     }
     if (lane >= 0) {
-        int damage = weapon.damage + h.skill[weapon.skill] / 3 + h.level +
+        int damage = weapon.damage + 2 * atlas.nation[player].era +
+                     atlas.nation[player].count(0) / 2 + h.skill[weapon.skill] / 3 + h.level +
                      (m.horse ? int(m.pace * (h.gear == 2 ? 4 : 2)) : 0);
         m.hit = .23;
         h.learn(weapon.skill, 9);

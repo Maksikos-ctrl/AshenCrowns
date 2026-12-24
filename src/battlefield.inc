@@ -129,6 +129,8 @@ void soldier(const Fighter& man, const Campaign& g, const World& w, double t) {
                                                                                         : 180)) {
         ++drawn.full;
         knight(x, z, dir, a, kind, t, man.id, cloth, march, swing, g.clash.siege);
+        if (kind == 2 && g.atlas.nation[a].rifles > j)
+            block(x + dir * .63, 1.28, z, 1.74, .116, .13, 0x332e27);
         if (swing > .84 && man.row == 0) {
             for (int k = 1; k < 4; k++)
                 block(x + dir * 1.03, 1.3 + (1 - swing) * k, z + .09 * k, .07, .16, .08, 0xffcb69);
@@ -251,6 +253,15 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
             int s = a == player ? 1 : -1;
             double x = lerp(u.fromX, u.x, mixStep(g)), z = lerp(u.fromZ, u.z, mixStep(g)),
                    y = f.elevation(x, z);
+            if (g.atlas.nation[a].guns > j) {
+                double bx = x - 4 * s, bz = z + 4;
+                block(bx, y, bz, 2, .61, 1.5, 0x563521);
+                for (int k : {-1, 1})
+                    block(bx, y, bz + k * .88, 1.2, 1.16, .19, 0x332a1e);
+                block(bx + s * .91, y + .79, bz, 3.1, .53, .63, 0x374242);
+                if (fmod(t + j, 2.7) < .21)
+                    block(bx + 2.7 * s, y + 1, bz, .78, .93, .97, 0xffcc68);
+            }
             bool picked = a == player && (g.clash.selected == 3 || g.clash.selected == j);
             if (g.road.mode != quest::Front ||
                 hypot(x - g.road.body.x, z - g.road.body.z) > dist + 2) {

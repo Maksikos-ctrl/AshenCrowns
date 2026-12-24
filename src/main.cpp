@@ -372,6 +372,7 @@ struct UI {
 #include "exchange.inc"
 #include "admiralty.inc"
 #include "synod.inc"
+#include "expedition.inc"
 #include "hero_ui.inc"
     bool showFPS = false;
     void graphics(bool save) {
@@ -851,6 +852,10 @@ struct UI {
             menuview();
             return;
         }
+        if (panel == 27) {
+            discoveryView();
+            return;
+        }
         if (panel == 26) {
             rescueView();
             return;
@@ -937,7 +942,7 @@ struct UI {
         button(1204, 94, 101, 35, game.road.captive ? "Плен  R" : "Герой  R",
                [this] { takeRoad(); });
         button(1311, 94, 100, 35, "Вера   F", [this] { faithDoor(); });
-        text(1130, 110, p.id == own.capital ? "СТОЛИЦА" : "ПРОВИНЦИЯ", 14, gold);
+        button(1108, 94, 90, 35, "Эпохи U", [this] { chartDoor(); }, true, 15);
         text(1128, 134, p.name, 26, ink, 0, true);
         button(
             1108, 182, 303, 41, "Городок  •  " + game.towns[sel - 1].name, [this] { openPanel(1); },
@@ -1122,6 +1127,11 @@ struct UI {
         if (!menu && game.b.land && !game.clash.siege && e.type == SDL_KEYDOWN && !e.key.repeat &&
             e.key.keysym.sym == SDLK_g) {
             takeRoad();
+            return;
+        }
+        if (!menu && e.type == SDL_KEYDOWN && !e.key.repeat && e.key.keysym.sym == SDLK_u &&
+            !modal() && !game.b.land && cinema < 0) {
+            chartDoor();
             return;
         }
         if (!menu && panel == 25) {
@@ -1460,7 +1470,7 @@ void test_ui(UI& u) {
     u.click(969, 240);
     u.frame();
     require(u.music.level[0] == 70);
-    u.click(1008, 598);
+    u.click(900, 598);
     u.frame();
     require(u.music.track == Music::Banners);
     snap("audio.bmp");
@@ -2198,6 +2208,38 @@ void test_ui(UI& u) {
     u.roadAction(quest::Leave);
     require(u.halt && u.game.b.land);
     u.frame();
+    u.start(0);
+    u.frame();
+    act(1142, 110);
+    require(u.panel == 27);
+    snap("science.bmp");
+    act(431, 115);
+    require(u.desk == 1);
+    snap("newlands.bmp");
+    act(535, 313);
+    require(u.shore == 6);
+    act(1051, 716);
+    require(u.game.atlas.nation[0].aboard);
+    act(1000, 715);
+    require(u.game.atlas.course == 2);
+    int arrival = u.game.atlas.nation[0].due;
+    u.msg.clear();
+    u.w.elapsed = arrival;
+    u.game.progress(u.w);
+    u.frame();
+    require(u.game.atlas.coast[6].seen & 1);
+    snap("contact.bmp");
+    act(706, 119);
+    act(692, 351);
+    require(u.game.atlas.city[6].road == 1);
+    snap("growth.bmp");
+    act(980, 118);
+    for (int j = 0; j < 8; j++) {
+        act(162, 290 + j * 64);
+        snap(("wonder" + to_string(j) + ".bmp").c_str());
+    }
+    act(1270, 115);
+    snap("camp.bmp");
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
@@ -2226,6 +2268,11 @@ void measure(UI& u) {
         cout << name << " fps=" << 120000 / total << " avg_ms=" << total / 120
              << " p95_ms=" << frames[113] << endl;
     };
+    u.start(0);
+    profile("strategy");
+    u.chartDoor();
+    u.desk = 1;
+    profile("discovery");
     u.start(0);
     u.openPanel(4);
     profile("town");
@@ -2396,10 +2443,10 @@ int main(int argc, char** argv) {
             }
         if (glDriver >= 0)
             SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-        auto win = SDL_CreateWindow("Пепельные короны 1.7  •  Путь героя", SDL_WINDOWPOS_CENTERED,
-                                    SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
-                                    test ? SDL_WINDOW_HIDDEN
-                                         : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        auto win = SDL_CreateWindow(
+            "Пепельные короны 1.8  •  Эпоха открытий", SDL_WINDOWPOS_CENTERED,
+            SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
+            test ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
             throw runtime_error(SDL_GetError());
         if (glDriver >= 0) {

@@ -6,6 +6,16 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace age {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Nation, era, focus, points, plan, voyage, due, project, site,
+                                   months, rifles, guns, funded, returns, invested, aboard, known,
+                                   favor, treaty)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Coast, master, biome, people, seen, posts, yield)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Borough, road, water, bridge, mill, cloth, powder, made)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Atlas, nation, coast, city, wonders, migrants, surveys, colonies,
+                                   agreements, destination, arrival, camped, digs, lastDig, books,
+                                   thesis, course, news)
+} // namespace age
 namespace quest {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Body, x, z, y, vy, yaw, cycle, stamina, cool, struck, hit, pace,
                                    horse, block, swing)
@@ -111,7 +121,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 16},
+    J data = {{"version", 17},
+              {"discovery", g.atlas},
               {"adventure", g.road},
               {"faith", g.church},
               {"ocean", g.ocean},
@@ -145,7 +156,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
              old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
-             old["version"] == 14 || old["version"] == 15)) {
+             old["version"] == 14 || old["version"] == 15 || old["version"] == 16)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -172,7 +183,8 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
     check(data.at("version") == 5 || data.at("version") == 6 || data.at("version") == 7 ||
           data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
-          data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16);
+          data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
+          data.at("version") == 17);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -460,7 +472,12 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             world.states[i].faith = temp.creeds[temp.church.synods[i].rite].name;
     } else
         temp.initFaith(world);
-    if (data.at("version") == 16) {
+    temp.initAtlas();
+    if (data.at("version") == 17) {
+        data.at("discovery").get_to(temp.atlas);
+        check(temp.validAtlas());
+    }
+    if (data.at("version") >= 16) {
         data.at("adventure").get_to(temp.road);
         auto& h = temp.road;
         check(h.valid() && (!h.served || temp.b.land) && (!h.trial || h.mode == quest::TownWalk));
