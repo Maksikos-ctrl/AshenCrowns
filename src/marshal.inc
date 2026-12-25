@@ -7,7 +7,7 @@ void resetBattleCamera() {
     if (game.clash.siege)
         field.cam.distance = max(57., game.orders.width * 5.35);
 }
-void exercise(bool siege, int size = 1000) {
+void exercise(bool siege, int size = 2500) {
     start(0);
     drill = true;
     sel = 9;

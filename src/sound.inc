@@ -5,7 +5,7 @@ bool wasSiege = false;
 static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
                                               "Под знамёнами",     "У ворот",       "Стяг рассвета",
                                               "Золотая мера",      "Линия прилива", "Песнь сводов",
-                                              "Дорога на юг",      "За горизонт"};
+                                              "Дорога на юг",      "За горизонт",   "Под кровлей"};
 void soundscape() {
     using S = Music;
     auto& battle = game.b;
@@ -52,7 +52,7 @@ void soundscape() {
         music.scene(panel == 23 ? S::Charts : S::Standards, S::Rigging);
         return;
     }
-    music.scene(song, ambient);
+    music.scene(panel == 28 || panel == 29 ? S::Reign : song, ambient);
     if (menu && !gallery)
         return;
     int beat = int(moment / 12);
@@ -153,10 +153,9 @@ void audioPanel() {
             music.play(Music::Signal);
     });
     text(285, 532, "Мелодии", 22, gold, 0, true);
-    for (int j = 0; j < 11; j++)
+    for (int j = 0; j < 12; j++)
         button(
-            j < 5 ? 285 + 176 * j : 285 + 146 * (j - 5), j < 5 ? 581 : 641, j < 5 ? 171 : 142, 47,
-            titlesMusic[j],
+            285 + 146 * (j % 6), j < 6 ? 581 : 641, 142, 47, titlesMusic[j],
             [this, j] {
                 previewSong = j;
                 if (!music.playing)

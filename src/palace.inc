@@ -75,13 +75,26 @@ void home() {
     box(0, 0, W, H, 0x071618, 148);
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
+    for (int j : {0, 1})
+        for (int k : {0, 1}) {
+            int x = j ? 1339 : 100, y = k ? 817 : 112;
+            box(x - 4, y - 4, 9, 9, gold);
+            box(j ? x - 94 : x, y, 95, 2, gold);
+            box(x, k ? y - 54 : y, 2, 55, gold);
+        }
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
-    text(156, 221, "Э Й Р А В Е Л Ь     /     1.8     •     ЭПОХА ОТКРЫТИЙ", 16, dim);
+    text(156, 221,
+         tr("ЭЙРАВЕЛЬ     /     1.9     •     ВОЗРОЖДЕНИЕ КОРОЛЕВСТВ",
+            "EIRAVEL    /    1.9    •    KINGDOMS REBORN",
+            "EIRAVEL    /    1.9    •    ZNOVUZRODENIE KRÁĽOVSTIEV"),
+         16, dim);
     if (!started) {
-        button(720, 168, 263, 58, "Битва   •   2 000", [this] { exercise(false); }, true, 19);
-        button(994, 168, 287, 58, "Осада   •   2 000", [this] { exercise(true); }, false, 19);
+        button(720, 168, 263, 58, "Битва   •   5 000", [this] { exercise(false); }, true, 19);
+        button(994, 168, 287, 58, "Осада   •   5 000", [this] { exercise(true); }, false, 19);
         text(1001, 237, "Учения без сохранения кампании", 14, dim, 1);
     }
+    button(155, 483, 433, 46, tr("Настройки   F2", "Settings   F2", "Nastavenia   F2"),
+           [this] { settings19 = true; });
     box(155, 268, 1130, 1, line);
     box(646, 300, 1, 461, line);
     if (started) {
@@ -99,7 +112,7 @@ void home() {
     if (!started)
         button(155, 421, 433, 57, "Морской бой   •   3D", [this] { sampleSea(); }, false, 20);
     if (started && !game.finished)
-        button(155, 468, 433, 59, "Продолжить", [this] { menu = false; }, true, 22);
+        button(155, 414, 433, 57, "Продолжить", [this] { menu = false; }, true, 22);
     button(
         155, 546, 433, 59, "Новая кампания",
         [this] {
@@ -130,7 +143,9 @@ void home() {
     for (int i = 0; i < 4; i++) {
         int y = 371 + i * 91;
         box(693, y, 594, 79, mid);
-        text(710, y + 8, i ? ("ГЛАВА  0" + to_string(i)) : "АВТОСОХРАНЕНИЕ", 13, gold);
+        text(710, y + 8,
+             i ? (tr("ГЛАВА  0", "CHAPTER  0", "KAPITOLA  0") + to_string(i)) : "АВТОСОХРАНЕНИЕ",
+             13, gold);
         text(710, y + 36, titles[i].empty() ? "Пустой слот" : titles[i], 16, ink);
         if (i && started && !game.finished)
             button(

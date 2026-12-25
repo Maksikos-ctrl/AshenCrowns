@@ -1,0 +1,82 @@
+Дорога|Road|Cesta
+Изба|Cottage|Chalupa
+Доходный дом|Tenement|Nájomný dom
+Усадьба|Manor|Kaštieľ
+Двор охотника|Hunter's house|Dom lovca
+Дом рыбака|Fisher's hut|Dom rybára
+Жилой терем|Tower house|Vežový dom
+Свечной двор|Chandler|Sviečkareň
+Пекарня|Bakery|Pekáreň
+Ткацкая лавка|Weaver|Tkáčska dielňa
+Мясная лавка|Butcher|Mäsiarstvo
+Постоялый двор|Inn|Hostinec
+Дом купца|Guildhouse|Dom kupca
+Литейная|Foundry|Zlievareň
+Кузница|Smithy|Kováčstvo
+Плотницкая|Carpenter|Tesárstvo
+Красильня|Dyer|Farbiareň
+Пивоварня|Brewery|Pivovar
+Гончарная|Pottery|Hrnčiarstvo
+Амбар|Barn|Stodola
+Зернохранилище|Granary|Sýpka
+Сеновал|Hayloft|Senník
+Маслобойня|Oil press|Lisovňa
+Сыроварня|Dairy|Syráreň
+Силосная башня|Silo|Silo
+Богадельня|Almshouse|Chudobinec
+Лазарет|Infirmary|Lazaret
+Часовня|Chapel|Kaplnka
+Бани|Baths|Kúpele
+Дом собраний|Assembly|Snemovňa
+Ратуша|Town hall|Radnica
+Школа|School|Škola
+Архив|Archive|Archív
+Библиотека|Library|Knižnica
+Мастерская карт|Cartographer|Kartograf
+Академия|Academy|Akadémia
+Обсерватория|Observatory|Hvezdáreň
+Казармы|Barracks|Kasárne
+Арсенал|Arsenal|Arzenál
+Оружейная|Armoury|Zbrojnica
+Караульная|Guardhouse|Strážnica
+Форт|Fort|Pevnosť
+Дозорная башня|Watchtower|Strážna veža
+Ветряная мельница|Windmill|Veterný mlyn
+Пороховая мельница|Powder mill|Prachový mlyn
+Пепельные короны|Ashen Crowns|Popolavé koruny
+Новая кампания|New campaign|Nová kampaň
+Продолжить|Continue|Pokračovať
+Выйти из игры|Quit|Ukončiť
+Сохранения|Saved games|Uložené hry
+Загрузить|Load|Načítať
+Пустой слот|Empty slot|Prázdna pozícia
+Музыка и звук|Music and audio|Hudba a zvuk
+Настроить звук|Set up audio|Nastaviť zvuk
+Записать|Save|Uložiť
+Атлас 3D|Gallery|Galéria
+Перебросить навыки|Reroll skills|Zmeniť schopnosti
+Битва   •   5 000|Battle   •   5 000|Bitka   •   5 000
+Осада   •   5 000|Siege   •   5 000|Obliehanie   •   5 000
+Учения без сохранения кампании|Practice without campaign saves|Cvičenie bez uloženia kampane
+Морской бой   •   3D|Naval battle   •   3D|Námorná bitka   •   3D
+Пауза|Pause|Pauza
+Дипломатия|Diplomacy|Diplomacia
+Дома|Houses|Rody
+КАЗНА|TREASURY|POKLADNICA
+Торговля|Trade|Obchod
+Владения|Realms|Územia
+Местность|Terrain|Terén
+Армия и набор|Army|Vojsko
+Обоз|Supply|Zásoby
+Меню  Esc|Menu  Esc|Menu  Esc
+Население|Population|Obyvateľstvo
+Сбор в месяц|Monthly taxes|Mesačná daň
+Автосохранение первого числа каждого месяца|Autosave on the first of every month|Uloženie prvý deň každého mesiaca
+АВТОСОХРАНЕНИЕ|AUTOSAVE|AUTOMATICKÁ POZÍCIA
+Назад|Back|Späť
+Закрыть|Close|Zavrieť
+Наука|Research|Výskum
+Экспедиции|Expeditions|Výpravy
+Города|Cities|Mestá
+Чудеса|Wonders|Divy
+Путь героя|Hero|Hrdina

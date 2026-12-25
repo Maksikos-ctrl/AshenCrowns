@@ -78,6 +78,7 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
     double bob = .043 * abs(step) + .012 * sin(t * 3), lift = pose.horse ? .69 : 0;
     double hit = pose.cool > 0 ? sin(min(1., pose.cool / .54) * 3.14159) : 0;
     C leather = 0x613720, iron = 0xa3b4be, brass = 0xfed07a, skin = 0xe7a977;
+    skin = (cape & 3) == 2 ? 0xb97a54 : (cape & 3) == 1 ? 0xd8906b : skin;
     if (pose.struck > 0)
         cape = 0xf8583c;
     // Cast the moving silhouette along the sun's azimuth.
@@ -98,6 +99,12 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
         for (int k : {-1, 1}) {
             linkBone(point(.12 * k, 2, .92), point(.17 * k, 2.24, 1), .057, leather);
             for (int j : {-1, 1}) {
+                if (j == 1) {
+                    linkBone(point(.17 * k, 1.88, 1.05), point(.17 * k, 1.94, 1.11), .037,
+                             0x251919);
+                    linkBone(point(.18 * k, 1.68, 1.33), point(.235 * k, 1.44, .42), .023, brass);
+                    linkBone(point(.36 * k, 1.09, -.45), point(.37 * k, .85, .29), .093, cape);
+                }
                 double swing = k * j * step;
                 V hip = point(.24 * k, 1.05, .59 * j),
                   knee = point(.24 * k, .56 + .14 * abs(step), .59 * j + .21 * swing + .09);
@@ -114,6 +121,15 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
                  a.z - left * s + len * sin(angle) * c};
     };
     V hips = point(0, hipY, 0), neck = point(0, shoulderY + .09, .045 + .07 * hit);
+    for (int k : {-1, 1}) {
+        linkBone(point(k * .18, shoulderY, 0), point(k * .35, shoulderY - .12, .015), .124,
+                 worn & 256 ? brass : leather);
+        linkBone(point(k * .121, shoulderY + .29, .176), point(k * .064, shoulderY + .29, .19),
+                 .019, 0x33231e);
+    }
+    if (worn & 128)
+        linkBone(point(0, shoulderY + .49, 0), point(0, shoulderY + .62, -.23 + .065 * sin(t * 4)),
+                 .075, cape);
     linkBone(hips, neck, .251, worn & 256 ? iron : tint(cape, .9), .164);
     linkBone(hips, point(0, hipY + .11, 0), .268, leather, .19);
     linkBone(neck, point(0, shoulderY + .43, .05), .162, skin, .158);

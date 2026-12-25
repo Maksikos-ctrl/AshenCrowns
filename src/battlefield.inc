@@ -62,9 +62,7 @@ void distant(V p, int side, int type, int dir, double phase, C cloth, bool activ
         if (oceanGL.drawing) {
             if (a <= 0 || b <= 0)
                 return;
-            double x = cx, y = cy, z = p.z + offset;
-            triangle({x, y, z}, {x + a, y, z}, {x + a, y + b, z}, color);
-            triangle({x, y, z}, {x + a, y + b, z}, {x, y + b, z}, color);
+            oceanGL.stamp(cx,cy,p.z+offset,a,b,color);
             return;
         }
         int l = max(0, cx), hi = min(width, cx + a);

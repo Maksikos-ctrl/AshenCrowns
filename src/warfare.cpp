@@ -208,6 +208,11 @@ void Campaign::siegeTick(World& w) {
         }
     }
     breach += atlas.nation[a].guns * 4;
+    if (attack != 1 && s.watch % 3 == 0 && s.wall > 0) {
+        int guns = atlas.nation[a].guns;
+        breach += guns * (defense == 1 ? 2 : 5);
+        b.spirit[d] = max(0, b.spirit[d] - guns * 2);
+    }
     s.wall = max(0, s.wall - breach);
     if (attack == 2)
         s.ladders += defense == 1 ? 12 : 21;

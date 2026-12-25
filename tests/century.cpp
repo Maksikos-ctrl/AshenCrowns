@@ -37,6 +37,12 @@ int main(int argc, char** argv) {
     long long peak = 0, cities = 0, active = 0;
     auto begin = chrono::steady_clock::now();
     while (w.year < 847 + years || w.month < 5 || (w.month == 5 && w.day < 12)) {
+        if (g.finished) {
+            check(!w.states[g.player].capital || g.count(w, g.player) == 60);
+            cout << "Campaign concluded after days=" << w.elapsed
+                 << " capital=" << w.states[g.player].capital << endl;
+            return argc > 5 ? 0 : 2;
+        }
         int d = w.elapsed;
         g.day(w);
         check(d + 1 == w.elapsed);
@@ -177,6 +183,8 @@ int main(int argc, char** argv) {
     for (auto& f : w.states)
         if (f.capital)
             budget += f.gold;
+    cout << "frontier=" << g.domain.battles << endl;
+    check(g.domain.valid());
     cout << "progress years=" << years << " population=" << total << " treasury=" << budget
          << " surveys=" << g.atlas.surveys << " colonies=" << g.atlas.colonies
          << " migrants=" << g.atlas.migrants << " wonders="

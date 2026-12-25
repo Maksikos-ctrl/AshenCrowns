@@ -1,0 +1,23 @@
+SDL window 1920 x 1080
+SDL window 2560 x 1440
+SDL window 3840 x 2160
+1 VmRSS:	   35168 kB
+2 VmRSS:	   35428 kB
+3 VmRSS:	   35428 kB
+4 VmRSS:	   35436 kB
+5 VmRSS:	   35436 kB
+6 VmRSS:	   35444 kB
+7 VmRSS:	   35444 kB
+8 VmRSS:	   35444 kB
+9 VmRSS:	   35444 kB
+10 VmRSS:	   35444 kB
+11 VmRSS:	   35444 kB
+12 VmRSS:	   35444 kB
+13 VmRSS:	   35444 kB
+14 VmRSS:	   35444 kB
+15 VmRSS:	   35448 kB
+16 VmRSS:	   35448 kB
+17 VmRSS:	   35448 kB
+18 VmRSS:	   35448 kB
+19 VmRSS:	   35448 kB
+20 VmRSS:	   35448 kB

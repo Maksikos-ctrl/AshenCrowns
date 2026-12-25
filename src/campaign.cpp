@@ -232,6 +232,7 @@ void Campaign::day(World& w) {
     w.tick();
     heroDay(w);
     progress(w);
+    frontier(w);
     workSites(w);
     daily(w);
     politics(w);

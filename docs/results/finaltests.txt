@@ -1,0 +1,61 @@
+Test project /tmp/b19
+      Start  2: interface
+      Start 25: full_velmar
+      Start 27: full_durn
+ 1/28 Test #25: full_velmar ......................   Passed    4.98 sec
+      Start 22: discovery_long
+ 2/28 Test #27: full_durn ........................   Passed    5.24 sec
+      Start 24: long_velmar
+ 3/28 Test #24: long_velmar ......................   Passed    2.46 sec
+      Start  7: dynasty
+ 4/28 Test  #2: interface ........................   Passed    7.81 sec
+      Start 14: century
+ 5/28 Test #14: century ..........................   Passed    1.57 sec
+      Start 17: century_durn
+ 6/28 Test  #7: dynasty ..........................   Passed    1.78 sec
+      Start 20: century_rider
+ 7/28 Test #22: discovery_long ...................   Passed    4.75 sec
+      Start 16: century_velmar
+ 8/28 Test #17: century_durn .....................   Passed    1.30 sec
+      Start 26: long_durn
+ 9/28 Test #20: century_rider ....................   Passed    1.41 sec
+      Start 10: sound
+10/28 Test #16: century_velmar ...................   Passed    1.60 sec
+      Start 15: commerce
+11/28 Test #15: commerce .........................   Passed    0.08 sec
+      Start  5: realms
+12/28 Test  #5: realms ...........................   Passed    0.16 sec
+      Start 21: hero
+13/28 Test #10: sound ............................   Passed    0.74 sec
+      Start  9: warfare
+14/28 Test #21: hero .............................   Passed    0.14 sec
+      Start 18: sea
+15/28 Test  #9: warfare ..........................   Passed    0.11 sec
+      Start 23: discovery
+16/28 Test #18: sea ..............................   Passed    0.10 sec
+      Start 13: command
+17/28 Test #26: long_durn ........................   Passed    1.15 sec
+      Start 28: reborn
+18/28 Test #23: discovery ........................   Passed    0.11 sec
+      Start 19: faith
+19/28 Test #13: command ..........................   Passed    0.10 sec
+      Start  4: towns
+20/28 Test #28: reborn ...........................   Passed    0.10 sec
+      Start 12: blood
+21/28 Test #19: faith ............................   Passed    0.07 sec
+      Start  3: campaign
+22/28 Test  #3: campaign .........................   Passed    0.03 sec
+      Start  8: borough
+23/28 Test  #4: towns ............................   Passed    0.05 sec
+      Start  6: march
+24/28 Test #12: blood ............................   Passed    0.06 sec
+      Start 11: living
+25/28 Test  #8: borough ..........................   Passed    0.03 sec
+      Start  1: economy
+26/28 Test  #1: economy ..........................   Passed    0.01 sec
+27/28 Test  #6: march ............................   Passed    0.03 sec
+28/28 Test #11: living ...........................   Passed    0.03 sec
+
+100% tests passed out of 28
+
+Total Test time (real) =  12.02 sec

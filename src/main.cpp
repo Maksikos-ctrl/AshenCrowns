@@ -12,12 +12,13 @@
 #include <functional>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <stb_truetype.h>
 using namespace std;
 using C = uint32_t;
 constexpr int W = 1440, H = 930, M = 1080, N = 792, T = 82;
-constexpr C bg = 0x172326, mid = 0x253537, gold = 0xecc17b, ink = 0xf6ecd6, dim = 0xb3bdb5,
-            green = 0x9bd3a5, line = 0x51605a;
+constexpr C bg = 0x10212b, mid = 0x213a45, gold = 0xf3c479, ink = 0xf6ecd6, dim = 0xb3bdb5,
+            green = 0x9bd3a5, line = 0x465d61;
 SDL_Renderer* r;
 void pen(C c, int a = 255) {
     SDL_SetRenderDrawColor(r, c >> 16, c >> 8, c, a);
@@ -105,6 +106,7 @@ struct UI {
     };
     vector<Button> buttons;
     UI(unsigned s) : w(s), seed(s) {
+        read19();
         if (!atlas)
             throw runtime_error(SDL_GetError());
         for (auto& p : w.lands)
@@ -118,6 +120,11 @@ struct UI {
         SDL_DestroyTexture(atlas);
     }
     void text(int x, int y, string s, int size = 18, C c = ink, int align = 0, bool title = false) {
+        if (lang) {
+            auto it = words19.find(s);
+            if (it != words19.end())
+                s = it->second[lang];
+        }
         auto& f = title ? serif : sans;
         vector<Font::Glyph*> chars;
         int width = 0;
@@ -151,6 +158,8 @@ struct UI {
         buttons.push_back({d, fn});
         box(x, y, width, h, active ? (over ? 0xffdb94 : gold) : (over ? 0x415858 : mid));
         box(x, y, width, h, active ? gold : line, 255, true);
+        if (active || over)
+            box(x + 1, y + h - 3, width - 2, 2, active ? 0xbd8038 : gold);
         text(x + width / 2, y + (h - size) / 2 - 2, label, size, active ? bg : ink, 1);
     }
     int region(int x, int y) {
@@ -374,6 +383,7 @@ struct UI {
 #include "synod.inc"
 #include "expedition.inc"
 #include "hero_ui.inc"
+#include "reborn_ui.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -508,6 +518,13 @@ struct UI {
         }
     }
     void update(double dt) {
+        if (settings19)
+            return;
+        if (!menu && (panel == 28 || panel == 29)) {
+            moment += dt;
+            step19(dt);
+            return;
+        }
         if (menu) {
             if (gallery) {
                 moment += dt;
@@ -845,6 +862,14 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if (settings19) {
+            controls19();
+            return;
+        }
+        if (!menu && (panel == 28 || panel == 29)) {
+            boardView19();
+            return;
+        }
         if (menu) {
             if (dirty)
                 bake();
@@ -905,6 +930,14 @@ struct UI {
             return;
         }
         mapview();
+        if (!modal()) {
+            button(
+                21, 101, 156, 41, tr("Мир", "World", "Svet") + "   " + hot19(1),
+                [this] { board19(true); }, true, 17);
+            button(
+                184, 101, 208, 41, tr("Строительство", "Build", "Výstavba") + "   " + hot19(0),
+                [this] { board19(false); }, false, 17);
+        }
         auto& f = w.states[player];
         auto& p = w.lands.at(sel - 1);
         auto& own = w.states[p.owner];
@@ -939,10 +972,13 @@ struct UI {
             [this] { timer.paused = !timer.paused; }, timer.paused, 18);
         box(M, T, 1, N, line);
         box(1108, 116, 7, 55, own.color);
-        button(1204, 94, 101, 35, game.road.captive ? "Плен  R" : "Герой  R",
+        button(1204, 94, 101, 35,
+               game.road.captive ? "Плен  R" : tr("Герой ", "Hero ", "Hrdina ") + hot19(6),
                [this] { takeRoad(); });
-        button(1311, 94, 100, 35, "Вера   F", [this] { faithDoor(); });
-        button(1108, 94, 90, 35, "Эпохи U", [this] { chartDoor(); }, true, 15);
+        button(1311, 94, 100, 35, tr("Вера   F", "Faith  F", "Viera  F"), [this] { faithDoor(); });
+        button(
+            1108, 94, 90, 35, tr("Эпохи ", "Ages ", "Vek ") + hot19(2), [this] { chartDoor(); },
+            true, 15);
         text(1128, 134, p.name, 26, ink, 0, true);
         button(
             1108, 182, 303, 41, "Городок  •  " + game.towns[sel - 1].name, [this] { openPanel(1); },
@@ -988,10 +1024,14 @@ struct UI {
         button(386, 888, 82, 31, to_string(int(zoom * 100)) + "%", [this] { reset(); });
         button(473, 888, 40, 31, "+", [this] { magnify(1.25, 540, 396); });
         button(
-            529, 888, 148, 31, game.bloodline.wars[player].rival < 0 ? "Двор 3D   C" : "Мятеж   C",
+            529, 888, 148, 31,
+            game.bloodline.wars[player].rival < 0
+                ? tr("Двор 3D   ", "Court   ", "Dvor   ") + hot19(5)
+                : "Мятеж   C",
             [this] { palaceDoor(); }, game.bloodline.wars[player].rival >= 0);
         button(684, 888, 118, 31, "Торговля", [this] { marketDoor(); }, true);
-        button(811, 888, 100, 31, "Флот  N", [this] { seaDoor(); });
+        button(811, 888, 100, 31, tr("Флот  ", "Fleet  ", "Flotila ") + hot19(3),
+               [this] { seaDoor(); });
         text(945, 892, timer.paused ? "Пауза" : "×" + to_string(1 << (timer.speed - 1)), 14, gold,
              1);
         for (int i = 1; i <= 5; i++)
@@ -1096,6 +1136,12 @@ struct UI {
                 fn();
                 return;
             }
+        if (settings19)
+            return;
+        if (!menu && (panel == 28 || panel == 29)) {
+            point19(x, y);
+            return;
+        }
         if (!menu && panel == 17 && x < 1020 && y >= 90 && y < 754) {
             selectLot(Field::lotAt(x, y, yaw));
             return;
@@ -1115,6 +1161,8 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if (input19(e))
+            return;
         if (!menu && game.road.mode != quest::Map && e.type != SDL_QUIT) {
             roadEvent(e);
             return;
@@ -1470,7 +1518,7 @@ void test_ui(UI& u) {
     u.click(969, 240);
     u.frame();
     require(u.music.level[0] == 70);
-    u.click(900, 598);
+    u.click(810, 598);
     u.frame();
     require(u.music.track == Music::Banners);
     snap("audio.bmp");
@@ -2024,7 +2072,7 @@ void test_ui(UI& u) {
     u.click(805, 191);
     require(u.drill && u.halt && u.game.b.land && !u.game.clash.siege);
     u.frame();
-    require(u.field.drawn.units == 2000);
+    require(u.field.drawn.units == 5000);
     snap("mass.bmp");
     auto flag = u.field.flags[0][1];
     require(u.pointOrder(flag.x, flag.y, false) && u.game.clash.selected == 1);
@@ -2240,6 +2288,73 @@ void test_ui(UI& u) {
     }
     act(1270, 115);
     snap("camp.bmp");
+    u.start(0);
+    u.settings19 = true;
+    u.lang = 2;
+    SDL_Event remap{};
+    remap.type = SDL_KEYDOWN;
+    remap.key.keysym.sym = SDLK_x;
+    u.bind = 0;
+    u.event(remap);
+    require(u.key19[0] == SDLK_x);
+    u.key19[0] = SDLK_b;
+    u.frame();
+    snap("settings.bmp");
+    u.settings19 = false;
+    u.lang = 1;
+    u.board19(true);
+    u.frame();
+    snap("global.bmp");
+    for (int id = 0; id < 240; id++) {
+        auto p = u.field.marks[id];
+        require(p.z > 0);
+        if (p.x * 1.5 < 1080 && p.y * 1.5 > 86 && p.y * 1.5 < 850) {
+            u.point19(int(p.x * 1.5), int(p.y * 1.5));
+            require(u.zone19 == id);
+        }
+    }
+    u.lang = 0;
+    u.board19(false);
+    u.frame();
+    snap("plan.bmp");
+    auto plot = u.field.marks[15];
+    u.point19(int(plot.x * 1.5), int(plot.y * 1.5));
+    require(u.tile19 == 15);
+    u.click(1200, 714);
+    u.frame();
+    require(u.game.domain.towns[u.zone19].lots[15].kind == 1);
+    u.click(1170, 251);
+    u.frame();
+    u.tile19 = 14;
+    u.click(1200, 715);
+    u.frame();
+    require(u.game.domain.towns[u.zone19].lots[14].kind == 2);
+    u.clock19 = 20.6;
+    u.frame();
+    snap("evening.bmp");
+    u.clock19 = 12;
+    u.click(1200, 784);
+    u.frame();
+    require(u.view19 == 1);
+    snap("avenue.bmp");
+    u.walker19.z = -12;
+    u.walker19.x = -1.38;
+    u.enter19();
+    require(u.room19 >= 0);
+    u.frame();
+    snap("workshop.bmp");
+    vector<C> seen19(W * H);
+    require(!SDL_RenderReadPixels(r, nullptr, SDL_PIXELFORMAT_ARGB8888, seen19.data(), W * 4));
+    int edges19 = 0;
+    for (int y = 180; y < 670; y += 4)
+        for (int x = 373; x < 1066; x += 4)
+            edges19 += seen19[y * W + x] != seen19[y * W + x + 4];
+    require(edges19 > 250);
+    u.back19();
+    require(u.room19 == -1);
+    u.back19();
+    u.back19();
+    require(!u.panel);
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
@@ -2270,6 +2385,15 @@ void measure(UI& u) {
     };
     u.start(0);
     profile("strategy");
+    u.board19(true);
+    profile("world240");
+    u.board19(false);
+    profile("district");
+    u.view19 = 1;
+    u.walker19 = {};
+    profile("walk19");
+    u.view19 = 0;
+    u.panel = 0;
     u.chartDoor();
     u.desk = 1;
     profile("discovery");
@@ -2359,7 +2483,7 @@ void measure(UI& u) {
             u.frame();
             SDL_RenderPresent(r);
             double ms = now() - begin;
-            require(u.field.drawn.units == 2000);
+            require(u.field.drawn.units == 5000);
             if (i >= 0) {
                 frames.push_back(ms);
                 visible += u.field.drawn.visible;
@@ -2378,7 +2502,7 @@ void measure(UI& u) {
             require(!g.b.land);
             checksum += g.staff.last.rounds;
         }
-        cout << (siege ? "siege" : "field") << " units=2000 visible=" << visible / 150.
+        cout << (siege ? "siege" : "field") << " units=5000 visible=" << visible / 150.
              << " fps=" << 1000 / mean << " avg_ms=" << mean << " median_ms=" << frames[75]
              << " p95_ms=" << frames[142] << " simulation_ms=" << sim / 500
              << " rounds=" << checksum / 500. << endl;
@@ -2404,7 +2528,7 @@ void measure(UI& u) {
     }
     sort(frames.begin(), frames.end());
     require(peak > 0 && u.game.b.step > 0);
-    cout << "advance start=2000 end=" << u.field.drawn.units << " peak_full=" << peak
+    cout << "advance start=5000 end=" << u.field.drawn.units << " peak_full=" << peak
          << " fps=" << 180000 / total << " avg_ms=" << total / 180 << " median_ms=" << frames[90]
          << " p95_ms=" << frames[170] << endl;
 }
@@ -2434,30 +2558,12 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        int glDriver = -1;
-        if (gl)
-            for (int j = 0; j < SDL_GetNumRenderDrivers(); ++j) {
-                SDL_RendererInfo inf{};
-                if (SDL_GetRenderDriverInfo(j, &inf) == 0 && string(inf.name) == "opengl")
-                    glDriver = j;
-            }
-        if (glDriver >= 0)
-            SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
         auto win = SDL_CreateWindow(
-            "Пепельные короны 1.8  •  Эпоха открытий", SDL_WINDOWPOS_CENTERED,
+            "Пепельные короны 1.9  •  Возрождение королевств", SDL_WINDOWPOS_CENTERED,
             SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
             test ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
             throw runtime_error(SDL_GetError());
-        if (glDriver >= 0) {
-            r = SDL_CreateRenderer(win, glDriver, SDL_RENDERER_ACCELERATED);
-            if (r && !oceanGL.init()) {
-                SDL_DestroyRenderer(r);
-                r = nullptr;
-            }
-        }
-        if (gl)
-            cerr << (oceanGL.available ? "OpenGL land + sea" : "SDL fallback") << endl;
         if (!r)
             r = SDL_CreateRenderer(win, -1,
                                    test ? SDL_RENDERER_SOFTWARE
@@ -2467,12 +2573,16 @@ int main(int argc, char** argv) {
         if (!r)
             throw runtime_error(SDL_GetError());
         SDL_RenderSetLogicalSize(r, W, H);
+        if (gl)
+            cerr << (oceanGL.init() ? "OpenGL Core" : "SDL fallback") << endl;
         SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
         {
-            UI u(test ? 847 : seed);
+            auto app = std::make_unique<UI>(test ? 847 : seed);
+            auto& u = *app;
             u.music.open(!test);
             u.testing = test;
             u.graphics(false);
+            u.preferences19(false);
             u.slots();
             if (benchmark)
                 measure(u);
@@ -2494,6 +2604,7 @@ int main(int argc, char** argv) {
                 }
             }
         }
+        oceanGL.shutdown();
         SDL_DestroyRenderer(r);
         SDL_DestroyWindow(win);
         SDL_Quit();

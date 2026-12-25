@@ -1,4 +1,5 @@
 #pragma once
+#include "reborn.hpp"
 #include "world.hpp"
 #include "discovery.hpp"
 #include "borough.hpp"
@@ -110,6 +111,11 @@ struct Lineage {
 };
 struct Campaign {
     age::Atlas atlas;
+    crown::Domain domain;
+    bool buildLot(World&,int,int,int);
+    bool sortie(World&,int,int);
+    bool levyAbroad(World&,int);
+    void frontier(World&);
     std::vector<age::Tech> tree;
     std::vector<std::string> names18, nations18, wonders18, jobs18;
     void initAtlas();

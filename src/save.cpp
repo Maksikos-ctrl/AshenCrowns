@@ -6,6 +6,12 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace crown {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Lot, kind, ready)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(District, lots)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Regiment, men, target, due, peace, wins)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Domain, towns, armies, battles)
+} // namespace crown
 namespace age {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Nation, era, focus, points, plan, voyage, due, project, site,
                                    months, rifles, guns, funded, returns, invested, aboard, known,
@@ -121,7 +127,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 17},
+    J data = {{"version", 18},
+              {"domain", g.domain},
               {"discovery", g.atlas},
               {"adventure", g.road},
               {"faith", g.church},
@@ -156,7 +163,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
             (old["version"] == 5 || old["version"] == 6 || old["version"] == 7 ||
              old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
-             old["version"] == 14 || old["version"] == 15 || old["version"] == 16)) {
+             old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
+             old["version"] == 17)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -184,7 +192,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
-          data.at("version") == 17);
+          data.at("version") == 17 || data.at("version") == 18);
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
     World world(key);
@@ -473,7 +481,11 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
     } else
         temp.initFaith(world);
     temp.initAtlas();
-    if (data.at("version") == 17) {
+    if (data.at("version") >= 18) {
+        data.at("domain").get_to(temp.domain);
+        check(temp.domain.valid());
+    }
+    if (data.at("version") >= 17) {
         data.at("discovery").get_to(temp.atlas);
         check(temp.validAtlas());
     }

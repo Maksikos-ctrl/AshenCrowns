@@ -445,7 +445,7 @@ void Campaign::formation(int a, int j, vector<quest::Fighter>& group) const {
     int cols = clamp(int(ceil(sqrt(n) * (shape == tactics::Box    ? 1
                                          : shape == tactics::Line ? 1.39
                                                                   : 1.13))),
-                     3, 24);
+                     3, 34);
     if (f.streets)
         cols = min(cols, max(4, int(f.width) - 5));
     int k = 0;
@@ -457,6 +457,10 @@ void Campaign::formation(int a, int j, vector<quest::Fighter>& group) const {
             double dx = (row * (shape == tactics::Shields ? .83 : 1.08) +
                          (shape == tactics::Wedge ? abs(file) * .83 : 0));
             double xx = x - dir * dx, zz = z + file * d;
+            if (n > 500) {
+                zz = z + file * min(d, (f.width - 1.) / cols);
+                xx = x - dir * dx * .84;
+            }
             if (f.streets) {
                 // Houses bound three parallel roads. Funnel the rear ranks through the
                 // gate.

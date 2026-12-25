@@ -19,8 +19,8 @@ int main(int argc, char** argv) {
     g.near[8][9] = g.near[9][8] = true;
     CHECK(g.declare(w, 1));
     for (int a : {0, 1}) {
-        g.troops[a] = 1000;
-        g.ops.army[a].men = {100, 320, 240, 200, 140};
+        g.troops[a] = 2500;
+        g.ops.army[a].men = {250, 800, 600, 500, 350};
         g.sync(a);
     }
     CHECK(!g.hire(w, g.ops.army[0].pos, 0));
@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
     auto siege = g;
     auto sw = w;
     CHECK(g.invade(w, 0, 9));
-    CHECK(!g.clash.siege && g.b.men[0] + g.b.men[1] == 2000);
+    CHECK(!g.clash.siege && g.b.men[0] + g.b.men[1] == 5000);
     CHECK(!g.appointGeneral(w, 0, 0));
     int forests = 0, hills = 0;
     for (int z = -32; z < 33; z++)
@@ -95,14 +95,14 @@ int main(int argc, char** argv) {
     int h = loss.staff.commander[1];
     CHECK(h >= 0);
     loss.finish(lw, 1);
-    CHECK(loss.staff.officers[4].jailer == 1 && loss.staff.cells[1][0] == 250);
+    CHECK(loss.staff.officers[4].jailer == 1 && loss.staff.cells[1][0] == 625);
     CHECK(loss.staff.officers[h].title() == "Знаменосец" && loss.staff.officers[h].xp == 32);
     CHECK(!loss.appointGeneral(lw, 0, 4));
     lw.states[0].gold = 0;
     CHECK(!loss.ransom(lw, 0, 1, 4));
     lw.states[0].gold = 1000;
     CHECK(loss.ransom(lw, 0, 1, 4) && loss.ransom(lw, 0, 1));
-    CHECK(loss.staff.cells[1][0] == 230 && loss.troops[0] == 20 && lw.states[0].gold == 860);
+    CHECK(loss.staff.cells[1][0] == 605 && loss.troops[0] == 20 && lw.states[0].gold == 860);
     CHECK(loss.appointGeneral(lw, 0, 4));
     siege.palisades[8] = true;
     siege.towns[8].stock[0] = 64;
@@ -132,5 +132,5 @@ int main(int argc, char** argv) {
     CHECK(filesystem::file_size("case11.json.v11") == filesystem::file_size(argv[1]));
     g2.resolve(w2);
     CHECK(!g2.b.land && g2.staff.last.land);
-    cout << "Command, 2000 soldiers, siege engines, captives and v11 migration OK\n";
+    cout << "Command, 5000 soldiers, siege engines, captives and v11 migration OK\n";
 }

@@ -3,7 +3,7 @@
 #include <vector>
 #include <string>
 namespace tactics {
-constexpr int limit = 1000;
+constexpr int limit = 2500;
 enum Shape { Line, Wedge, Box, Shields };
 enum Mode { Advance, March, Hold, Pursue, Withdraw };
 enum Machine { Ram, Trebuchet, Catapult, Tower };

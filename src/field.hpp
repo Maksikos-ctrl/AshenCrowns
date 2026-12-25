@@ -4,7 +4,7 @@
 struct Field {
     static constexpr int width = 960, height = 620;
     struct V {
-        double x, y, z;
+        double x, y, z, u = 0, v = 0;
     };
     vector<C> pixels = vector<C>(width * height);
     vector<float> depth = vector<float>(width * height);
@@ -39,7 +39,8 @@ struct Field {
         double d = dist + forward * z - up * a.y;
         if (d < .15)
             return {0, 0, -1};
-        return {480 + 790 * x / d, 320 - 790 * (up * z + forward * a.y) / d, 1 / d};
+        return {480 + 790 * x / d, 320 - 790 * (up * z + forward * a.y) / d, 1 / d,
+                (a.x + a.z + focusX + focusZ) / d, (a.y + focusHeight) / d};
     }
     void triangle(V a, V b, V c, C color) {
         if (min({a.z, b.z, c.z}) <= 0)
@@ -160,6 +161,7 @@ struct Field {
 #include "siege.inc"
 #include "avatar.inc"
 #include "monuments.inc"
+#include "district.inc"
 #include "walk.inc"
 #include "battlefield.inc"
 #include "waterfront.inc"

@@ -1,0 +1,18 @@
+GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 / llvmpipe (LLVM 19.1.7, 256 bits)
+OpenGL Core
+strategy fps=93.1841 avg_ms=10.7314 p95_ms=18.7293
+world240 fps=40.7996 avg_ms=24.5101 p95_ms=57.0269
+district fps=31.563 avg_ms=31.6827 p95_ms=45.3803
+walk19 fps=36.6148 avg_ms=27.3113 p95_ms=29.7662
+discovery fps=52.3179 avg_ms=19.1139 p95_ms=24.4077
+town fps=36.9182 avg_ms=27.0869 p95_ms=40.8296
+hero fps=36.0551 avg_ms=27.7353 p95_ms=45.8134
+personal fps=17.6156 avg_ms=56.7677 p95_ms=69.5788
+cathedral fps=33.8019 avg_ms=29.5841 p95_ms=42.4746
+market fps=71.7165 avg_ms=13.9438 median_ms=10.8499 p95_ms=17.3817
+harbour fps=55.3767 avg_ms=18.0581 median_ms=16.6145 p95_ms=23.7777
+naval ships=12 fort=1 fps=61.677 avg_ms=16.2135 p95_ms=21.7566 hits=72
+field units=5000 visible=5000 fps=22.9326 avg_ms=43.6061 median_ms=41.1508 p95_ms=51.8464 simulation_ms=0.0202274 rounds=11
+siege units=5000 visible=5000 fps=24.1969 avg_ms=41.3276 median_ms=38.7566 p95_ms=59.9773 simulation_ms=0.017768 rounds=18
+advance start=5000 end=3970 peak_full=100 fps=19.6073 avg_ms=51.0014 median_ms=47.0617 p95_ms=67.2052
+rss_kib 247940

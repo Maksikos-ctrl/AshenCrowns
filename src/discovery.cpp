@@ -17,6 +17,7 @@ int Nation::next(int b) const {
 }
 void Campaign::initAtlas() {
     atlas = {};
+    domain.seed();
     for (int a = 0; a < 6; a++) {
         auto& n = atlas.nation[a];
         n.focus = n.plan = array<int, 6>{0, 2, 3, 1, 4, 5}[a];
