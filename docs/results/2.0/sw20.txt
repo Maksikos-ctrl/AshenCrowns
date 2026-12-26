@@ -1,0 +1,16 @@
+strategy fps=160.557 avg_ms=6.22832 p95_ms=8.30303
+world240 fps=55.6084 avg_ms=17.9829 p95_ms=25.137
+district fps=31.3004 avg_ms=31.9485 p95_ms=40.2125
+walk19 fps=36.7077 avg_ms=27.2422 p95_ms=37.4783
+discovery fps=53.9237 avg_ms=18.5447 p95_ms=32.0259
+town fps=32.1363 avg_ms=31.1175 p95_ms=45.9124
+hero fps=30.4143 avg_ms=32.8793 p95_ms=64.6851
+personal fps=18.848 avg_ms=53.0559 p95_ms=77.7446
+cathedral fps=44.9019 avg_ms=22.2707 p95_ms=38.6394
+market fps=105.954 avg_ms=9.43803 median_ms=7.25676 p95_ms=23.1863
+harbour fps=56.9971 avg_ms=17.5447 median_ms=14.5928 p95_ms=31.2831
+naval ships=12 fort=1 fps=47.2894 avg_ms=21.1464 p95_ms=36.3056 hits=72
+field units=5000 visible=5000 fps=29.6048 avg_ms=33.7783 median_ms=30.079 p95_ms=50.6274 simulation_ms=0.0386952 rounds=11
+siege units=5000 visible=5000 fps=56.2511 avg_ms=17.7774 median_ms=16.5526 p95_ms=28.5657 simulation_ms=0.0229983 rounds=18
+advance start=5000 end=3970 peak_full=100 fps=19.5502 avg_ms=51.1505 median_ms=30.9071 p95_ms=103.712
+rss_kib 75192

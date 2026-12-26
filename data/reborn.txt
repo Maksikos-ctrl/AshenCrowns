@@ -46,19 +46,19 @@
 Пепельные короны|Ashen Crowns|Popolavé koruny
 Новая кампания|New campaign|Nová kampaň
 Продолжить|Continue|Pokračovať
-Выйти из игры|Quit|Ukončiť
+Выйти из игры|Exit game|Ukončiť hru
 Сохранения|Saved games|Uložené hry
 Загрузить|Load|Načítať
 Пустой слот|Empty slot|Prázdna pozícia
-Музыка и звук|Music and audio|Hudba a zvuk
-Настроить звук|Set up audio|Nastaviť zvuk
+Музыка и звук|Music & sound|Hudba a zvuk
+Настроить звук|Audio settings|Nastavenia zvuku
 Записать|Save|Uložiť
 Атлас 3D|Gallery|Galéria
 Перебросить навыки|Reroll skills|Zmeniť schopnosti
 Битва   •   5 000|Battle   •   5 000|Bitka   •   5 000
 Осада   •   5 000|Siege   •   5 000|Obliehanie   •   5 000
 Учения без сохранения кампании|Practice without campaign saves|Cvičenie bez uloženia kampane
-Морской бой   •   3D|Naval battle   •   3D|Námorná bitka   •   3D
+Морской бой   •   3D|Naval drill   •   3D|Námorná bitka   •   3D
 Пауза|Pause|Pauza
 Дипломатия|Diplomacy|Diplomacia
 Дома|Houses|Rody
@@ -80,3 +80,44 @@
 Города|Cities|Mestá
 Чудеса|Wonders|Divy
 Путь героя|Hero|Hrdina
+Игра сохранена|Game saved|Hra uložená
+Королевство Арден|Kingdom of Arden|Kráľovstvo Arden
+Кланы Кархана|Karkhan Clans|Klany Karchanu
+Ярлы Скельда|Jarls of Skeld|Jarlovia Skeldu
+Лига Вельмара|Velmar League|Liga Velmaru
+Трон Солариса|Solaris Throne|Trón Solarisu
+Общины Дурна|Durn Commons|Obce Durnu
+Линия|Line|Línia
+Клин|Wedge|Klin
+Каре|Square|Štvorec
+Стена щитов|Shield wall|Hradba štítov
+Держать|Hold|Držať
+Вперёд|Advance|Vpred
+Отвести|Withdraw|Stiahnuť
+Весь фронт|All troops|Celé vojsko
+Автобой|Auto-resolve|Automatický boj
+РАССТАНОВКА|DEPLOYMENT|ROZOSTAVENIE
+Наступать|Attack|Zaútočiť
+Левый фланг|Left flank|Ľavé krídlo
+Правый фланг|Right flank|Pravé krídlo
+Центр|Centre|Stred
+В бой   G|Fight   G|Do boja   G
+Камера   V|Camera   V|Kamera   V
+Квартал|District|Štvrť
+Родословная|Family tree|Rodokmeň
+Совет и тайны|Council & secrets|Rada a tajomstvá
+В зал 3D|3D Hall|3D sieň
+Подписать мир|Sign peace|Podpísať mier
+Дальше|Next|Ďalej
+Строительство|Construction|Výstavba
+Верность|Loyalty|Vernosť
+Брак|Marriage|Sobáš
+Рынок|Market|Trh
+Вернуться|Return|Vrátiť sa
+Вступить в бой|Join battle|Do boja
+Объявить войну|Declare war|Vyhlásiť vojnu
+Война|War|Vojna
+Мир|Peace|Mier
+В казне|In treasury|V pokladnici
+Сохранить|Save|Uložiť
+Продолжить игру|Continue game|Pokračovať v hre

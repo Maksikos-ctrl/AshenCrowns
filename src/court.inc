@@ -1,5 +1,5 @@
 // Pixel portraits on a 48 by 48 canvas. All coordinates are local to the frame.
-void portrait(int id, int X, int Y, int size, int kin = -1) {
+void portrait(int id, int X, int Y, int size, int kin = -1, bool civilian = false) {
     if (kin >= 0 && kin < int(game.bloodline.people.size())) {
         field.cameo(game, w, kin, X, Y, size);
         return;
@@ -77,7 +77,7 @@ void portrait(int id, int X, int Y, int size, int kin = -1) {
         rect(14, 14, 9, 2, h);
         rect(26, 14, 7, 2, h);
     }
-    if (kin >= 0 && kin != game.line.throne[game.court[kin].realm]) {
+    if (civilian || (kin >= 0 && kin != game.line.throne[game.court[kin].realm])) {
         rect(12, 9, 24, 7, h);
         rect(15, 7, 18, 3, h);
         rect(11, 14, 7, 4, h);

@@ -43,7 +43,7 @@ void preferences19(bool save) {
     if (!(file >> a) || a < 0 || a > 2)
         return;
     for (auto& k : keys)
-        if (!(file >> k) || k < 'a' || k > 'z' || k == 'm')
+        if (!(file >> k) || k < 'a' || k > 'z' || k == 'm' || k == 'k')
             return;
     for (auto k : keys)
         if (count(keys.begin(), keys.end(), k) != 1)
@@ -302,7 +302,7 @@ bool input19(const SDL_Event& e) {
                 bind = -1;
             else
                 settings19 = false;
-        } else if (bind >= 0 && sym >= 'a' && sym <= 'z' && sym != 'm') {
+        } else if (bind >= 0 && sym >= 'a' && sym <= 'z' && sym != 'm' && sym != 'k') {
             auto it = find(key19.begin(), key19.end(), sym);
             if (it != key19.end())
                 swap(*it, key19[bind]);
@@ -387,6 +387,13 @@ void boardView19() {
             } else
                 text(835, 820, "WASD    /    Q E", 18, dim, 1);
         }
+        if (room19 < 0)
+            button(975, 24, 235, 43, tr("Улица заданий", "Quest street", "Ulica úloh"), [this] {
+                sel = zone19 + 1;
+                panel = 0;
+                view19 = 0;
+                takeRoad();
+            });
         button(1225, 24, 185, 43, tr("Назад", "Back", "Späť") + "   Esc", [this] { back19(); });
         text(24, 888,
              tr("WASD   движение    Q / E   поворот    H   конь    F   дверь",
@@ -588,24 +595,11 @@ void boardView19() {
                                clamp(float(field.marks[tile19].x / 480 - 1), -.94f, .94f));
             },
             true, 18);
-        button(1110, 763, 305, 47, tr("Прогулка", "Walk the streets", "Prechádzka"), [this] {
-            if (game.road.captive || game.road.fallen || game.atlas.destination >= 0 ||
-                game.atlas.nation[player].aboard) {
-                news19 = tr("Герой недоступен", "Hero unavailable", "Hrdina chýba");
-                return;
-            }
-            if (game.road.place != zone19) {
-                if (!game.adventure(w, quest::Visit, zone19)) {
-                    news19 = tr("Поездка недоступна", "Cannot travel", "Cesta nie je možná");
-                    return;
-                }
-                game.adventure(w, quest::Leave);
-            }
-            walker19 = {};
-            walker19.z = -14;
-            room19 = -1;
-            view19 = 1;
-        });
+        button(1110, 763, 305, 47,
+               ((game.road.place < 0 ? w.states[player].capital - 1 : game.road.place) == zone19
+                    ? tr("Прогулка", "Walk the streets", "Prechádzka")
+                    : tr("В путь   /   4", "Travel   /   4", "Cestovať   /   4")),
+               [this] { walk20(); });
         button(826, 875, 228, 40, dial(clock19) + "     + 4 h",
                [this] { clock19 = fmod(clock19 + 4, 24.); });
     }

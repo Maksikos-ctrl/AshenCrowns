@@ -107,6 +107,7 @@ struct UI {
     vector<Button> buttons;
     UI(unsigned s) : w(s), seed(s) {
         read19();
+        read20();
         if (!atlas)
             throw runtime_error(SDL_GetError());
         for (auto& p : w.lands)
@@ -305,6 +306,7 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        page20 = Closed;
         heroClear();
         practice = false;
         island = 1;
@@ -384,6 +386,7 @@ struct UI {
 #include "expedition.inc"
 #include "hero_ui.inc"
 #include "reborn_ui.inc"
+#include "crown.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -518,7 +521,11 @@ struct UI {
         }
     }
     void update(double dt) {
-        if (settings19)
+        if (page20 != Closed) {
+            moment += dt;
+            return;
+        }
+        if (settings19 || page20 != Closed)
             return;
         if (!menu && (panel == 28 || panel == 29)) {
             moment += dt;
@@ -589,6 +596,7 @@ struct UI {
         while (timer.fraction >= 1) {
             timer.fraction--;
             int revision = game.revision, offer = game.offer;
+            int destination = game.atlas.destination, outcome = game.oathbook.outcome;
             game.day(w);
             if (game.ocean.clash.active()) {
                 seaBattle(false);
@@ -608,6 +616,19 @@ struct UI {
                 council(8);
             if (game.line.alarm && !modal() && !game.b.land)
                 openPanel(16);
+            if (!visiting && !modal() && !game.b.land &&
+                ((destination >= 0 && game.atlas.destination < 0) ||
+                 outcome != game.oathbook.outcome)) {
+                if (destination >= 0)
+                    sel = destination + 1;
+                timer.paused = true;
+                timer.fraction = 0;
+                dirty = true;
+                if (game.oathbook.mode > 0)
+                    book20();
+                music.play(Music::Ribbon, .45f);
+                return;
+            }
             if (game.b.land || modal()) {
                 // Marches finish during the last day's travel, at a repeatable hour.
                 timer.fraction = game.b.land ? (6 + (w.elapsed + game.b.land) % 15) / 24. : 0;
@@ -866,6 +887,18 @@ struct UI {
             controls19();
             return;
         }
+        if (page20 == Title) {
+            title20();
+            return;
+        }
+        if (page20 == Setup) {
+            setup20();
+            return;
+        }
+        if (page20 == Journal) {
+            journal20();
+            return;
+        }
         if (!menu && (panel == 28 || panel == 29)) {
             boardView19();
             return;
@@ -931,6 +964,20 @@ struct UI {
         }
         mapview();
         if (!modal()) {
+            auto& o = game.oathbook;
+            string label = tr("Журнал", "Journal", "Denník") + "   K";
+            if (o.mode == 1)
+                label += "   /   " + to_string(o.chapter) + " • 6";
+            if (o.mode >= 2)
+                label += "   /   " + to_string(game.objective(w)) + " • " + to_string(o.target);
+            button(
+                399, 101, 220, 41, label, [this] { book20(); },
+                o.mode == 1 && game.objective(w) > 0, 16);
+            if (game.atlas.destination >= 0)
+                text(633, 111,
+                     "→ " + w.lands[game.atlas.destination].name + "   " +
+                         to_string(game.atlas.arrival - w.elapsed),
+                     17, ink);
             button(
                 21, 101, 156, 41, tr("Мир", "World", "Svet") + "   " + hot19(1),
                 [this] { board19(true); }, true, 17);
@@ -1136,7 +1183,7 @@ struct UI {
                 fn();
                 return;
             }
-        if (settings19)
+        if (settings19 || page20 != Closed)
             return;
         if (!menu && (panel == 28 || panel == 29)) {
             point19(x, y);
@@ -1161,6 +1208,8 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if (input20(e))
+            return;
         if (input19(e))
             return;
         if (!menu && game.road.mode != quest::Map && e.type != SDL_QUIT) {
@@ -1470,6 +1519,40 @@ void snap(const char* name) {
 void test_ui(UI& u) {
     u.frame();
     snap("menu.bmp");
+    u.click(220, 425);
+    require(u.page20 == UI::Setup);
+    u.frame();
+    snap("setup.bmp");
+    u.click(1122, 827);
+    require(u.page20 == UI::Journal && u.game.oathbook.mode == 1);
+    u.frame();
+    snap("oath.bmp");
+    u.click(915, 634);
+    require(u.game.oathbook.chapter == 1);
+    u.frame();
+    u.click(760, 538);
+    require(u.panel == 29 && u.plan19 == 2);
+    u.frame();
+    u.click(1210, 714);
+    require(u.game.oathbook.projects == 1);
+    u.back19();
+    u.book20(1);
+    u.frame();
+    snap("honours.bmp");
+    u.tab20 = 2;
+    u.frame();
+    snap("lineage.bmp");
+    u.page20 = UI::Title;
+    u.menu = true;
+    u.started = false;
+    u.frame();
+    u.click(120, 544);
+    u.frame();
+    snap("challenge.bmp");
+    u.page20 = UI::Title;
+    u.frame();
+    u.click(188, 601);
+    u.frame();
     u.click(487, 768);
     require(u.gallery);
     for (int j = 0; j < 12; j++) {
@@ -2558,10 +2641,10 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow(
-            "Пепельные короны 1.9  •  Возрождение королевств", SDL_WINDOWPOS_CENTERED,
-            SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
-            test ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        auto win = SDL_CreateWindow("Ashen Crowns 2.0  •  The Crown Awaits", SDL_WINDOWPOS_CENTERED,
+                                    SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
+                                    test ? SDL_WINDOW_HIDDEN
+                                         : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
             throw runtime_error(SDL_GetError());
         if (!r)

@@ -15,8 +15,12 @@ struct OceanGL {
     };
     vector<Vertex> faces;
     struct Instance {
-        F x, y, z, w, h, r, g, b;
+        // Screen-aligned quads have integral coordinates. Preserve full depth.
+        F z;
+        int16_t x, y, w, h;
+        uint8_t r, g, b, pad;
     };
+    static_assert(sizeof(Instance) == 16);
     vector<Instance> sprites;
     vector<U> image;
     U vao[2]{}, buffer[2]{}, program{};
@@ -174,12 +178,14 @@ struct OceanGL {
  layout(location=2) in vec2 extent;
  uniform int instanced;
  layout(location=3) in vec3 surface;
+ layout(location=4) in float depth;
  out vec3 shade;out vec3 uvq;flat out int mat;
  const vec2 quad[6]=vec2[](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1));
  void main(){
  vec2 p=position.xy;
  if(instanced==1)p+=quad[gl_VertexID]*extent;
- gl_Position=vec4(p/vec2(480,310)-1.,1.-2.*position.z/(1.+position.z),1.);
+ float d=instanced==1?depth:position.z;
+ gl_Position=vec4(p/vec2(480,310)-1.,1.-2.*d/(1.+d),1.);
  shade=pigment;uvq=vec3(surface.xy,position.z);mat=int(surface.z);
  })GL";
         const char* fs = R"GL(#version 330 core
@@ -233,16 +239,23 @@ struct OceanGL {
                 VertexAttribPointer(3, 3, 0x1406, 0, sizeof(Vertex),
                                     reinterpret_cast<const void*>(6 * sizeof(float)));
             }
-            for (int k = 0; k < 2 + j; k++) {
+            auto attr = [&](int k, int n, U type, bool norm, size_t start) {
                 EnableVertexAttribArray(k);
-                VertexAttribPointer(
-                    k, k == 2 ? 2 : 3, 0x1406, 0, j ? sizeof(Instance) : sizeof(Vertex),
-                    reinterpret_cast<const void*>(sizeof(float) * (k == 2   ? 3
-                                                                   : k == 1 ? (j ? 5 : 3)
-                                                                            : 0)));
+                VertexAttribPointer(k, n, type, norm, j ? sizeof(Instance) : sizeof(Vertex),
+                                    reinterpret_cast<const void*>(start));
                 VertexAttribDivisor(k, j);
+            };
+            if (!j) {
+                attr(0, 3, 0x1406, false, 0);
+                attr(1, 3, 0x1406, false, offsetof(Vertex, r));
+            } else {
+                attr(0, 2, 0x1402, false, offsetof(Instance, x));
+                attr(1, 3, 0x1401, true, offsetof(Instance, r));
+                attr(2, 2, 0x1402, false, offsetof(Instance, w));
+                attr(4, 1, 0x1406, false, offsetof(Instance, z));
             }
         }
+        sprites.reserve(40000);
         Enable(0xb71);
         Viewport(0, 0, 960, 620);
         ClearColor(0, 0, 0, 0);
@@ -267,8 +280,10 @@ struct OceanGL {
                              float(material)});
     }
     void stamp(F x, F y, F z, F w, F h, U rgb) {
-        sprites.push_back({x, y, z, w, h, F((rgb >> 16) & 255) / 255, F((rgb >> 8) & 255) / 255,
-                           F(rgb & 255) / 255});
+        if (x >= 960 || y >= 620 || x + w <= 0 || y + h <= 0)
+            return;
+        sprites.push_back({z, int16_t(x), int16_t(y), int16_t(w), int16_t(h), uint8_t(rgb >> 16),
+                           uint8_t(rgb >> 8), uint8_t(rgb), 0});
     }
     void finish() {
         BindVertexArray(vao[0]);

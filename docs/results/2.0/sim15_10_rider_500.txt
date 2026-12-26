@@ -1,0 +1,5 @@
+10y 76 410 4625 4531 92 3559 pop=165767 hunger=5 elapsed=3642
+20y 0 7012 5663 10217 0 2948 pop=256750 hunger=14 elapsed=7294
+30y 0 6400 4886 10605 0 2613 pop=381491 hunger=28 elapsed=10947
+40y 0 5398 1808 10467 0 4 pop=415857 hunger=127 elapsed=14599
+Campaign concluded after days=17346 capital=0

@@ -109,7 +109,15 @@ struct Lineage {
     std::vector<long long> history;
     std::string herald;
 };
+#include "oath.hpp"
 struct Campaign {
+    oath::Record oathbook;
+    void beginOath(World&,int,const oath::Rules&,int,int);
+    void tally(const World&);
+    void reign(World&);
+    bool verdict(World&,int);
+    int objective(const World&) const;
+    std::array<int,10> feats(const World&) const;
     age::Atlas atlas;
     crown::Domain domain;
     bool buildLot(World&,int,int,int);

@@ -28,6 +28,12 @@ void takeRoad() {
     int where = sel - 1;
     if (w.lands[where].owner != player)
         where = w.states[player].capital - 1;
+    if (where != (game.road.place < 0 ? w.states[player].capital - 1 : game.road.place)) {
+        road20(where);
+        if (timer.paused)
+            game.note(w, warning20);
+        return;
+    }
     if (game.adventure(w, quest::Visit, where))
         sel = where + 1;
     else

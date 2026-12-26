@@ -1,0 +1,4 @@
+Completed campaign lang=0
+Completed campaign lang=1
+Completed campaign lang=2
+rss_kib 51332

@@ -59,6 +59,8 @@ bool Campaign::buildLot(World& w, int i, int tile, int kind) {
     cash -= cost(kind);
     stock(i, trade::Wood) -= wood;
     d.lots[tile] = {kind, w.elapsed + crown::days(kind)};
+    if (kind > 1)
+        ++oathbook.projects;
     return true;
 }
 bool Campaign::levyAbroad(World& w, int a) {
@@ -172,7 +174,9 @@ void Campaign::frontier(World& w) {
                     enemy = k;
             }
             f.men = min(400, f.men + base);
-            if (enemy >= 0 && w.month == a - 5 && f.men >= 180)
+            if (enemy >= 0 && w.month == a - 5 && f.men >= 180 &&
+                f.men + 10 > atlas.coast[enemy].people / 45 +
+                                 domain.armies[atlas.coast[enemy].master].men / 2 + 20)
                 sortie(w, a, enemy);
         } else if (w.month == a + 1 && w.states[a].gold > 650) {
             for (int i = 0; i < 120; i++) {
@@ -180,7 +184,8 @@ void Campaign::frontier(World& w) {
                 if (c.master < 6 || !(c.seen & (1 << a)) || atlas.nation[a].treaty[c.master - 6] ||
                     !w.states[a].capital)
                     continue;
-                if (f.men < 300)
+                if (f.men < 300 ||
+                    (f.men < 500 && f.men <= c.people / 45 + domain.armies[c.master].men / 2 + 30))
                     levyAbroad(w, a);
                 else
                     sortie(w, a, i);

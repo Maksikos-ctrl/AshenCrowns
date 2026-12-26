@@ -465,7 +465,8 @@ void Campaign::clearing(World& w) {
         };
         b.leak = debit(int((f.last + fees[a]) * b.corruption / 100));
         // Upkeep of public works scales with an accumulated surplus.
-        b.reserve = debit(int(max(0LL, gold - 2500) / 12) + ports * 2 + max(0, cities - 10) * 25);
+        int works = int(max(0LL, gold - 2500) / 12) + ports * 2 + max(0, cities - 10) * 25;
+        b.reserve = debit(min(works, int(max(0LL, gold - 120))));
         int need = troops[a] / 125 + (fighting ? troops[a] / 55 + 1 : 0), missing = 0;
         for (int k : {Arms, Armour, Horses}) {
             int required = k == Arms ? need : k == Armour ? need / 2 : ops.army[a].men[3] / 40;

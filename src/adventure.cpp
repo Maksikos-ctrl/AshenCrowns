@@ -179,6 +179,7 @@ bool Campaign::adventure(World& w, Act action, int v) {
         }
         h.place = v;
         h.mode = TownWalk;
+        ++oathbook.visits;
         h.room = -1;
         m = {};
         h.show = 0;

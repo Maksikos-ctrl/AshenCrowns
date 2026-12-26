@@ -2,9 +2,27 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-1.9-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.0_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
+
+## 2.0 · The Crown Awaits · Preview
+
+![Story decision](screenshots/oath.png)
+
+Choose a ruler and begin **From Ashes to the Crown**. Order a building, travel to another holding and raise an expeditionary force. The sixth decision resolves the claims of the towns and the army. You can keep playing after any ending. **K** opens the journal, objectives, honours and tutorial on the mainland map. **Esc** returns to the map. **Space** advances time.
+
+The first three entries on the title screen start the story, sandbox and timed challenges. The fourth opens load slots and practice battles. Extract the complete Windows folder and run AshenCrowns.exe, or run `bash play.command` in the source directory on macOS and Linux. SDL2 is the default renderer. Pass `--opengl` to opt in.
+
+| New reign | Campaign honours |
+|---|---|
+| ![Setup](screenshots/setup.png) | ![Campaign tracker](screenshots/honours.png) |
+
+[Russian guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md)
+
+Format 19 imports formats 5–18 into free play. Back up slots before trying this preview. Copy data/oath.json to data/oath.mod.json to change grants, targets and campaign deadlines. See src/oath.cpp for the simulation and src/crown.inc for the UI. Tests include 64 narrative paths, a town saved by 1.9, corruption checks and campaign runs through 500 years.
+
+This preview has six playable mainland realms. Nine overseas lines have simplified succession. Travel and construction share campaign data, while town interiors, quest streets and battlefields still have scene transitions. Windows x64 was cross-compiled. Windows and Apple Silicon runtime checks remain outstanding. Historical notes below describe their respective versions.
 
 ## 1.9 · Kingdoms Reborn
 
@@ -207,7 +225,7 @@ Open **Городок → Квартал** to lay roads and place buildings on 4
 
 ## Build and run
 
-Building from source requires a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). The game interface is currently in Russian.
+Building from source requires a C++20 compiler, CMake 3.18 or newer, SDL2 and Git (for cloning). Russian has the most complete interface. English and Slovak cover the story and selected menus.
 
 ### Windows x64 from source
 
@@ -243,9 +261,9 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 1.8 checkout on macOS or Linux
+### Upgrade a 1.9 checkout on macOS or Linux
 
-Close the game. From the extracted **1.9** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **2.0** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 
@@ -289,7 +307,7 @@ The simulation is built as a separate CMake library (`sim`). World and campaign 
 ctest --test-dir build --output-on-failure
 ```
 
-Twenty-eight test suites cover hero gameplay, faith, ships, migration, trade, four 100-year and three 300-year campaigns, the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life, court politics, the interface and tactical command. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
+Thirty test suites cover hero gameplay, faith, ships, migration, trade, four 100-year, five 300-year campaigns and a 500-year campaign, the economy, campaign, towns, realms, army movement, dynasties, districts, warfare, audio, civic life, court politics, the interface and tactical command. Warfare tests compare real-time results and auto-resolution across 36 seeds. The district tests exercise the road network, staffing, production, illness, shortages and save round trips. The repository includes a `.clang-format` configuration for C++ source files. Third-party headers are left unchanged.
 
 ## Development status
 
@@ -299,4 +317,4 @@ See the [Russian gameplay guide](docs/GAMEPLAY.ru.md) for detailed rules, save c
 
 ## Credits and licensing
 
-The Reign instrumental and joinery cue were created for 1.9. The horizon theme, seal and landing effects were generated for 1.8. The journey theme, footsteps, gallop and steel effects were generated for 1.7. The minster theme, chimes and parchment effect were generated for 1.6. The sea chart theme, rigging ambience and bell were generated for 1.5. The guild theme and quay ambience were generated for 1.4 and edited into loops. Ashen Crowns uses SDL2, nlohmann/json, stb and DejaVu fonts. Third-party notices are included in `vendor/` and `assets/`. No project-wide open-source license has been selected yet.
+The Crown theme and Ribbon cue were generated for this preview. The Reign instrumental and joinery cue were created for 1.9. The horizon theme, seal and landing effects were generated for 1.8. The journey theme, footsteps, gallop and steel effects were generated for 1.7. The minster theme, chimes and parchment effect were generated for 1.6. The sea chart theme, rigging ambience and bell were generated for 1.5. The guild theme and quay ambience were generated for 1.4 and edited into loops. Ashen Crowns uses SDL2, nlohmann/json, stb and DejaVu fonts. Third-party notices are included in `vendor/` and `assets/`. No project-wide open-source license has been selected yet.

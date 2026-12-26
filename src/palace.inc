@@ -39,13 +39,21 @@ void restore(int n) {
         World a(1);
         Campaign c;
         ViewState v;
-        loadGame(file(n), a, c, v);
+        bool recovery = false;
+        try {
+            loadGame(file(n), a, c, v);
+        } catch (const exception&) {
+            loadGame(file(n) + ".bak", a, c, v);
+            recovery = true;
+        }
         seed = c.key;
         start(c.hero);
         for (int i = 0; i < 61; i++)
             copy_n(game.near[i], 61, c.near[i]);
         w = std::move(a);
         game = std::move(c);
+        if (recovery)
+            game.note(w, tr("Загружена резервная копия", "Restored backup", "Načítaná záloha"));
         preview = Campaign(seed);
         sel = v.selected;
         zoom = v.zoom;
@@ -73,6 +81,8 @@ void restore(int n) {
 }
 void home() {
     box(0, 0, W, H, 0x071618, 148);
+    button(91, 36, 320, 47, tr("Главное меню", "Main menu", "Hlavná ponuka"),
+           [this] { page20 = Title; });
     box(89, 101, 1262, 728, 0x111f22, 251);
     box(100, 112, 1240, 706, 0x9b7c51, 255, true);
     for (int j : {0, 1})
@@ -84,9 +94,9 @@ void home() {
         }
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
     text(156, 221,
-         tr("ЭЙРАВЕЛЬ     /     1.9     •     ВОЗРОЖДЕНИЕ КОРОЛЕВСТВ",
-            "EIRAVEL    /    1.9    •    KINGDOMS REBORN",
-            "EIRAVEL    /    1.9    •    ZNOVUZRODENIE KRÁĽOVSTIEV"),
+         tr("ЭЙРАВЕЛЬ     /     2.0     •     КОРОНА ЖДЁТ",
+            "EIRAVEL    /    2.0    •    THE CROWN AWAITS",
+            "EIRAVEL    /    2.0    •    KORUNA ČAKÁ"),
          16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   5 000", [this] { exercise(false); }, true, 19);

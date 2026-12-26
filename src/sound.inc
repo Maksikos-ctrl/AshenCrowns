@@ -2,12 +2,16 @@ bool soundMenu = false;
 int previewSong = -1, lastLand = 0, lastHit = 0, lastWatch = 0, lastVolley = 0, lastFoot = 0;
 int stormBeat = -1;
 bool wasSiege = false;
-static constexpr const char* titlesMusic[] = {"Можжевеловый путь", "Танец у очага", "Первый иней",
-                                              "Под знамёнами",     "У ворот",       "Стяг рассвета",
-                                              "Золотая мера",      "Линия прилива", "Песнь сводов",
-                                              "Дорога на юг",      "За горизонт",   "Под кровлей"};
+static constexpr const char* titlesMusic[] = {
+    "Можжевеловый путь", "Танец у очага", "Первый иней",   "Под знамёнами", "У ворот",
+    "Стяг рассвета",     "Золотая мера",  "Линия прилива", "Песнь сводов",  "Дорога на юг",
+    "За горизонт",       "Под кровлей",   "Клятва пепла"};
 void soundscape() {
     using S = Music;
+    if (page20 != Closed) {
+        music.scene(S::Crown, -1);
+        return;
+    }
     auto& battle = game.b;
     int id = gallery ? places[tour] : battle.land ? battle.land : sel;
     auto sky = gallery ? tourWeather() : game.climate(w, id - 1);

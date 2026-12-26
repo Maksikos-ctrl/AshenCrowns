@@ -62,7 +62,7 @@ void distant(V p, int side, int type, int dir, double phase, C cloth, bool activ
         if (oceanGL.drawing) {
             if (a <= 0 || b <= 0)
                 return;
-            oceanGL.stamp(cx,cy,p.z+offset,a,b,color);
+            oceanGL.stamp(cx, cy, p.z + offset, a, b, color);
             return;
         }
         int l = max(0, cx), hi = min(width, cx + a);
@@ -121,12 +121,22 @@ void soldier(const Fighter& man, const Campaign& g, const World& w, double t) {
     double swing = (melee && g.b.step && man.row < 3) ? pow(max(0., sin(phase * .86)), 3.) : 0.;
     if (u.mode == tactics::Withdraw || !g.clash.sides[a].wings[j].morale)
         dir = -dir;
-    x += dir * swing * .26;
+    // Foot planting and a short recoil on the return stroke.
+    const double recoil = melee && g.b.step && man.row < 3 ? max(0., -sin(phase * .86)) : 0.;
+    x += dir * (swing * .26 - recoil * .12);
+    if (march)
+        modelY += .044 * abs(sin(phase));
     if ((p.z > 1. / 32. || (!man.row && p.z > 1. / 47.)) && drawn.full < (detail == 0   ? 32
                                                                           : detail == 1 ? 100
                                                                                         : 180)) {
         ++drawn.full;
         knight(x, z, dir, a, kind, t, man.id, cloth, march, swing, g.clash.siege);
+        if (kind == 4 || (kind == 1 && !man.row)) {
+            for (int flap = 0; flap < 3; flap++)
+                block(x - dir * (.31 + flap * .067), 1.21 - flap * .23,
+                      z + .05 * sin(phase * .6 + flap), .081, .27, .54 + .054 * flap,
+                      flap == 2 ? 0xd4ae61 : tint(cloth, .72));
+        }
         if (kind == 2 && g.atlas.nation[a].rifles > j)
             block(x + dir * .63, 1.28, z, 1.74, .116, .13, 0x332e27);
         if (swing > .84 && man.row == 0) {

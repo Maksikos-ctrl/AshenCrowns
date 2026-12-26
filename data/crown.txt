@@ -1,0 +1,80 @@
+Из пепла к короне|From Ashes to the Crown|Z popola ku korune
+Свободная игра|Free play|Voľná hra
+Шесть испытаний|Six challenges|Šesť výziev
+Загрузить и тренироваться|Load & practice|Načítať a trénovať
+Выйти|Quit|Ukončiť
+Тронный зал|Throne room|Trónna sieň
+Восстановление|Reconstruction|Obnova
+Королевский гонец|Royal courier|Kráľovský posol
+Школа переписчиков|School of scribes|Škola pisárov
+Дальний берег|Far shore|Ďaleký breh
+Соляной путь|The salt road|Soľná cesta
+На границе|Border guard|Pohraničná stráž
+Решения|Decisions|Rozhodnutia
+Знаки отличия|Honours|Vyznamenania
+Наследие|Legacy|Dedičstvo
+Путь героя|Hero’s journey|Cesta hrdinu
+Главы|Chapters|Kapitoly
+Новые здания|Buildings commissioned|Nové budovy
+Прибытия|Journeys completed|Dokončené cesty
+Поручения|Quests|Úlohy
+Технологии|Technologies|Technológie
+Рейсы купцов|Trade runs|Obchodné cesty
+Победы на море|Naval victories|Námorné víťazstvá
+Победы на суше|Land victories|Pozemné víťazstvá
+Годы у власти|Years in power|Roky pri moci
+Экспедиции|Expeditions|Výpravy
+Соль под пеплом|Salt beneath the ash|Soľ pod popolom
+На площади|On the square|Na námestí
+Письмо без печати|An unsealed letter|List bez pečate
+Свидетель|The witness|Svedok
+Медный рог|The copper horn|Medený roh
+Тяжесть венца|The weight of a crown|Ťarcha koruny
+Мира • хранительница ключей|Mira • Keeper of keys|Mira • Strážkyňa kľúčov
+«Под сгоревшей башней целы соляные подвалы.|“The salt cellars survived the fire in the tower.|„Pod vežou po požiari ostali pivnice plné soli.
+Продадим запас или поделимся с погорельцами?»|Do we sell the salt or share it with the displaced?”|Predáme ju alebo sa podelíme s ľuďmi bez domova?“
+Раздать часть соли   /   +120 золота, +8 верности|Share the salt   /   +120 gold, +8 loyalty|Rozdať časť soli   /   +120 zlata, +8 vernosti
+Продать всё   /   +230 золота, −10 верности|Sell all   /   +230 gold, −10 loyalty|Predať všetko   /   +230 zlata, −10 vernosti
+Эльс • староста|Els • Village elder|Els • Richtár
+«У дверей новой стройки собрались беженцы.|“Refugees are gathering around the building site.|„Pri novej stavbe sa zhromaždili utečenci.
+Писцы тоже просят кров. Кому отдать ключи?»|The scribes also need shelter. Who gets the keys?”|Aj pisári hľadajú prístrešie. Kto dostane kľúče?“
+Принять семьи   /   +120 жителей столицы|Welcome families   /   +120 people in the capital|Prijať rodiny   /   +120 obyvateľov v hlavnom meste
+Открыть архив   /   +60 очков науки|Open the archive   /   +60 research|Otvoriť archív   /   +60 výskumu
+Нера • почтовая всадница|Nera • Courier|Nera • Posol
+«По пути мы нашли сумку погибшего посла.|“We found the dead envoy’s satchel on the road.|„Cestou sme našli brašnu mŕtveho vyslanca.
+В ней договор о границах. Гильдия хочет его купить».|The guild wants to buy the border treaty inside.”|Cech chce kúpiť zmluvu o hraniciach, ktorú niesol.“ 
+Вернуть письмо   /   +12 к отношениям с соседями|Return the letter   /   +12 mainland relations|Vrátiť list   /   +12 vzťahy na pevnine
+Продать гильдии   /   +100 золота|Sell to the guild   /   +100 gold|Predať cechu   /   +100 zlata
+Орвен • подмастерье|Orven • Apprentice|Orven • Učeň
+«Я видел, кто поджёг башню. На рукаве у него|“I saw the arsonist. Your house colours were on|„Videl som podpaľača. Na rukáve mal farby
+были цвета вашего дома. Вы скажете об этом людям?»|his sleeve. Will you tell the people?”|vášho rodu. Poviete to ľuďom?“
+Обнародовать показания   /   −15 стресса|Publish the testimony   /   −15 stress|Zverejniť svedectvo   /   −15 stresu
+Взять откупное   /   +80 золота, +10 стресса|Take hush money   /   +80 gold, +10 stress|Prijať úplatok   /   +80 zlata, +10 stresu
+Тарн • сотник|Tarn • Captain|Tarn • Kapitán
+«Солдаты схватили поджигателя у ворот. Он клянётся,|“The men caught the arsonist at the gates. He swears|„Vojaci chytili podpaľača pri bráne. Prisahá,
+что приказ пришёл из дворца. Кто будет судить?»|the palace gave the order. Who will judge him?”|že rozkaz prišiel z paláca. Kto ho bude súdiť?“
+Созвать послов   /   минимум 90 дней перемирия|Call the envoys   /   at least 90 days of truce|Zvolať vyslancov   /   aspoň 90 dní prímeria
+Поручить суд дружине   /   +50 к заморскому войску|Hold a military trial   /   +50 overseas troops|Vojenský súd   /   +50 zámorských vojakov
+«Приказ подписал прежний регент. На площади|“The late regent signed the order. The people|„Rozkaz podpísal bývalý regent. Na námestí
+ждут вашей клятвы. Перед кем вы её принесёте?»|await your oath. Who shall bear witness?”|čakajú na vašu prísahu. Komu ju zložíte?“
+Перед собранием городов|Before the assembly of towns|Pred zhromaždením miest
+Перед войском|Before the army|Pred vojskom
+Венец общин|The towns’ crown|Koruna obcí
+Дома делят власть с городами. Доверие домов +10.|Houses share power with towns. House trust +10.|Rody vládnu s mestami. Dôvera rodov +10.
+Хартия двух печатей|Charter of two seals|Listina dvoch pečatí
+Ни одна сторона не уступила. Гильдия даёт 150 золотых.|Both sides stood firm. The guild grants 150 gold.|Obe strany vytrvali. Cech daruje 150 zlata.
+Железная клятва|The iron oath|Železná prísaha
+Гвардия возводит вас на трон. Слава +30.|The guard puts you on the throne. Glory +30.|Stráž vás dosadí na trón. Sláva +30.
+Закажите здание у дороги. Клетка 16 свободна на старте.|Order a building beside a road. Lot 16 starts empty.|Objednaj stavbu pri ceste. Parcela 16 je na začiatku voľná.
+Отправьтесь в другое своё поселение и дождитесь прибытия.|Travel to another town you own and wait for arrival.|Vycestuj do iného vlastného mesta a počkaj na príchod.
+Прогуляйтесь по городу, затем вернитесь на карту.|Walk through town, then return to the map.|Prejdi mestom a vráť sa na mapu.
+Соберите 50 воинов для похода за море.|Raise 50 troops for the overseas campaign.|Zvolaj 50 vojakov na zámorskú výpravu.
+Дождитесь 30-го дня кампании. Пробел управляет паузой.|Reach day 30. Press Space to pause or resume.|Počkaj do 30. dňa. Medzerník pozastaví alebo spustí čas.
+Обучение завершено. Продолжайте править.|Tutorial complete. Continue your reign.|Výcvik dokončený. Vládni ďalej.
+Строить у дороги|Build by a road|Stavať pri ceste
+Прогулка по кварталу|Walk the district|Prejsť štvrť
+Собрать воинов   /   60 золота|Raise troops   /   60 gold|Zvolať vojakov   /   60 zlata
+Запустить время|Resume time|Spustiť čas
+На карту|Return to map|Na mapu
+Двор и родословная|Court & family tree|Dvor a rodokmeň
+Продолжить правление|Continue your reign|Vládnuť ďalej

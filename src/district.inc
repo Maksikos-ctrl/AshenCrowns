@@ -225,7 +225,12 @@ void quarter19(const Campaign& g, const World& w, int i, int tile, double t, dou
             block(x, h * .68, z, 7, h * .28, 8, 0xeaf0ed, .05);
         }
         // Mirrored banks beneath the waterline, broken up by moving ripples.
-        block(0, -7, -43, 130, 1, 49, 0x27758a);
+        // Strips converge at the bank. Reflections remain above the surface.
+        for (int k = 0; k < 32; k++) {
+            double swell = .08 * sin(t * 1.6 + k * .55);
+            block(0, -1.47 + swell, -23.25 - k * 2.5, 145, 1, 2.52,
+                  tint(k < 4 ? 0x388798 : 0x296784, 1 + .065 * cos(k * .69 + t)));
+        }
         for (int j = -20; j <= 20; j++) {
             double x = j * 2.13, h = 1.2 + .65 * cos(j * 3.);
             pine19(x, .02, -21.7, h, t, 0x396748);
@@ -237,8 +242,9 @@ void quarter19(const Campaign& g, const World& w, int i, int tile, double t, dou
             }
         }
         for (int j = 0; j < 300; j++)
-            block(47 * sin(j * 7.3) + .47 * sin(t + j), -.38, -22 - 20 * abs(sin(j * .75)),
-                  .72 + sin(j) * .41, .03, .067, 0x5da8ad);
+            block(47 * sin(j * 7.3) + .47 * sin(t + j), -.31 + .075 * sin(t + j),
+                  -22 - 34 * abs(sin(j * .75)), .72 + sin(j) * .41, .03, .067,
+                  tint(0x9bdacb, .76 + .19 * sin(t * 2 + j)));
         for (int k = 0; k < (detail ? 25 : 10); k++) {
             double q = fmod(t * (.7 + k % 3 * .45) + k * 7.3, 80.);
             double x = (q < 40 ? q : 80 - q) - 20;
@@ -246,9 +252,26 @@ void quarter19(const Campaign& g, const World& w, int i, int tile, double t, dou
             if (k % 2)
                 swap(x, z);
             block(x, .33, z, .39, .69, .36, k % 3 ? 0x965034 : flag, .74);
-            block(x, 1.02, z, .29, .28, .28, 0xedb081);
+            double bob = .028 * sin(t * 14 + k * 2);
+            block(x, 1.02 + bob, z, .29, .28, .28, 0xedb081);
+            if (detail && project({x, 1, z}).z > .013) {
+                C cap = k % 4 == 0   ? flag
+                        : k % 4 == 1 ? 0x613720
+                        : k % 4 == 2 ? 0xa35e2a
+                                     : 0x384353;
+                block(x, 1.22 + bob, z, .34, .15, .34, cap, .66);
+                if (k % 3 == 1)
+                    block(x, 1.21 + bob, z, .51, .041, .51, 0xd4a557);
+                block(x, .59, z, .42, .092, .4, 0x482d23);
+                for (int d : {-1, 1}) {
+                    double stride = d * .17 * sin(7 * t + k) * (q < 40 ? 1 : -1);
+                    block(x + (k % 2 ? d * .237 : stride), .53 + bob,
+                          z + (k % 2 ? stride : d * .237), .115, .42, .12, cap);
+                }
+            }
             for (int d : {-1, 1})
-                block(x + .12 * d, 0, z + .12 * d * sin(t * 7 + k), .14, .36, .15, 0x44332f);
+                block(x + .12 * d * (k % 2 ? 1 : sin(t * 7 + k)), 0,
+                      z + .12 * d * (k % 2 ? sin(t * 7 + k) : 1), .14, .36, .15, 0x44332f);
         }
     }
     if (man)

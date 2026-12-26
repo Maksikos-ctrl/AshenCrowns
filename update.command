@@ -2,8 +2,8 @@
 set -eu
 target="${1:-$PWD}"
 if [[ ! -f "$target/src/discovery.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.8.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.8. Укажите его папку первым аргументом."
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.9.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 1.9. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -15,100 +15,91 @@ fi
 files=(
     CMakeLists.txt
     README.md
-    assets/sound/joinery.wav
-    assets/sound/reign.wav
+    assets/sound/crown.wav
+    assets/sound/ribbon.wav
+    data/crown.txt
+    data/oath.json
     data/reborn.txt
     docs/BENCHMARK.ru.md
     docs/GAMEPLAY.ru.md
-    docs/results/display.txt
-    docs/results/dummy.txt
-    docs/results/extra123_6.txt
-    docs/results/extra131_10.txt
-    docs/results/extra158_6.txt
-    docs/results/extra2026_10.txt
-    docs/results/extra2026_6.txt
-    docs/results/extra29_6.txt
-    docs/results/extra420_10.txt
-    docs/results/extra442_6.txt
-    docs/results/extra741_6.txt
-    docs/results/extra847_6.txt
-    docs/results/finaltests.txt
-    docs/results/gl.txt
-    docs/results/gl19.txt
-    docs/results/sim158_6.txt
-    docs/results/sim2026_10.txt
-    docs/results/sim847_0.txt
-    docs/results/sim847_0_rider.txt
-    docs/results/sim847_0_rider_300.txt
-    docs/results/sw19.txt
+    docs/RELEASE.ru.md
+    docs/results/2.0/display.txt
+    docs/results/2.0/dummy.txt
+    docs/results/2.0/finaltests.txt
+    docs/results/2.0/gl.txt
+    docs/results/2.0/gl20.txt
+    docs/results/2.0/journey.txt
+    docs/results/2.0/sim123_6_rider_300.txt
+    docs/results/2.0/sim123_6_rider_500.txt
+    docs/results/2.0/sim131_10_rider_300.txt
+    docs/results/2.0/sim131_10_rider_500.txt
+    docs/results/2.0/sim158_6.txt
+    docs/results/2.0/sim158_6_rider_300.txt
+    docs/results/2.0/sim15_10_rider_500.txt
+    docs/results/2.0/sim2026_10.txt
+    docs/results/2.0/sim2026_10_rider_300.txt
+    docs/results/2.0/sim29_6_rider_500.txt
+    docs/results/2.0/sim421_0_rider_500.txt
+    docs/results/2.0/sim442_6_rider_500.txt
+    docs/results/2.0/sim847_0.txt
+    docs/results/2.0/sim847_0_rider.txt
+    docs/results/2.0/sim847_0_rider_300.txt
+    docs/results/2.0/sim847_0_rider_500.txt
+    docs/results/2.0/soaklog.txt
+    docs/results/2.0/sw20.txt
     screenshots/aftermath.png
-    screenshots/archipelago.png
     screenshots/armada.png
-    screenshots/audio.png
     screenshots/avenue.png
     screenshots/broadside.png
-    screenshots/camp.png
-    screenshots/cathedral.png
-    screenshots/clergy.png
-    screenshots/contact.png
-    screenshots/dock.png
+    screenshots/challenge.png
+    screenshots/ending0.png
+    screenshots/ending1.png
+    screenshots/ending2.png
     screenshots/evening.png
     screenshots/front.png
     screenshots/global.png
-    screenshots/growth.png
     screenshots/hero.png
+    screenshots/honours.png
     screenshots/inn.png
-    screenshots/knowledge.png
+    screenshots/lineage.png
     screenshots/lists.png
     screenshots/map.png
     screenshots/mass.png
     screenshots/menu.png
-    screenshots/mission.png
-    screenshots/nave.png
-    screenshots/newlands.png
-    screenshots/parish.png
-    screenshots/pilgrim.png
+    screenshots/oath.png
     screenshots/plan.png
     screenshots/rider.png
     screenshots/satchel.png
-    screenshots/science.png
     screenshots/settings.png
+    screenshots/setup.png
     screenshots/siege.png
     screenshots/talk.png
-    screenshots/wonder0.png
-    screenshots/wonder1.png
-    screenshots/wonder2.png
-    screenshots/wonder3.png
-    screenshots/wonder4.png
-    screenshots/wonder5.png
-    screenshots/wonder6.png
-    screenshots/wonder7.png
     screenshots/workshop.png
     src/adventure.cpp
-    src/avatar.inc
     src/battlefield.inc
     src/campaign.cpp
     src/campaign.hpp
-    src/command.hpp
+    src/commerce.cpp
+    src/court.inc
+    src/crown.inc
     src/discovery.cpp
     src/district.inc
-    src/field.hpp
+    src/hero_ui.inc
     src/main.cpp
-    src/marshal.inc
     src/music.hpp
+    src/oath.cpp
+    src/oath.hpp
     src/ocean_gl.hpp
     src/palace.inc
     src/reborn.cpp
-    src/reborn.hpp
     src/reborn_ui.inc
     src/save.cpp
     src/sound.inc
-    src/warfare.cpp
     tests/century.cpp
-    tests/command.cpp
-    tests/reborn.cpp
-    tests/voyage17.json
-    tools/display_check.cpp
+    tests/oath.cpp
+    tests/town18.json
+    tools/campaign_check.cpp
+    tools/trailer.cpp
     update.command
 )
 for tool in cmake ctest; do

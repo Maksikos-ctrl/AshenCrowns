@@ -19,6 +19,7 @@ int main(int argc, char** argv) {
     World w(seed);
     Campaign g(seed);
     g.start(w, hero);
+    g.beginOath(w, 0, {}, 0, 60);
     g.ocean.charter = true;
     int width, height, channels;
     auto pixels = stbi_load("assets/regions.png", &width, &height, &channels, 1);
@@ -41,7 +42,7 @@ int main(int argc, char** argv) {
             check(!w.states[g.player].capital || g.count(w, g.player) == 60);
             cout << "Campaign concluded after days=" << w.elapsed
                  << " capital=" << w.states[g.player].capital << endl;
-            return argc > 5 ? 0 : 2;
+            return argc > 5 && string(argv[5]) == "allow-end" ? 0 : 2;
         }
         int d = w.elapsed;
         g.day(w);
@@ -93,6 +94,7 @@ int main(int argc, char** argv) {
             }
         }
         check(g.road.valid());
+        check(g.oathbook.valid());
         check(g.validAtlas());
         g.exploreAI(w, g.player);
         g.merchants(w, g.player);
@@ -122,6 +124,19 @@ int main(int argc, char** argv) {
             cities++;
             for (int k = 0; k < trade::Count; k++)
                 check(g.stock(i, k) >= 0 && g.stock(i, k) <= 100 && g.price(w, i, k) > 0);
+        }
+        // Optional long-run save probe. Reload in a different campaign object.
+        if (argc > 5 && string(argv[5]) == "roundtrip" && months % 600 == 0) {
+            saveGame("soak20.json", w, g, {});
+            World restored(0);
+            Campaign loaded(0);
+            ViewState v;
+            loadGame("soak20.json", restored, loaded, v);
+            check(restored.elapsed == w.elapsed && restored.rng == w.rng &&
+                  loaded.oathbook.earned == g.oathbook.earned);
+            check(loaded.court.size() == g.court.size() &&
+                  loaded.domain.battles == g.domain.battles);
+            cout << "roundtrip " << months / 12 << " court=" << loaded.court.size() << endl;
         }
         if (months % 120 == 0) {
             cout << months / 12 << "y";

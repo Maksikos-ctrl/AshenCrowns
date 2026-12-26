@@ -233,6 +233,7 @@ void Campaign::day(World& w) {
     heroDay(w);
     progress(w);
     frontier(w);
+    reign(w);
     workSites(w);
     daily(w);
     politics(w);

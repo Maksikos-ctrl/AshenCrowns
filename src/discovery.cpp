@@ -368,6 +368,7 @@ void Campaign::progress(World& w) {
         atlas.destination = -1;
         if (w.lands[i].owner == player) {
             road.place = i;
+            ++oathbook.journeys;
             road.learn(quest::Riding, 14);
             note(w, "Прибытие • " + w.lands[i].name);
         } else
