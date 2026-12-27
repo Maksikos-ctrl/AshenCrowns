@@ -85,6 +85,7 @@ struct Image {
     }
 };
 #include "campaign.hpp"
+#include "ashen.hpp"
 #include "ocean_gl.hpp"
 #include "mesh.hpp"
 #include "field.hpp"
@@ -306,6 +307,7 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        travel.reset();
         page20 = Closed;
         heroClear();
         practice = false;
@@ -387,19 +389,21 @@ struct UI {
 #include "hero_ui.inc"
 #include "reborn_ui.inc"
 #include "crown.inc"
+#include "trek.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
             return;
         auto path = music.settings.parent_path() / "graphics.cfg";
         if (save)
-            ofstream(path) << field.detail << " " << showFPS;
+            ofstream(path) << field.detail << " " << showFPS<<" "<<field.range21<<" "<<field.occlusion21;
         else {
             int k;
             bool v;
-            if (ifstream(path) >> k >> v) {
+            ifstream file(path);if (file >> k >> v) {
                 field.detail = clamp(k, 0, 2);
                 showFPS = v;
+                if(file>>k>>v){field.range21=clamp(k,0,2);field.occlusion21=v;}
             }
         }
     }
@@ -521,6 +525,7 @@ struct UI {
         }
     }
     void update(double dt) {
+        if(travel){move21(dt);return;}
         if (page20 != Closed) {
             moment += dt;
             return;
@@ -883,6 +888,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(travel){landscape21();return;}
         if (settings19) {
             controls19();
             return;
@@ -973,6 +979,7 @@ struct UI {
             button(
                 399, 101, 220, 41, label, [this] { book20(); },
                 o.mode == 1 && game.objective(w) > 0, 16);
+            if(game.atlas.destination<0)button(628,101,243,41,tr("В путь    F3","Explore    F3","Na cestu    F3"),[this]{walkOut();},false,17);
             if (game.atlas.destination >= 0)
                 text(633, 111,
                      "→ " + w.lands[game.atlas.destination].name + "   " +
@@ -1208,6 +1215,7 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if(input21(e))return;
         if (input20(e))
             return;
         if (input19(e))
@@ -2438,6 +2446,13 @@ void test_ui(UI& u) {
     u.back19();
     u.back19();
     require(!u.panel);
+    u.start(0); u.walkOut();require(u.travel&&u.travel->stream.settle());
+    u.frame();snap("valley.bmp");
+    u.game.trek.clock=19.5;u.frame();snap("dusk.bmp");u.game.trek.clock=9;
+    u.game.trek.mounted=true;quest::Input ride;ride.forward=1;
+    for(int k=0;k<88;k++){if(u.game.trek.meeting)u.reply21(false);u.tick21(.05,ride);}
+    require(u.travel && u.game.trek.metres>20 && u.travel->stream.settle());
+    u.frame();snap("ride21.bmp");u.camp21();u.frame();snap("tent.bmp");u.close21();
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
@@ -2468,6 +2483,9 @@ void measure(UI& u) {
     };
     u.start(0);
     profile("strategy");
+    u.walkOut();u.travel->stream.settle();
+    profile("trail21");u.close21();
+    u.start(0);
     u.board19(true);
     profile("world240");
     u.board19(false);
@@ -2641,7 +2659,7 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.0  •  The Crown Awaits", SDL_WINDOWPOS_CENTERED,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.1  •  A World Alive", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);

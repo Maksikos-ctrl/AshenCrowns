@@ -10,6 +10,8 @@ struct OceanGL {
     SDL_Texture* layer = nullptr;
     bool available = false, drawing = false;
     int material = 0;
+    U reliefMap=0;
+    
     struct Vertex {
         F x, y, z, r, g, b, u, v, material;
     };
@@ -30,6 +32,10 @@ struct OceanGL {
         return fn != nullptr;
     }
 #define PROC(type, name, ...) type (*name)(__VA_ARGS__) = nullptr
+    PROC(void,GenTextures,I,U*);
+    PROC(void,BindTexture,U,U);
+    PROC(void,TexImage2D,U,I,I,I,I,I,U,U,const void*);
+    PROC(void,TexParameteri,U,U,I);
     PROC(U, CreateShader, U);
     PROC(void, ShaderSource, U, I, const char**, const I*);
     PROC(void, CompileShader, U);
@@ -113,6 +119,7 @@ struct OceanGL {
         return available = true;
     }
     bool setup() {
+        if(!load(GenTextures,"glGenTextures")||!load(BindTexture,"glBindTexture")||!load(TexImage2D,"glTexImage2D")||!load(TexParameteri,"glTexParameteri"))return false;
         if (!load(CreateShader, "glCreateShader"))
             return false;
         if (!load(ShaderSource, "glShaderSource"))
@@ -180,7 +187,7 @@ struct OceanGL {
  layout(location=3) in vec3 surface;
  layout(location=4) in float depth;
  out vec3 shade;out vec3 uvq;flat out int mat;
- const vec2 quad[6]=vec2[](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1));
+ const vec2 quad[4]=vec2[](vec2(0,0),vec2(1,0),vec2(0,1),vec2(1,1));
  void main(){
  vec2 p=position.xy;
  if(instanced==1)p+=quad[gl_VertexID]*extent;
@@ -190,6 +197,19 @@ struct OceanGL {
  })GL";
         const char* fs = R"GL(#version 330 core
  in vec3 shade;in vec3 uvq;flat in int mat;out vec4 colour;
+ uniform sampler2D relief;
+ // Microfacet response for rough dielectrics on the masonry, wood and roof tiles.
+ float response(vec2 uv,float roughness){
+ vec3 n=normalize(texture(relief,uv).rgb*2.-1.);
+ vec3 l=normalize(vec3(-.4,.55,.89)),v=vec3(0.,0.,1.),h=normalize(l+v);
+ float nl=max(.001,dot(n,l)), nv=max(.001,n.z),nh=max(.001,dot(n,h));
+ float a2=pow(roughness,4.);
+ float f=.04+.96*pow(1.-h.z,5.);
+ float k=(roughness+1.)*(roughness+1.)*.125;
+ float D=a2/(3.141593*pow(nh*nh*(a2-1.)+1.,2.));
+ float G=nl*nv/((nl*(1.-k)+k)*(nv*(1.-k)+k));
+ return .53+.55*nl*(1.-f)+min(.28,D*G*f/(4.*nv));
+ }
  void main(){
  vec2 p=gl_FragCoord.xy;
  float grain=fract(52.982*fract(dot(p,vec2(.06711,.005837))));
@@ -202,7 +222,7 @@ struct OceanGL {
  float mortar=smoothstep(.02,.104,min(p.x,p.y));
  float tile=fract(sin(dot(floor(grid),vec2(43.1,14.7)))*2158.);
  float texel=mat==3?.92+.09*sin(uv.x*62.+sin(uv.y*8.)):.75+.19*mortar+.12*tile;
- factor*=mix(texel,1.,smoothstep(.2,1.3,length(fwidth(grid))));
+ factor*=mix(texel*response(uv,mat==2?.43:.77),1.,smoothstep(.2,1.3,length(fwidth(grid))));
  }
  colour=vec4(shade*factor,1);
  })GL";
@@ -228,6 +248,19 @@ struct OceanGL {
         if (!ok)
             return false;
         UseProgram(program);
+        // Tileable relief baked once per context, sampled in tangent space.
+        std::array<unsigned char,128*128*3> tile{};
+        for(int y=0;y<128;y++) for(int x=0;x<128;x++){
+            double u=x*.0490873852,v=y*.0490873852;
+            double a=.25*cos(8*u+.64*sin(12*v))+.12*sin(31*u+3*v);
+            double b=.25*cos(16*v)+.14*sin(23*v-7*u);
+            int i=3*(y*128+x);
+            tile[i]=128+126*a;tile[i+1]=128+126*b;tile[i+2]=128+126*sqrt(1-a*a-b*b);
+        }
+        GenTextures(1,&reliefMap);BindTexture(0x0DE1,reliefMap);
+        TexImage2D(0x0DE1,0,0x8051,128,128,0,0x1907,0x1401,tile.data());
+        TexParameteri(0x0DE1,0x2801,0x2601);TexParameteri(0x0DE1,0x2800,0x2601);
+        Uniform1i(GetUniformLocation(program,"relief"),0);
         mode = GetUniformLocation(program, "instanced");
         GenVertexArrays(2, vao);
         GenBuffers(2, buffer);
@@ -285,7 +318,7 @@ struct OceanGL {
         sprites.push_back({z, int16_t(x), int16_t(y), int16_t(w), int16_t(h), uint8_t(rgb >> 16),
                            uint8_t(rgb >> 8), uint8_t(rgb), 0});
     }
-    void finish() {
+    void finish(float* depthOut=nullptr, U* colourOut=nullptr) {
         BindVertexArray(vao[0]);
         BindBuffer(0x8892, buffer[0]);
         Uniform1i(mode, 0);
@@ -296,7 +329,14 @@ struct OceanGL {
             BindBuffer(0x8892, buffer[1]);
             Uniform1i(mode, 1);
             BufferData(0x8892, sprites.size() * sizeof(Instance), sprites.data(), 0x88e0);
-            DrawArraysInstanced(4, 0, 6, sprites.size());
+            DrawArraysInstanced(5, 0, 4, sprites.size());
+        }
+        if(depthOut&&colourOut){
+            ReadPixels(0,0,960,620,0x1902,0x1406,depthOut);
+            ReadPixels(0,0,960,620,0x80e1,0x1401,colourOut);
+            restore();drawing=false;
+            for(int i=0;i<960*620;i++) depthOut[i]=1.f/std::max(.0001f,depthOut[i])-1.f;
+            return;
         }
         ReadPixels(0, 0, 960, 620, 0x1908, 0x1401, image.data());
         restore();

@@ -16,13 +16,15 @@ int main() {
     u.testing = true;
     if (!u.music.load())
         return 2;
-    auto out = fopen("movie20.raw", "wb");
+    auto out = fopen("movie21.raw", "wb");
     vector<Sint16> samples(2100);
     vector<unsigned> pixels(W * H);
     int frame = 0;
     quest::Input control;
     auto step = [&]() {
-        if (u.game.road.mode != quest::Map) {
+        if (u.travel)
+            u.tick21(1. / 21, control);
+        else if (u.game.road.mode != quest::Map) {
             u.moment += 1. / 21;
             u.advanceHero(1. / 21, control);
         } else
@@ -50,108 +52,125 @@ int main() {
         u.mx = u.my = 0;
         hold(seconds);
     };
-    hold(2.2);
-    click(171, 428, 1.7);
-    click(1097, 832, 4.0);
-    click(762, 634, 1.4);
-    click(171, 391, 1.52);
-    click(195, 439, 1.5);
-    click(1212, 137, 1.2);
-    click(96, 122, 1.4);
-    if (u.panel != 28)
-        return 5;
-    click(233, 122, .9);
-    u.goal19 = 111;
-    for (int i = 0; i < 53; i++) {
-        u.px19 -= .33;
-        u.pz19 += .217;
-        u.yaw19 += .004;
-        step();
-    }
-    click(422, 125, 1.65);
-    click(113, 131, 1.25);
-    click(1220, 433, 1.32);
-    if (u.panel != 29)
-        return 7;
-    for (int i = 0; i < 51; i++) {
-        u.yaw19 += .007;
-        step();
-    }
-    click(1172, 717, 1.3);
-    auto pos = u.field.marks[14];
-    click(int(pos.x * 1.5), int(pos.y * 1.5), .64);
-    click(1241, 257, 1.);
-    click(1254, 718, 1.35);
-    cerr << "placed " << u.game.domain.towns[u.zone19].lots[14].kind << "\n";
-    u.goal19 = 53;
-    for (int i = 0; i < 73; i++) {
-        u.yaw19 -= .005;
-        u.clock19 += .128;
-        step();
-    }
-    click(922, 896, 1.);
-    u.clock19 = 11.2;
-    click(1270, 789, 1.42);
-    if (!u.view19)
-        return 8;
-    auto walk = [&](int count, double x, double z) {
-        for (int i = 0; i < count; i++) {
-            u.walker19.z += z;
-            u.walker19.x += x;
-            u.walker19.cycle += .39;
-            step();
-        }
-    };
-    walk(20, -.074, .095);
-    hold(.62);
-    u.enter19();
-    if (u.room19 < 0)
-        return 9;
+    hold(2);
+    u.start(0);
     hold(1.6);
-    walk(18, 0, .098);
-    click(850, 832, 1.49);
-    u.back19();
-    walk(19, .078, .117);
-    u.walker19.horse = true;
-    walk(67, 0, .217);
-    u.walker19.horse = false;
-    hold(.64);
-    u.back19();
-    for (int i = 0; i < 42; i++) {
-        u.yaw19 += .013;
+    u.walkOut();
+    if (!u.travel)
+        return 5;
+    auto& q = u.game.trek;
+    auto& s = u.travel->stream;
+    if (!s.settle())
+        return 6;
+    auto still = [&](string name) { snap(("" + name + ".bmp").c_str()); };
+    hold(.45);
+    u.speaker21 = u.local21();
+    if (u.speaker21 >= 0) {
+        hold(1.8);
+        still("resident");
+        u.travel->give(u.w, u.game, u.speaker21);
+        hold(1.1);
+        u.speaker21 = -1;
+    }
+    control.forward = 1;
+    hold(2.1);
+    q.mounted = true;
+    hold(3.35);
+    for (int j = 0; j < 38 && !q.meeting; j++)
+        step();
+    control = {};
+    if (q.meeting) {
+        hold(2.6);
+        still("meet");
+        u.reply21(true);
+        if (q.meeting)
+            u.reply21(false);
+    }
+    control.turn = .64;
+    hold(1.42);
+    control = {};
+    hold(.5);
+    auto cut = [&](ashen::Point p, double yaw, double hour) {
+        q.x = p.x;
+        q.z = p.z;
+        q.yaw = u.travel->cam = yaw;
+        q.clock = hour;
+        q.meeting = 0;
+        s.update(p);
+        if (!s.settle())
+            exit(9);
+        u.travel->camY = s.height(p);
+        u.travel->velocityX = u.travel->velocityZ = 0;
+        control = {};
+        step();
+    };
+    auto& land = s.map();
+    q.mounted = false;
+    auto town = land.towns[q.home];
+    cut({town.x, town.z + 18}, 3.14, 18.86);
+    control.forward = 1;
+    hold(3.32);
+    still("return21");
+    for (int k = 0; k < 64; k++) {
+        q.clock += .041;
+        control.forward = 0;
         step();
     }
-    click(1246, 47, 1.25);
-    click(445, 117, 2.1);
-    if (u.page20 != UI::Journal || u.game.oathbook.chapter != 1)
-        return 10;
-    click(819, 717, 1.6);
-    click(1194, 148, .7);
-    u.timer.paused = false;
-    u.timer.speed = 5;
+    still("night21");
+    for (int z = 40; z < 720; z += 4)
+        for (int x = 170; x < 910; x += 4) {
+            ashen::Point p{double(x), double(z)};
+            if (land.sample(p).kind == ashen::Stream &&
+                land.sample({p.x, p.z + 4}).kind == ashen::Stream) {
+                cut(p, .04, 13);
+                control.forward = .6;
+                hold(1.7);
+                still("ford");
+                control.turn = .34;
+                hold(1.7);
+                goto found;
+            }
+        }
+found:
+    for (int y = 3; y < 22; y++)
+        for (int x = 4; x < 27; x++) {
+            auto tile = land.generate({x, y});
+            for (auto o : tile.props)
+                if (o.kind == ashen::Grotto) {
+                    cut({o.p.x, o.p.z - 9}, 0, 14.4);
+                    hold(.52);
+                    still("grotto");
+                    control.forward = 1;
+                    hold(2.42);
+                    control = {};
+                    hold(.5);
+                    if (q.meeting)
+                        u.reply21(false);
+                    u.camp21();
+                    hold(1.6);
+                    goto camped;
+                }
+        }
+camped:
+    cut({q.campX, q.campZ - 4}, 0, 19.65);
+    hold(2);
+    still("watch");
+    control.turn = -.27;
     hold(1.5);
-    u.timer.paused = true;
+    u.close21();
+    u.start(0);
     u.exercise(false);
-    hold(1.52);
+    hold(1.2);
     u.halt = false;
-    for (int i = 0; i < 136; i++) {
+    for (int i = 0; i < 80; i++) {
         u.field.cam.yaw = .22 * sin(i * .028);
-        u.field.cam.distance = 135 - 98. * i / 136;
+        u.field.cam.distance = 135 - 98. * i / 80;
         step();
     }
-    cerr << "army " << u.field.drawn.units << endl;
     u.endExercise();
-    u.sampleSea();
-    u.freezeSea = false;
-    for (int i = 0; i < 94; i++) {
-        u.seaYaw = .28 * sin(i * .053);
-        u.seaZoom = 72 - i * .24;
-        step();
-    }
-    u.leaveSea();
     u.menu = true;
     u.page20 = UI::Title;
-    hold(2.4);
+    hold(1.8);
     fclose(out);
     cerr << "frames " << frame << endl;
     oceanGL.shutdown();

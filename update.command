@@ -2,8 +2,8 @@
 set -eu
 target="${1:-$PWD}"
 if [[ ! -f "$target/src/discovery.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 1.9.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 1.9. Укажите его папку первым аргументом."
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 2.0.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 2.0. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -15,90 +15,75 @@ fi
 files=(
     CMakeLists.txt
     README.md
-    assets/sound/crown.wav
-    assets/sound/ribbon.wav
-    data/crown.txt
-    data/oath.json
+    assets/sound/brook.wav
+    assets/sound/wilds.wav
     data/reborn.txt
     docs/BENCHMARK.ru.md
+    docs/ENGINE.ru.md
     docs/GAMEPLAY.ru.md
     docs/RELEASE.ru.md
-    docs/results/2.0/display.txt
-    docs/results/2.0/dummy.txt
-    docs/results/2.0/finaltests.txt
-    docs/results/2.0/gl.txt
-    docs/results/2.0/gl20.txt
-    docs/results/2.0/journey.txt
-    docs/results/2.0/sim123_6_rider_300.txt
-    docs/results/2.0/sim123_6_rider_500.txt
-    docs/results/2.0/sim131_10_rider_300.txt
-    docs/results/2.0/sim131_10_rider_500.txt
-    docs/results/2.0/sim158_6.txt
-    docs/results/2.0/sim158_6_rider_300.txt
-    docs/results/2.0/sim15_10_rider_500.txt
-    docs/results/2.0/sim2026_10.txt
-    docs/results/2.0/sim2026_10_rider_300.txt
-    docs/results/2.0/sim29_6_rider_500.txt
-    docs/results/2.0/sim421_0_rider_500.txt
-    docs/results/2.0/sim442_6_rider_500.txt
-    docs/results/2.0/sim847_0.txt
-    docs/results/2.0/sim847_0_rider.txt
-    docs/results/2.0/sim847_0_rider_300.txt
-    docs/results/2.0/sim847_0_rider_500.txt
-    docs/results/2.0/soaklog.txt
-    docs/results/2.0/sw20.txt
-    screenshots/aftermath.png
-    screenshots/armada.png
-    screenshots/avenue.png
-    screenshots/broadside.png
-    screenshots/challenge.png
-    screenshots/ending0.png
-    screenshots/ending1.png
-    screenshots/ending2.png
-    screenshots/evening.png
-    screenshots/front.png
-    screenshots/global.png
-    screenshots/hero.png
-    screenshots/honours.png
-    screenshots/inn.png
-    screenshots/lineage.png
-    screenshots/lists.png
+    docs/results/2.1/display.txt
+    docs/results/2.1/dummy.txt
+    docs/results/2.1/finaltests.txt
+    docs/results/2.1/gl.txt
+    docs/results/2.1/gl21.txt
+    docs/results/2.1/journey.txt
+    docs/results/2.1/loadtest.txt
+    docs/results/2.1/ride_gl.txt
+    docs/results/2.1/ride_sdl.txt
+    docs/results/2.1/sim123_6_rider_300.txt
+    docs/results/2.1/sim123_6_rider_500.txt
+    docs/results/2.1/sim131_10_rider_300.txt
+    docs/results/2.1/sim131_10_rider_500.txt
+    docs/results/2.1/sim158_6.txt
+    docs/results/2.1/sim158_6_rider_300.txt
+    docs/results/2.1/sim15_10_rider_500.txt
+    docs/results/2.1/sim2026_10.txt
+    docs/results/2.1/sim2026_10_rider_300.txt
+    docs/results/2.1/sim29_6_rider_500.txt
+    docs/results/2.1/sim421_0_rider_500.txt
+    docs/results/2.1/sim442_6_rider_500.txt
+    docs/results/2.1/sim847_0.txt
+    docs/results/2.1/sim847_0_rider.txt
+    docs/results/2.1/sim847_0_rider_300.txt
+    docs/results/2.1/sim847_0_rider_500.txt
+    docs/results/2.1/soaklog.txt
+    docs/results/2.1/sw21.txt
+    screenshots/dusk.png
+    screenshots/ford.png
+    screenshots/grotto.png
     screenshots/map.png
-    screenshots/mass.png
+    screenshots/meet.png
     screenshots/menu.png
-    screenshots/oath.png
-    screenshots/plan.png
-    screenshots/rider.png
-    screenshots/satchel.png
+    screenshots/night21.png
+    screenshots/resident.png
+    screenshots/return21.png
+    screenshots/ride21.png
     screenshots/settings.png
-    screenshots/setup.png
-    screenshots/siege.png
-    screenshots/talk.png
-    screenshots/workshop.png
-    src/adventure.cpp
-    src/battlefield.inc
-    src/campaign.cpp
+    screenshots/tent.png
+    screenshots/valley.png
+    screenshots/watch.png
+    src/ashen.hpp
     src/campaign.hpp
-    src/commerce.cpp
-    src/court.inc
     src/crown.inc
     src/discovery.cpp
-    src/district.inc
-    src/hero_ui.inc
+    src/field.hpp
+    src/living.cpp
+    src/living.hpp
     src/main.cpp
     src/music.hpp
-    src/oath.cpp
-    src/oath.hpp
     src/ocean_gl.hpp
     src/palace.inc
-    src/reborn.cpp
     src/reborn_ui.inc
     src/save.cpp
     src/sound.inc
-    tests/century.cpp
-    tests/oath.cpp
-    tests/town18.json
-    tools/campaign_check.cpp
+    src/stream.cpp
+    src/trek.inc
+    src/valley.inc
+    tests/first19.json
+    tests/living21.cpp
+    tools/display_check.cpp
+    tools/ride_check.cpp
     tools/trailer.cpp
     update.command
 )

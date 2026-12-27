@@ -5,9 +5,15 @@ bool wasSiege = false;
 static constexpr const char* titlesMusic[] = {
     "Можжевеловый путь", "Танец у очага", "Первый иней",   "Под знамёнами", "У ворот",
     "Стяг рассвета",     "Золотая мера",  "Линия прилива", "Песнь сводов",  "Дорога на юг",
-    "За горизонт",       "Под кровлей",   "Клятва пепла"};
+    "За горизонт",       "Под кровлей",   "Клятва пепла","Перевал"};
 void soundscape() {
     using S = Music;
+    if(travel){
+        auto& q=game.trek;
+        int wet=game.climate(w,travel->near).kind;
+        int ambient=travel->stream.map().sample({q.x,q.z}).kind==ashen::Stream?S::Brook:wet==1?S::Rain:q.clock>=20||q.clock<6?S::Wind:S::Birds;
+        music.scene(S::Wilds,ambient);return;
+    }
     if (page20 != Closed) {
         music.scene(S::Crown, -1);
         return;

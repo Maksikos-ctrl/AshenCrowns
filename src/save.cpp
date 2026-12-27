@@ -6,6 +6,11 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace ashen {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Trek, x, z, yaw, clock, metres, next, campX, campZ, home, goal,
+                                   incidents, meeting, camps, restUntil, days, mounted, affinity,
+                                   lastHelp)
+}
 namespace oath {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(House, elder, age, heir, youth, generation, ally, levy)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Record, mode, chapter, ending, journeys, projects, visits,
@@ -20,7 +25,8 @@ static uint32_t fingerprint(const J& payload) {
     return sum;
 }
 static bool intact(J& doc) {
-    if (!doc.is_object() || !doc.contains("seal") || doc.value("version", 0) != 19)
+    if (!doc.is_object() || !doc.contains("seal") ||
+        (doc.value("version", 0) != 19 && doc.value("version", 0) != 20))
         return false;
     auto seal = doc.at("seal");
     doc.erase("seal");
@@ -147,7 +153,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 19},
+    J data = {{"version", 20},
+              {"trek", g.trek},
               {"oath", g.oathbook},
               {"domain", g.domain},
               {"discovery", g.atlas},
@@ -186,7 +193,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
              old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
              old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
-             old["version"] == 17 || old["version"] == 18)) {
+             old["version"] == 17 || old["version"] == 18 || old["version"] == 19)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -220,8 +227,9 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 8 || data.at("version") == 9 || data.at("version") == 10 ||
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
-          data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19);
-    if (data.contains("seal") || data.at("version") == 19)
+          data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19 ||
+          data.at("version") == 20);
+    if (data.contains("seal") || data.at("version") >= 19)
         check(intact(data));
     unsigned key = data.at("campaign").at("key");
     Campaign temp(key);
@@ -528,7 +536,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         if (h.mode == quest::TownWalk)
             check(!temp.b.land && !temp.ocean.clash.active());
     }
-    if (data.at("version") == 19) {
+    if (data.at("version") >= 19) {
         auto& o = data.at("oath");
         check(o.at("houses").size() == 9 && o.at("choices").size() == 6 &&
               o.at("earned").size() == 50);
@@ -539,6 +547,13 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             for (auto& b : d.lots)
                 if (b.kind > 1 && b.ready)
                     temp.oathbook.projects++;
+    }
+    if (data.at("version") == 20) {
+        auto& trek = data.at("trek");
+        check(trek.at("affinity").size() == ashen::residents &&
+              trek.at("lastHelp").size() == ashen::residents);
+        trek.get_to(temp.trek);
+        check(temp.trek.valid());
     }
     w = std::move(world);
     g = std::move(temp);

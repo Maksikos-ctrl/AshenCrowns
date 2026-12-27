@@ -75,7 +75,7 @@ void title20() {
     seal20(116, 93, 30);
     text(90, 148, "Ashen", 61, ink, 0, true);
     text(86, 210, "Crowns", 74, gold, 0, true);
-    text(93, 317, "T H E   C R O W N   A W A I T S", 17, ink);
+    text(93, 317, "A   W O R L D   A L I V E", 17, ink);
     box(92, 367, 358, 1, 0xc3a369);
     for (int i = 0; i < 6; i++) {
         string label = i == 4 ? tr("Настройки", "Settings", "Nastavenia") : line20(i == 5 ? 4 : i);
@@ -101,7 +101,7 @@ void title20() {
             box(56, y + 14, 4, 28, gold);
         text(94, y + 9, label, 22, over || !i ? gold : ink, 0, i == 0);
     }
-    text(94, 825, "E I R A V E L     /     2.0    •    PREVIEW", 14, dim);
+    text(94, 825, "E I R A V E L     /     2.1    •    PREVIEW", 14, dim);
     for (int j = 0; j < 3; j++)
         button(
             1145 + 82 * j, 44, 72, 41, array<string, 3>{"RU", "EN", "SK"}[j],

@@ -1,4 +1,5 @@
 #pragma once
+#include "living.hpp"
 #include "reborn.hpp"
 #include "world.hpp"
 #include "discovery.hpp"
@@ -112,6 +113,7 @@ struct Lineage {
 #include "oath.hpp"
 struct Campaign {
     oath::Record oathbook;
+    ashen::Trek trek;
     void beginOath(World&,int,const oath::Rules&,int,int);
     void tally(const World&);
     void reign(World&);

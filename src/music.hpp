@@ -27,11 +27,13 @@ struct Music {
         Horizon,
         Reign,
         Crown,
+        Wilds,
         Rain,
         Wind,
         Birds,
         Surf,
         Quay,
+        Brook,
         Rigging,
         Signal,
         Victory,
@@ -61,12 +63,12 @@ struct Music {
     };
     static constexpr int rate = 22050;
     static constexpr const char* names[] = {
-        "juniper", "hearth",  "frost",   "banners", "breach",  "standards", "guild",  "charts",
-        "minster", "journey", "horizon", "reign",   "crown",   "rain",      "wind",   "birds",
-        "surf",    "quay",    "rigging", "signal",  "victory", "defeat",    "iron0",  "iron1",
-        "iron2",   "ram",     "arrow",   "step",    "click",   "thunder",   "hooves", "masonry",
-        "rally",   "bell",    "chime",   "pages",   "boot",    "gallop",    "steel",  "seal",
-        "survey",  "joinery", "ribbon"};
+        "juniper", "hearth",  "frost",   "banners", "breach",  "standards", "guild",   "charts",
+        "minster", "journey", "horizon", "reign",   "crown",   "wilds",     "rain",    "wind",
+        "birds",   "surf",    "quay",    "brook",   "rigging", "signal",    "victory", "defeat",
+        "iron0",   "iron1",   "iron2",   "ram",     "arrow",   "step",      "click",   "thunder",
+        "hooves",  "masonry", "rally",   "bell",    "chime",   "pages",     "boot",    "gallop",
+        "steel",   "seal",    "survey",  "joinery", "ribbon"};
     struct Voice {
         int sound = -1;
         size_t cursor = 0;

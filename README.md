@@ -2,11 +2,23 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.0_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.1_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 
-## 2.0 · The Crown Awaits · Preview
+## 2.1 · A World Alive · Preview
+
+![An evening on the road](screenshots/return21.png)
+
+Start a game and press **F3** on the mainland map. Walk with WASD, turn with Q/E, talk with F, mount with H, cycle friendly destinations with Tab and face the marker with G. Use L to rest, B to enter your district and Esc to return to the map. F5 overwrites manual slot one. F2 in the main menu controls view distance and ambient occlusion.
+
+The mainland has 60 connected settlements. The other 180 provinces stay on the atlas. A resident component store simulates the nearest district in detail. This is an incremental engine upgrade. The atlas and walking terrain use different meshes. Interiors still use scene changes. English and Slovak cover the new travel controls and encounters, with some older text remaining in Russian.
+
+Extract the Windows bundle or use `bash play.command` on macOS and Linux. For a separate build, run CMake in Release mode and use CTest. Back up saves first. Format 20 accepts 5 through 19, including story progress from 2.0. Updating an existing source tree with `bash update.command /path/to/old/project` requires version 2.0 and replaces changed files after backing them up. Windows was cross-compiled. Linux was tested. Windows and macOS runtime checks remain outstanding.
+
+[Engine notes](docs/ENGINE.ru.md) · [Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md)
+
+## 2.0 · The Crown Awaits · History
 
 ![Story decision](screenshots/oath.png)
 

@@ -121,3 +121,90 @@
 В казне|In treasury|V pokladnici
 Сохранить|Save|Uložiť
 Продолжить игру|Continue game|Pokračovať v hre
+Степь|Steppe|Step
+Леса|Forests|Lesy
+Горы|Mountains|Hory
+Зерно|Grain|Obilie
+Железо|Iron|Železo
+К карте|Map|Na mapu
+Крепость|Fortress|Pevnosť
+Летопись|Chronicle|Kronika
+Деревня|Village|Dedina
+Город|City|Mesto
+Таран|Ram|Baranidlo
+Казна|Treasury|Pokladnica
+Перемирие|Truce|Prímerie
+Наследник|Heir|Dedič
+Посад|Borough|Mestečko
+Лекарь|Healer|Liečiteľ
+Личный бой|Combat|Osobný boj
+Древесина|Timber|Drevo
+Герой недоступен|Hero unavailable|Hrdina nie je k dispozícii
+Военный двор|War council|Vojenská rada
+Назначить|Appoint|Vymenovať
+Военное дело|Warfare|Vojenstvo
+Управление|Stewardship|Správa
+Дерево|Wood|Drevo
+Настройки|Settings|Nastavenia
+Застройка|Construction|Výstavba
+Недоступно|Unavailable|Nedostupné
+Главное меню|Main menu|Hlavné menu
+Проверьте казну и срок до пира.|Check funds and time until the feast.|Skontroluj pokladnicu a čas do hostiny.
+Мирный договор|Peace treaty|Mierová zmluva
+Нет договора|No treaty|Bez zmluvy
+Дар принят.|Gift accepted.|Dar prijatý.
+Недостаточно золота.|Not enough gold.|Nedostatok zlata.
+Отход|Withdraw|Ústup
+Свободная земля|Unclaimed land|Voľné územie
+Обстрел|Bombard|Ostreľovať
+Абордаж|Board|Nalodiť sa
+В главное меню|Main menu|Hlavné menu
+Решение принято|Decision made|Rozhodnutie prijaté
+Приостановить|Pause|Pozastaviť
+Держава пала|The realm has fallen|Ríša padla
+На троне|Reigning|Na tróne
+Любовь|Love|Láska
+В браке|Married|V manželstve
+Приказ отдан.|Orders issued.|Rozkaz vydaný.
+Ясно|Clear|Jasno
+Гроза|Storm|Búrka
+Снег|Snow|Sneh
+Туман|Fog|Hmla
+Метель|Blizzard|Fujavica
+Зной|Heat|Horúčava
+На площадь|Town square|Na námestie
+Запас|Stock|Zásoby
+Цена|Price|Cena
+Корабль|Ship|Loď
+Совет города|City council|Mestská rada
+Возрождение|Rebirth|Znovuzrodenie
+Родитель|Parent|Rodič
+Герой в пути|Hero travelling|Hrdina na ceste
+Снаряжение изменено|Gear changed|Výstroj zmenený
+Поручение принято|Quest accepted|Úloha prijatá
+Силы восстановлены|Strength restored|Sily obnovené
+Защитите поселение|Defend the settlement|Bráň osadu
+Поручение исполнено|Quest complete|Úloha splnená
+Подойдите к стойке или к выходу|Approach the counter or the exit|Choď k pultu alebo k východu
+Подойдите к жителю или входу под навесом|Approach a resident or a covered entrance|Pristúp k obyvateľovi alebo ku vchodu pod strieškou
+Пленение|Capture|Zajatie
+Вернуться на карту и ждать|Return to the map and wait|Vrátiť sa na mapu a čakať
+Снаряжение|Gear|Výstroj
+Покупка и экипировка|Buy and equip|Kúpiť a vybaviť
+Выберите предмет|Choose an item|Vyber predmet
+Трактирщик|Innkeeper|Hostinský
+Староста|Elder|Starosta
+Учитель|Tutor|Učiteľ
+Распорядитель|Steward|Správca
+Давайте обсудим дела нашей общины.|Let us discuss our community.|Porozprávajme sa o našej obci.
+Таверна|Tavern|Krčma
+Ристалище|Lists|Kolbisko
+Поединок|Duel|Súboj
+Защита|Defence|Obrana
+В седле|Mounted|V sedle
+Пешком|On foot|Pešo
+Улица мастеров|Artisans' street|Ulica remeselníkov
+Рыцари|Knights|Rytieri
+Стрелки степи|Steppe archers|Stepní lukostrelci
+Секирники|Axemen|Sekerníci
+Не удалось записать игру|Save failed|Uloženie zlyhalo

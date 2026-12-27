@@ -162,6 +162,7 @@ struct Field {
 #include "avatar.inc"
 #include "monuments.inc"
 #include "district.inc"
+#include "valley.inc"
 #include "walk.inc"
 #include "battlefield.inc"
 #include "waterfront.inc"

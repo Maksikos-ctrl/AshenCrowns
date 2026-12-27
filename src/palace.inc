@@ -94,9 +94,9 @@ void home() {
         }
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
     text(156, 221,
-         tr("ЭЙРАВЕЛЬ     /     2.0     •     КОРОНА ЖДЁТ",
-            "EIRAVEL    /    2.0    •    THE CROWN AWAITS",
-            "EIRAVEL    /    2.0    •    KORUNA ČAKÁ"),
+         tr("ЭЙРАВЕЛЬ     /     2.1     •     ЖИВОЙ МИР",
+            "EIRAVEL    /    2.1    •    A WORLD ALIVE",
+            "EIRAVEL    /    2.1    •    ŽIVÝ SVET"),
          16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   5 000", [this] { exercise(false); }, true, 19);

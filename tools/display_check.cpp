@@ -37,6 +37,11 @@ int main() {
         u.settings19 = false;
         for (int j = 0; j < 20; j++) {
             u.start(0);
+            u.walkOut();
+            if (!u.travel || !u.travel->stream.settle())
+                return 9;
+            u.frame();
+            u.close21();
             u.board19(false);
             u.frame();
             u.click(1200, 714);

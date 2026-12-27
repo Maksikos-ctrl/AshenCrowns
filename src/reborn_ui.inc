@@ -111,6 +111,8 @@ void controls19() {
             graphics(true);
         },
         showFPS);
+    button(165,750,325,48,tr("Дальность","View range","Dohľad")+"   "+to_string(field.range21+1)+" / 3",[this]{field.range21=(field.range21+1)%3;graphics(true);});
+    button(506,750,320,48,"SSAO   /   F3",[this]{field.occlusion21=!field.occlusion21;graphics(true);},field.occlusion21);
     text(710, 634, oceanGL.available ? "OpenGL Core  /  GLSL 330" : "SDL2", 19, green);
     text(710, 675,
          tr("Смена рендерера при запуске", "Renderer selected at launch",
