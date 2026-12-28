@@ -8,6 +8,30 @@ void citadel(const Campaign& g, const World& w, double t) {
     double wallX = urban ? -9 * s : 0;
     for (int k = -21; k <= 21; k++) {
         double z = k * 2.;
+        int segment = abs(k) < 2 ? 3
+                      : k < 0    ? (k < -12  ? 0
+                                    : k < -5 ? 1
+                                             : 2)
+                                 : (k > 12  ? 6
+                                    : k > 5 ? 5
+                                            : 4);
+        int hp = g.steel.masonry[segment];
+        if (g.steel.fire[segment] && hp) {
+            for (int j = 0; j < 4; j++)
+                block(wallX - .9 * s, 1.3 + .38 * j, z + .5 * sin(t * 4 + j), .68,
+                      1.5 + .81 * sin(j + t * 8 + k), .69, j % 2 ? 0xffbe47 : 0xf45822, .1);
+            block(wallX + .9 * sin(z), 5.2 + fmod(t * 1.6 + abs(k), 3.), z, 1.13, 1.72, 1.06,
+                  0x514b49, .25);
+        }
+        if (!hp && abs(k) >= 2) {
+            for (int j = 0; j < 5; j++) {
+                double q = urban ? 1. : min(1., g.clash.clock * 1.25);
+                double y = max(0., 3.2 + 1.6 * q - 5.8 * q * q);
+                block(wallX + sin(k * 79 + j) * q * 2.7, .02 + y, z + .48 * cos(j * 2.1), .87,
+                      .36 + .17 * j, .98, dark, .72, q * j);
+            }
+            continue;
+        }
         if (abs(k) < 2) {
             double gate = g.clash.wall * .045;
             if (gate > 0)
@@ -19,10 +43,10 @@ void citadel(const Campaign& g, const World& w, double t) {
             continue;
         }
         bool tower = abs(k) == 2 || abs(k) % 8 == 0;
-        double h = tower ? 7 : 4.7;
+        double h = (tower ? 7 : 4.7) * (.48 + .0052 * hp);
         double damage = (100 - g.clash.wall) * .032 * max(0., 1. - abs(k) / 6.);
         if (abs(k) < 6)
-            h -= damage;
+            h = max(1.2, h - damage);
         double width = tower ? 3.8 : 1.9;
         block(wallX, 0, z, width, h, tower ? 3.7 : 2, stone);
         block(wallX, h - .29, z, width + .25, .32, tower ? 4 : 2, dark);
@@ -72,7 +96,23 @@ void citadel(const Campaign& g, const World& w, double t) {
                 block(x + j * 1.2, .03, z + l * 1.17, 1.08, 1.06, .31, 0x492f20, .81);
                 block(x + j * 1.2, .43, z + l * 1.33, .33, .29, .12, brass);
             }
-        if (m == tactics::Tower) {
+        if (m == tactics::Ballista || m == tactics::Firepot) {
+            block(x, .92, z, .54, 1.32, .54, wood);
+            block(x, 2.1, z, 3.8, .4, .51, brass);
+            double zz = (g.steel.target - 3) * 11.;
+            if (m == tactics::Ballista) {
+                block(x + s, 2.22, z, .23, .24, 4.14, wood);
+                block(x * (1 - phase), 2.56 + phase * .7, z + (zz - z) * phase, 2., .16, .19,
+                      0xf5edd6);
+            } else {
+                block(x, 2.3, z, 1.78, .7, 1.19, 0x584239);
+                for (int a = 0; a < 8; a++) {
+                    double u = fmod(phase + .02 * a, 1.);
+                    block(x * (1 - u), 2.94 + 6 * u * (1 - u), z + (zz - z) * u, .75, .9, .72,
+                          a % 2 ? 0xff6a21 : 0xffc15c, .36);
+                }
+            }
+        } else if (m == tactics::Tower) {
             for (int j : {-1, 1})
                 for (int l : {-1, 1})
                     block(x + j * 1.48, .9, z + l * .91, .3, 6, .29, wood);

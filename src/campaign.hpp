@@ -1,3 +1,4 @@
+#include "steel.hpp"
 #pragma once
 #include "living.hpp"
 #include "reborn.hpp"
@@ -114,6 +115,10 @@ struct Lineage {
 struct Campaign {
     oath::Record oathbook;
     ashen::Trek trek;
+    forge::State steel;
+    bool outfit(World&,int,int,int);
+    bool muster(World&,bool);
+    void duelLines();
     void beginOath(World&,int,const oath::Rules&,int,int);
     void tally(const World&);
     void reign(World&);

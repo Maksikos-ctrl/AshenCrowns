@@ -214,7 +214,7 @@ bool Travel::tick(World& w, Campaign& g, quest::Input in, double dt) {
     body.horse = q.mounted;
     body.yaw = q.yaw;
     double dir = sin(q.yaw), front = cos(q.yaw);
-    double pace = (body.horse ? 10.5 : in.run ? 6. : 3.65) / max(1., hypot(in.right, in.forward));
+    double pace = (body.horse ? 10.5+g.steel.protection(forge::Horse)*.085 : in.run ? 6. : 3.65) / max(1., hypot(in.right, in.forward));
     if (stream.map().sample({q.x, q.z}).kind == Stream)
         pace *= .53;
     double k = 1 - exp(-11 * dt);

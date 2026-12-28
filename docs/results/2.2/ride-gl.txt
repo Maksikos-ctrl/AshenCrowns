@@ -1,0 +1,3 @@
+GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 / llvmpipe (LLVM 19.1.7, 256 bits)
+ride frames=360 fps=25.5203 p95_ms=66.9113 worst_ms=109.35 path=107.172 encounters=1 loaded=61
+rss_kib 134176

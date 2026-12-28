@@ -1,0 +1,19 @@
+GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 / llvmpipe (LLVM 19.1.7, 256 bits)
+frame 0 panel 0 member 0 scene -1
+frame 36 panel 0 member 0 scene -1
+frame 70 panel 31 member 0 scene -1
+frame 104 panel 31 member 0 scene -1
+frame 118 panel 31 member 0 scene -1
+frame 136 panel 31 member 0 scene -1
+frame 158 panel 31 member 0 scene -1
+frame 178 panel 31 member 0 scene -1
+frame 198 panel 31 member 0 scene -1
+frame 216 panel 0 member 0 scene -1
+parry 1 combo 1
+frame 444 panel 31 member 0 scene -1
+frame 464 panel 31 member 0 scene -1
+frame 484 panel 0 member 0 scene -1
+frame 572 panel 30 member 0 scene -1
+streets 1
+frame 1049 panel 0 member 0 scene -1
+frames 1084

@@ -6,6 +6,13 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace forge {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Agent, life, energy, nerve, action, target, forward, side)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(State, selected, durability, grade, wounds, merit, nextCamp,
+                                   combo, lastDir, wind, zone, lastDamage, parries, counters, elite,
+                                   chain, guard, riposte, impulse, momentum, line, masonry, fire,
+                                   target)
+} // namespace forge
 namespace ashen {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Trek, x, z, yaw, clock, metres, next, campX, campZ, home, goal,
                                    incidents, meeting, camps, restUntil, days, mounted, affinity,
@@ -26,7 +33,8 @@ static uint32_t fingerprint(const J& payload) {
 }
 static bool intact(J& doc) {
     if (!doc.is_object() || !doc.contains("seal") ||
-        (doc.value("version", 0) != 19 && doc.value("version", 0) != 20))
+        (doc.value("version", 0) != 19 && doc.value("version", 0) != 20 &&
+         doc.value("version", 0) != 21))
         return false;
     auto seal = doc.at("seal");
     doc.erase("seal");
@@ -153,7 +161,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 20},
+    J data = {{"version", 21},
+              {"steel", g.steel},
               {"trek", g.trek},
               {"oath", g.oathbook},
               {"domain", g.domain},
@@ -193,7 +202,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
              old["version"] == 8 || old["version"] == 9 || old["version"] == 10 ||
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
              old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
-             old["version"] == 17 || old["version"] == 18 || old["version"] == 19)) {
+             old["version"] == 17 || old["version"] == 18 || old["version"] == 19 ||
+             old["version"] == 20)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -228,7 +238,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
           data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19 ||
-          data.at("version") == 20);
+          data.at("version") == 20 || data.at("version") == 21);
     if (data.contains("seal") || data.at("version") >= 19)
         check(intact(data));
     unsigned key = data.at("campaign").at("key");
@@ -418,7 +428,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         auto& staff = temp.staff;
         data.at("orders").get_to(m);
         data.at("staff").get_to(staff);
-        check(staff.officers.size() == temp.court.size() && m.machine >= 0 && m.machine <= 3 &&
+        check(staff.officers.size() == temp.court.size() && m.machine >= 0 && m.machine <= 5 &&
               m.tower >= 0 && m.tower <= 100 && m.movement >= 0 && m.movement <= 160 &&
               m.width >= 0 && m.width <= 24 && m.relief >= 0 && m.relief <= 6 && m.woods >= 0 &&
               m.woods <= 20 && (!temp.b.land || m.width >= 8));
@@ -548,7 +558,17 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
                 if (b.kind > 1 && b.ready)
                     temp.oathbook.projects++;
     }
-    if (data.at("version") == 20) {
+    if (data.at("version") == 21) {
+        auto& s = data.at("steel");
+        check(s.at("selected").size() == 5 && s.at("line").size() == 192 &&
+              s.at("fire").size() == 7 && s.at("masonry").size() == 7 &&
+              s.at("durability").size() == 143 && s.at("grade").size() == 143 &&
+              s.at("wounds").size() == 4);
+        s.get_to(temp.steel);
+        check(temp.steel.valid());
+    } else if (temp.clash.siege)
+        temp.steel.masonry[3] = temp.clash.wall;
+    if (data.at("version") >= 20) {
         auto& trek = data.at("trek");
         check(trek.at("affinity").size() == ashen::residents &&
               trek.at("lastHelp").size() == ashen::residents);

@@ -1,0 +1,3 @@
+GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 / llvmpipe (LLVM 19.1.7, 256 bits)
+field start=500 peak=500 visible=500 end=301 agents=192 fps=22.7367 median=40.0911 p95=63.913 p99=101.799 worst=205.034
+rss_kib 144076

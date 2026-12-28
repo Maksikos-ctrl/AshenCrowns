@@ -149,20 +149,32 @@ void orderBar() {
     int k = min(2, c.selected);
     auto& u = game.orders.bands[player][k];
     box(0, 649, W, 56, bg, 238);
-    string machines[] = {"Таран", "Требушет", "Катапульта", "Башня"};
+    string machines[] = {"Таран", "Требушет", "Катапульта", "Башня", "Баллиста", "Огнемёт"};
     string forms[] = {"Линия", "Клин", "Каре", "Стена щитов"};
     if (c.siege) {
         if (game.b.attacker == player) {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 6; i++)
                 button(
-                    24 + 170 * i, 658, 161, 36, machines[i], [this, i] { game.orders.machine = i; },
+                    24 + 143 * i, 658, 137, 36, machines[i], [this, i] { game.orders.machine = i; },
                     game.orders.machine == i);
         } else
             text(36, 665, "Противник   /   " + machines[game.orders.machine], 17, gold);
-        string info[] = {"Удары по воротам", "Каждый третий выстрел   •   −28 к воротам",
-                         "−5 к воротам и −3 к духу за раунд",
-                         "Подход башни   " + to_string(game.orders.tower) + "%"};
-        text(719, 665, info[game.orders.machine], 16, ink);
+        string info[] = {"Ворота",       "−28 / 3 хода",
+                         "−5 и −3 духа", "Подход " + to_string(game.orders.tower) + "%",
+                         "−5 духа",      "Поджог"};
+        auto& d = game.steel;
+        if (game.b.attacker == player) {
+            int n = game.orders.machine ? d.target : 3;
+            button(
+                895, 658, 240, 36,
+                "Секция " + to_string(n + 1) + "   /   " + to_string(d.masonry[n]) + "%",
+                [this] {
+                    if (game.orders.machine)
+                        game.steel.target = (game.steel.target + 1) % 7;
+                },
+                false, 16);
+        }
+        text(1212, 665, info[game.orders.machine], 14, ink, 1);
     } else {
         for (int i = 0; i < 4; i++)
             button(

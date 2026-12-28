@@ -221,6 +221,8 @@ bool Campaign::adventure(World& w, Act action, int v) {
             h.gear = v;
         else
             h.worn ^= 1 << v;
+        if (v >= 6 && v <= 8 && !(h.worn & (1 << v)))
+            steel.selected[v == 6 ? forge::Shield : v == 7 ? forge::Helm : forge::Coat] = -1;
         return true;
     }
     if (action == Order) {
@@ -232,7 +234,8 @@ bool Campaign::adventure(World& w, Act action, int v) {
             h.orderTime = 5;
             for (auto& wing : clash.sides[player].wings)
                 if (wing.morale)
-                    wing.morale = min(100, wing.morale + 1 + h.skill[Command] / 25);
+                    wing.morale =
+                        min(100, wing.morale + 1 + steel.rank() / 3 + h.skill[Command] / 25);
         }
         h.tell(v == 0 ? "Приказ • охват" : v == 1 ? "Приказ • щиты" : "Приказ • натиск");
         return true;
@@ -281,9 +284,9 @@ bool Campaign::adventure(World& w, Act action, int v) {
         return true;
     }
     if (action == Contest) {
-        if (h.room != 3 || h.wound > d || d < h.nextTrial || gold < 12)
+        if (h.room != 3 || h.wound > d || d < h.nextTrial || gold < (steel.elite ? 32 : 12))
             return false;
-        gold -= 12;
+        gold -= steel.elite ? 32 : 12;
         h.nextTrial = d + 90;
         h.room = -1;
         h.trial = 1;
@@ -469,6 +472,11 @@ void Campaign::formation(int a, int j, vector<quest::Fighter>& group) const {
                 if (abs(xx + (b.attacker == player ? 9 : -9)) < 1.6)
                     zz = clamp(zz, -2.36, 2.36);
             }
+            if (k < 32 && b.step) {
+                auto& agent = steel.line[(a == player ? 0 : 96) + j * 32 + k];
+                xx += dir * agent.forward;
+                zz += agent.side;
+            }
             group.push_back({xx, zz, a, j, type, k, row});
         }
 }
@@ -493,9 +501,24 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     double sn = sin(m.yaw), cs = cos(m.yaw);
     bool running = in.run && m.stamina > 4 && in.forward != 0;
     m.block = in.guard && m.stamina >= 5 && m.cool < .2 && h.gear != 3 && h.gear != 4;
+    steel.defend(m.block, dt);
     double speed = (m.horse ? 7.1 + h.skill[Riding] * .034
                             : 3.85 + .023 * h.skill[Stride] + .45 * !!(h.worn & 512)) *
                    (running ? 1.67 : 1) * (m.block ? .53 : 1) * (h.wound > w.elapsed ? .72 : 1);
+    if (m.horse) {
+        speed *= 1 + steel.protection(forge::Horse) * .01;
+        if (in.forward < 0)
+            speed *= .55;
+        steel.momentum =
+            lerp(steel.momentum, in.forward > 0 ? min(18., speed) : 0., 1 - exp(-dt * 3.2));
+        if (in.forward > 0 && steel.selected[forge::Horse] >= 0)
+            speed = min(18., max(speed * .35, steel.momentum));
+    } else {
+        steel.momentum = 0;
+        int plate = steel.selected[forge::Coat];
+        speed *= 1. - steel.wounds[2] * .0025 -
+                 (plate >= 0 ? forge::design(forge::Coat, plate).weight * .007 : 0);
+    }
     double norm = max(1., hypot(in.right, in.forward));
     auto free = [&](double x, double z) {
         if (field)
@@ -514,6 +537,11 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     };
     double x = m.x + (cs * in.right + sn * in.forward) * speed * dt / norm;
     double z = m.z + (cs * in.forward - sn * in.right) * speed * dt / norm;
+    if (steel.impulse > 0) {
+        x -= sn * steel.impulse * dt;
+        z -= cs * steel.impulse * dt;
+        steel.impulse = max(0., steel.impulse - 19 * dt);
+    }
     if (!free(x, m.z))
         x = m.x;
     if (!free(x, z))
@@ -521,7 +549,7 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     double travel = hypot(m.x - x, m.z - z);
     m.x = x;
     m.z = z;
-    m.pace = travel / dt;
+    m.pace = min(19., travel / dt);
     m.cycle = fmod(m.cycle + travel * (m.horse ? 1.55 : 2.33), 2 * numbers::pi);
     h.miles += travel;
     if (h.miles > 90) {
@@ -549,7 +577,9 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     if (attack) {
         m.swing = clamp(in.direction, -1, 1);
         m.stamina -= weapon.energy;
-        m.cool = weapon.delay;
+        m.cool = weapon.delay * (1. + steel.wounds[3] * .002);
+        if (steel.selected[0] / 10 == h.gear && steel.selected[0] >= 0)
+            m.cool *= .90 + .028 * forge::design(0, steel.selected[0]).weight;
         if (ranged)
             h.arrows--;
     }
@@ -573,7 +603,7 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     if (arena) {
         double d = hypot(h.foeX - m.x, h.foeZ - m.z);
         if (d > 1.55) {
-            double step = (2.25 + .3 * h.round) * dt / d;
+            double step = (2.25 + .3 * h.round + (steel.elite && h.trial == 1 ? .95 : 0.)) * dt / d;
             // Veterans circle a drawn bow. The approach depends on the date and seed.
             int style = (key + w.elapsed + h.round) % 4;
             double flank = ranged && style == 0 && d > 2.65 ? (h.round % 2 ? .85 : -.85) : 0.;
@@ -594,6 +624,20 @@ void Campaign::heroStep(World& w, Input in, double dt) {
         int damage = weapon.damage + 2 * atlas.nation[player].era +
                      atlas.nation[player].count(0) / 2 + h.skill[weapon.skill] / 3 + h.level +
                      (m.horse ? int(m.pace * (h.gear == 2 ? 4 : 2)) : 0);
+        int mount = steel.selected[forge::Horse];
+        if (m.horse && mount >= 0 && m.pace > 5 && in.forward > 0)
+            damage += forge::design(forge::Horse, mount).penetration;
+        bool counter = !ranged && steel.riposte > 0;
+        damage = steel.strike(h.gear, m.swing, damage,
+                              field ? 6 + kind * 3
+                                    : 4 + 3 * h.round + (steel.elite && h.trial == 1 ? 10 : 0));
+        // A master shelters behind a shield while closing. The wind-up exposes the guard.
+        if (h.trial == 1 && steel.elite && !counter && (targetDist > 2.32 || h.foeTime > .30)) {
+            int percent = h.gear == 3 ? (targetDist > 2.32 ? 72 : 90)
+                          : ranged ? (targetDist > 2.32 ? 41 : 78)
+                                 : m.swing == steel.wind - 1 ? 28 : h.gear == 5 ? 58 : 70;
+            damage = max(1, damage * percent / 100);
+        }
         m.hit = .23;
         h.learn(weapon.skill, 9);
         if (field) {
@@ -602,12 +646,16 @@ void Campaign::heroStep(World& w, Input in, double dt) {
             wing.ranks[kind] -= hits;
             b.men[enemy] -= hits;
             h.kills += hits;
+            steel.merit += hits * 3;
             wing.morale = max(0, wing.morale - hits * 3);
             if (!b.men[enemy]) {
                 finish(w, player);
                 return;
             }
         } else {
+            double push = min(1., damage * .009);
+            h.foeX = clamp(h.foeX + push * sn, -8.8, 8.8);
+            h.foeZ = clamp(h.foeZ + push * cs, -8.8, 8.8);
             h.foeHP = max(0, h.foeHP - damage);
             if (!h.foeHP) {
                 if (h.trial == 1 && h.round < 3) {
@@ -619,10 +667,12 @@ void Campaign::heroStep(World& w, Input in, double dt) {
                 auto& land = w.lands[h.place];
                 if (h.trial == 1) {
                     h.duels++;
-                    w.states[player].gold += 90;
+                    w.states[player].gold += steel.elite ? 160 : 90;
+                    steel.merit += steel.elite ? 42 : 25;
                     prize(h, key + h.duels);
                     glory += 8;
-                    h.tell("Чемпион турнира  •  +90 золота");
+                    h.tell(steel.elite ? "Мастер арены  •  +160 золота"
+                                       : "Чемпион турнира  •  +90 золота");
                 } else {
                     civic[h.place].crime = max(0, civic[h.place].crime - 18);
                     land.loyalty = min(100, land.loyalty + 6);
@@ -645,18 +695,26 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     if (h.foeTime <= 0) {
         h.foeTime = .11;
         if (distance < 2.32 && m.y < 1.1) {
-            int damage = arena ? 10 + 3 * h.round : 17;
-            if (h.worn & 128)
+            int damage = arena ? 10 + 3 * h.round + (steel.elite && h.trial == 1 ? 6 : 0) : 17;
+            if ((h.worn & 128) && steel.index(forge::Helm) < 0)
                 damage -= 3;
-            if (h.worn & 256)
+            if ((h.worn & 256) && steel.index(forge::Coat) < 0)
                 damage -= 5;
+            bool parry = m.block && steel.guard <= .205 && in.direction == steel.wind - 1;
             if (m.block) {
-                damage = (h.worn & 64) && h.gear != 5 ? 0 : damage / 3;
-                m.stamina = max(0., m.stamina - 7);
+                if ((h.worn & 64) && h.gear != 5 && steel.index(forge::Shield) < 0)
+                    damage /= 2;
+                m.stamina = max(0., m.stamina - (parry ? 2 : 7));
             }
+            damage = steel.receive(max(0, damage), steel.wind, in.direction, m.block, 0);
+            if (damage) {
+                steel.impulse = (m.horse ? 1.4 : 3.1);
+                steel.wounds[3] = min(100, steel.wounds[3] + damage / 3);
+            }
+            steel.wind = (steel.wind + 1 + (int(key % 2) + h.round) % 2) % 3;
             h.health = max(0, h.health - damage);
             m.struck = .28;
-            h.foeTime = arena ? 1.27 : .94;
+            h.foeTime = parry ? 1.78 : arena ? (steel.elite && h.trial == 1 ? .96 : 1.27) : .94;
             if (!h.health) {
                 h.wound = w.elapsed + 10;
                 h.health = 18;

@@ -1,0 +1,2 @@
+field start=500 peak=500 visible=500 end=301 agents=192 fps=25.5289 median=23.5262 p95=128.973 p99=410.937 worst=448.569
+rss_kib 30944

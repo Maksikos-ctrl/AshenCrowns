@@ -16,7 +16,7 @@ int main() {
     u.testing = true;
     if (!u.music.load())
         return 2;
-    auto out = fopen("movie21.raw", "wb");
+    auto out = fopen("movie22.raw", "wb");
     vector<Sint16> samples(2100);
     vector<unsigned> pixels(W * H);
     int frame = 0;
@@ -52,125 +52,108 @@ int main() {
         u.mx = u.my = 0;
         hold(seconds);
     };
-    hold(2);
+    auto shot = [&](string name) { snap((name + ".bmp").c_str()); };
+    hold(1.7);
     u.start(0);
-    hold(1.6);
-    u.walkOut();
-    if (!u.travel)
-        return 5;
-    auto& q = u.game.trek;
-    auto& s = u.travel->stream;
-    if (!s.settle())
-        return 6;
-    auto still = [&](string name) { snap(("" + name + ".bmp").c_str()); };
-    hold(.45);
-    u.speaker21 = u.local21();
-    if (u.speaker21 >= 0) {
-        hold(1.8);
-        still("resident");
-        u.travel->give(u.w, u.game, u.speaker21);
-        hold(1.1);
-        u.speaker21 = -1;
-    }
-    control.forward = 1;
-    hold(2.1);
-    q.mounted = true;
-    hold(3.35);
-    for (int j = 0; j < 38 && !q.meeting; j++)
-        step();
-    control = {};
-    if (q.meeting) {
-        hold(2.6);
-        still("meet");
-        u.reply21(true);
-        if (q.meeting)
-            u.reply21(false);
-    }
-    control.turn = .64;
-    hold(1.42);
-    control = {};
-    hold(.5);
-    auto cut = [&](ashen::Point p, double yaw, double hour) {
-        q.x = p.x;
-        q.z = p.z;
-        q.yaw = u.travel->cam = yaw;
-        q.clock = hour;
-        q.meeting = 0;
-        s.update(p);
-        if (!s.settle())
-            exit(9);
-        u.travel->camY = s.height(p);
-        u.travel->velocityX = u.travel->velocityZ = 0;
+    hold(1.3);
+    click(945, 120, 1.3);
+    if (u.panel != 31)
+        return 7;
+    click(164, 421, .35);
+    click(645, 608, .5);
+    click(724, 671, .7);
+    shot("forge");
+    click(337, 159, .6);
+    click(136, 312, .6);
+    click(541, 602, .5);
+    click(1046, 735, 1.0);
+    if (!u.game.road.trial)
+        return 8;
+    bool caught = false, duo = false;
+    for (int f = 0; f < 250 && u.game.road.trial; f++) {
+        auto& h = u.game.road;
+        auto& s = u.game.steel;
         control = {};
+        control.direction = s.wind - 1;
+        control.guard = h.foeTime < .161 && h.foeZ - h.body.z < 2.32 && !s.riposte;
+        if (caught && !control.guard) {
+            control.attack = true;
+            control.direction = (s.lastDir + 2) % 3 - 1;
+        }
         step();
-    };
-    auto& land = s.map();
-    q.mounted = false;
-    auto town = land.towns[q.home];
-    cut({town.x, town.z + 18}, 3.14, 18.86);
-    control.forward = 1;
-    hold(3.32);
-    still("return21");
-    for (int k = 0; k < 64; k++) {
-        q.clock += .041;
-        control.forward = 0;
-        step();
+        if (!caught && s.riposte > 0) {
+            caught = true;
+            shot("parry");
+        }
+        if (!duo && s.combo == 2) {
+            duo = true;
+            shot("combo");
+        }
     }
-    still("night21");
-    for (int z = 40; z < 720; z += 4)
-        for (int x = 170; x < 910; x += 4) {
-            ashen::Point p{double(x), double(z)};
-            if (land.sample(p).kind == ashen::Stream &&
-                land.sample({p.x, p.z + 4}).kind == ashen::Stream) {
-                cut(p, .04, 13);
-                control.forward = .6;
-                hold(1.7);
-                still("ford");
-                control.turn = .34;
-                hold(1.7);
-                goto found;
-            }
-        }
-found:
-    for (int y = 3; y < 22; y++)
-        for (int x = 4; x < 27; x++) {
-            auto tile = land.generate({x, y});
-            for (auto o : tile.props)
-                if (o.kind == ashen::Grotto) {
-                    cut({o.p.x, o.p.z - 9}, 0, 14.4);
-                    hold(.52);
-                    still("grotto");
-                    control.forward = 1;
-                    hold(2.42);
-                    control = {};
-                    hold(.5);
-                    if (q.meeting)
-                        u.reply21(false);
-                    u.camp21();
-                    hold(1.6);
-                    goto camped;
-                }
-        }
-camped:
-    cut({q.campX, q.campZ - 4}, 0, 19.65);
-    hold(2);
-    still("watch");
-    control.turn = -.27;
-    hold(1.5);
-    u.close21();
+    cerr << "parry " << caught << " combo " << duo << "\n";
+    control = {};
     u.start(0);
-    u.exercise(false);
-    hold(1.2);
-    u.halt = false;
+    u.openForge();
+    u.game.steel.elite = true;
+    u.rack = 4;
+    u.piece = 2;
+    hold(.6);
+    click(645, 608, .6);
+    click(1046, 735, .4);
+    if (!u.game.road.trial)
+        return 9;
+    control.attack = true;
     for (int i = 0; i < 80; i++) {
-        u.field.cam.yaw = .22 * sin(i * .028);
-        u.field.cam.distance = 135 - 98. * i / 80;
+        control.direction = i % 32 < 16 ? -1 : 1;
+        control.forward = i < 14 ? 1 : 0;
         step();
+        if (i == 17)
+            shot("joust");
     }
+    control = {};
+    u.start(0);
+    u.walkOut();
+    u.travel->stream.settle();
+    u.game.trek.mounted = true;
+    control.forward = 1;
+    hold(3.2);
+    u.close21();
+    control = {};
+    u.exercise(false);
+    u.field.cam.distance = 134;
+    u.halt = false;
+    for (int i = 0; i < 162; i++) {
+        u.field.cam.distance = 134 - 109. * i / 162;
+        u.field.cam.yaw = .20 * sin(i * .031);
+        step();
+        if (i == 18)
+            shot("army22");
+        if (i == 145)
+            shot("melee22");
+    }
+    u.exercise(true);
+    u.game.orders.machine = tactics::Firepot;
+    u.game.steel.target = 4;
+    u.halt = false;
+    u.field.cam.distance = 39;
+    for (int i = 0; i < 248 && u.game.b.land; i++) {
+        u.field.cam.yaw = -.48 + .85 * i / 248.;
+        if (i == 78)
+            u.game.orders.machine = tactics::Ballista;
+        if (i == 114)
+            u.game.orders.machine = tactics::Trebuchet;
+        step();
+        if (i == 61)
+            shot("flame");
+        if (i == 97)
+            shot("bolts");
+        if (i == 211)
+            shot("streets22");
+    }
+    cerr << "streets " << u.game.orders.streets << endl;
     u.endExercise();
-    u.menu = true;
     u.page20 = UI::Title;
-    hold(1.8);
+    hold(1.65);
     fclose(out);
     cerr << "frames " << frame << endl;
     oceanGL.shutdown();

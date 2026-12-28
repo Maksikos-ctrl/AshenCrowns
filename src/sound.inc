@@ -5,14 +5,18 @@ bool wasSiege = false;
 static constexpr const char* titlesMusic[] = {
     "Можжевеловый путь", "Танец у очага", "Первый иней",   "Под знамёнами", "У ворот",
     "Стяг рассвета",     "Золотая мера",  "Линия прилива", "Песнь сводов",  "Дорога на юг",
-    "За горизонт",       "Под кровлей",   "Клятва пепла","Перевал"};
+    "За горизонт",       "Под кровлей",   "Клятва пепла",  "Перевал",       "Сталь и честь"};
 void soundscape() {
     using S = Music;
-    if(travel){
-        auto& q=game.trek;
-        int wet=game.climate(w,travel->near).kind;
-        int ambient=travel->stream.map().sample({q.x,q.z}).kind==ashen::Stream?S::Brook:wet==1?S::Rain:q.clock>=20||q.clock<6?S::Wind:S::Birds;
-        music.scene(S::Wilds,ambient);return;
+    if (travel) {
+        auto& q = game.trek;
+        int wet = game.climate(w, travel->near).kind;
+        int ambient = travel->stream.map().sample({q.x, q.z}).kind == ashen::Stream ? S::Brook
+                      : wet == 1                                                    ? S::Rain
+                      : q.clock >= 20 || q.clock < 6                                ? S::Wind
+                                                                                    : S::Birds;
+        music.scene(S::Wilds, ambient);
+        return;
     }
     if (page20 != Closed) {
         music.scene(S::Crown, -1);
@@ -50,7 +54,7 @@ void soundscape() {
         return;
     }
     if (!menu && game.road.mode != quest::Map) {
-        music.scene(game.road.mode == quest::Front || game.road.trial ? S::Banners : S::Journey,
+        music.scene(game.road.mode == quest::Front || game.road.trial ? S::Honor : S::Journey,
                     game.road.room < 0 ? S::Birds : -1);
         return;
     }
@@ -118,7 +122,10 @@ void soundscape() {
                         music.play(S::Hooves, .66f, -.2f);
                         break;
                     }
-            music.play(S::Iron + lastHit % 3, .9f, lastHit % 2 ? .48f : -.48f);
+            auto impact = game.orders.bands[game.enemy][lastHit % 3];
+            double dx = impact.x - field.cam.x, dz = impact.z - field.cam.z;
+            float pan = clamp((dx * cos(field.cam.yaw) - dz * sin(field.cam.yaw)) / 27., -.95, .95);
+            music.play(S::Iron + lastHit % 3, .95 / (1 + hypot(dx, dz) * .021), pan);
             music.play(S::Step, .55f);
         }
     }

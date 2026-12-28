@@ -390,6 +390,7 @@ struct UI {
 #include "reborn_ui.inc"
 #include "crown.inc"
 #include "trek.inc"
+#include "armory.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -888,6 +889,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(panel==31){forgeView();return;}
         if(travel){landscape21();return;}
         if (settings19) {
             controls19();
@@ -979,6 +981,7 @@ struct UI {
             button(
                 399, 101, 220, 41, label, [this] { book20(); },
                 o.mode == 1 && game.objective(w) > 0, 16);
+            button(879,101,186,41,tr("Арсенал   F4","Armoury   F4","Zbrojnica   F4"),[this]{openForge();},false,17);
             if(game.atlas.destination<0)button(628,101,243,41,tr("В путь    F3","Explore    F3","Na cestu    F3"),[this]{walkOut();},false,17);
             if (game.atlas.destination >= 0)
                 text(633, 111,
@@ -1215,7 +1218,7 @@ struct UI {
             music.open(!testing);
             return;
         }
-        if(input21(e))return;
+        if(forgeInput(e)||input21(e))return;
         if (input20(e))
             return;
         if (input19(e))
@@ -2453,6 +2456,22 @@ void test_ui(UI& u) {
     for(int k=0;k<88;k++){if(u.game.trek.meeting)u.reply21(false);u.tick21(.05,ride);}
     require(u.travel && u.game.trek.metres>20 && u.travel->stream.settle());
     u.frame();snap("ride21.bmp");u.camp21();u.frame();snap("tent.bmp");u.close21();
+    u.start(0);
+    u.frame();
+    SDL_Event forgeKey{};forgeKey.type=SDL_KEYDOWN;forgeKey.key.keysym.sym=SDLK_F4;
+    u.event(forgeKey);require(u.panel==31);u.frame();
+    u.click(184,420);u.frame();u.click(614,600);u.frame();
+    require(u.game.steel.selected[0]==4);
+    snap("armory.bmp");
+    u.click(1250,625);u.frame();u.click(1085,729);
+    require(!u.panel&&u.game.road.trial==1&&u.game.road.body.horse);
+    u.frame();snap("riders22.bmp");
+    u.start(0);u.exercise(true);u.frame();u.click(785,678);u.frame();
+    require(u.game.orders.machine==tactics::Firepot);
+    u.click(965,674);u.halt=false;
+    for(int i=0;i<35;i++)u.update(.1);
+    require(u.game.steel.target==4&&u.game.steel.fire[4]>0);
+    u.field.cam.distance=42;u.frame();snap("siege22.bmp");
     cout << "Interface OK\n";
 }
 void measure(UI& u) {
@@ -2659,7 +2678,7 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.1  •  A World Alive", SDL_WINDOWPOS_CENTERED,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.2  •  Steel & Honor", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);

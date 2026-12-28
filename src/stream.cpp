@@ -116,12 +116,13 @@ void Streamer::run() {
         auto tile = geo.generate(k);
         lock.lock();
         if (wanted.count(k))
-            ready.emplace(k, move(tile));
+            ready.emplace(k, std::move(tile));
         signal.notify_all();
     }
 }
 void Streamer::update(Point p) {
     auto center = cell(p.x, p.z);
+    if(center==active && visible.size()==49)return;
     unique_lock lock(guard);
     if (center != active) {
         active = center;
@@ -140,7 +141,7 @@ void Streamer::update(Point p) {
         signal.notify_all();
     }
     for (auto& [key, chunk] : ready)
-        if (wanted.count(key) && visible.emplace(key, move(chunk)).second)
+        if (wanted.count(key) && visible.emplace(key, std::move(chunk)).second)
             loaded++;
     ready.clear();
     lock.unlock();

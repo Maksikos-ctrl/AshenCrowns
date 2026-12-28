@@ -76,6 +76,13 @@ void distant(V p, int side, int type, int dir, double phase, C cloth, bool activ
         }
     };
     float dz = float(p.z * p.z * .27);
+    if (p.z < 1. / 104.) {
+        rect(x - r, y - h + 1, 2 * r + 1, h - 1, cloth, dz);
+        rect(x - r, y - h, 2 * r + 1, 2, type == 4 ? 0xf9cb61 : 0xc2b7a4, dz * 2);
+        if (type == 3)
+            rect(x - 2 * r, y - h / 2, 4 * r, h / 3, 0x71412c, dz * 3);
+        return;
+    }
     int bob = active ? int(sin(phase) * max(1, r / 2)) : 0;
     rect(x - r, y - 1, r * 2 + 2, 2, 0x514735, -dz);
     rect(x - r, y - h / 3, r, h / 3 + bob, 0x3c302c, dz);
@@ -119,6 +126,17 @@ void soldier(const Fighter& man, const Campaign& g, const World& w, double t) {
         if (abs(target.x - u.x) < 6 && abs(target.z - u.z) < 6)
             melee = true;
     double swing = (melee && g.b.step && man.row < 3) ? pow(max(0., sin(phase * .86)), 3.) : 0.;
+    if (man.id < 32 && g.b.step) {
+        auto& agent = g.steel.line[(a == g.player ? 0 : 96) + j * 32 + man.id];
+        if (agent.action == 2) {
+            swing = 0;
+            modelY -= .14;
+        }
+        if (agent.action == 3)
+            dir = -dir;
+        if (agent.action == 1)
+            swing = max(swing, .5 + .49 * sin(phase));
+    }
     if (u.mode == tactics::Withdraw || !g.clash.sides[a].wings[j].morale)
         dir = -dir;
     // Foot planting and a short recoil on the return stroke.

@@ -202,6 +202,15 @@ void Campaign::siegeTick(World& w) {
             breach += 5;
             b.spirit[d] = max(0, b.spirit[d] - 3);
         }
+        if (engine == tactics::Ballista) {
+            breach += 2;
+            b.spirit[d] = max(0, b.spirit[d] - 5);
+        }
+        if (engine == tactics::Firepot) {
+            breach = max(2, breach / 2);
+            if (s.watch % 2 == 0)
+                s.stores = max(0, s.stores - 1);
+        }
         if (engine == tactics::Tower) {
             orders.tower = min(100, orders.tower + (defense == 1 ? 10 : 17));
             breach /= 2;
@@ -213,7 +222,14 @@ void Campaign::siegeTick(World& w) {
         breach += guns * (defense == 1 ? 2 : 5);
         b.spirit[d] = max(0, b.spirit[d] - guns * 2);
     }
-    s.wall = max(0, s.wall - breach);
+    steel.bombard(orders.machine, breach, s.watch);
+    if (orders.machine != tactics::Ram && steel.target != 3)
+        breach /= 4;
+    s.wall = min(steel.masonry[3], max(0, s.wall - breach));
+    if (find(steel.masonry.begin(), steel.masonry.end(), 0) != steel.masonry.end())
+        s.wall = 0;
+    if (!steel.masonry[1] || !steel.masonry[5])
+        b.spirit[d] = max(0, b.spirit[d] - 8);
     if (attack == 2)
         s.ladders += defense == 1 ? 12 : 21;
     food = max(0, food - (defense == 1 ? 3 : 1) - (attack == 1 ? 3 : 0));
@@ -269,6 +285,7 @@ void Campaign::siegeTick(World& w) {
 }
 void Campaign::exchange(World& w) {
     ++b.step;
+    duelLines();
     int loss[2][3]{}, shock[2][3]{};
     const int sides[2] = {player, enemy};
     auto& p = w.lands[b.land - 1];
@@ -329,6 +346,13 @@ void Campaign::exchange(World& w) {
             int modifier = 100 + bonus * 3 + (k != t ? 46 : 0) +
                            ((o - foe.order + 3) % 3 == 1 ? 31 : 0) + (o == 2 ? 15 : 0) -
                            (foe.order == 1 ? 16 : 0) - wing.fatigue / 2;
+            int initiative = 0;
+            for (int q = 0; q < min(32, n); q++) {
+                auto& agent = steel.line[index * 96 + k * 32 + q];
+                initiative += agent.action == 1 ? 1 : agent.action == 3 ? -2 : 0;
+            }
+            if (b.initial[player] + b.initial[enemy] >= 500 || road.served)
+                modifier += initiative * 8 / min(32, n);
             if (i != b.attacker)
                 modifier += (p.terrain == "Горы" ? 12 : 0) + (clash.wall > 0 ? 16 : 0);
             int flank = abs(u.z - v.z) > 4 && range < 10 ? 18 : 0;

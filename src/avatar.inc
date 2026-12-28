@@ -143,6 +143,12 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
             linkBone(point(.17 * j, shoulderY + .4, -.14), point(.17 * j, shoulderY + .525, -.14),
                      .036, brass);
     }
+    if (worn & 256)
+        for (int j = 0; j < 3; j++) {
+            V a = point(-.248, hipY + .15 + j * .11, .17),
+              b = point(.248, hipY + .15 + j * .11, .17);
+            linkBone(a, b, .055, j == 0 ? brass : iron);
+        }
     for (int k : {-1, 1}) {
         V hip = point(.136 * k, hipY, 0);
         V knee = joint(hip, .405, pose.horse ? .88 : k * step * .63 + .17 + pose.y * .42,
@@ -152,9 +158,10 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
         linkBone(knee, ankle, .1, worn & 512 ? iron : leather);
         linkBone(ankle, joint(ankle, .216, 1.48, 0), .094, 0x382526);
         V shoulder = point(.316 * k, shoulderY, 0);
-        double raise = k == 1 ? hit * 1.95 : (pose.block ? 1.52 : 0.);
+        double raise = k == 1 ? (pose.block ? 1.32 : hit * (pose.swing ? 1.46 : 1.99))
+                              : (pose.block ? 1.52 : 0.);
         V elbow = joint(shoulder, .326, -k * .36 * step + .23 + raise, .07 * k);
-        V hand = joint(elbow, .31, .89 + raise * .55, hit * k * .08);
+        V hand = joint(elbow, .31, .89 + raise * .55, hit * k * .08 + pose.swing * hit * .57);
         linkBone(shoulder, elbow, .103, cape);
         linkBone(shoulder, joint(shoulder, .155, .1, .02 * k), .14, iron);
         linkBone(elbow, hand, .091, leather);
@@ -166,6 +173,8 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
             top.x -= .043 * s;
             bottom.x -= .043 * s;
             linkBone(top, bottom, .211, cape, .09);
+            auto boss = point(-.38, shoulderY - .16, pose.block ? .68 : .38);
+            linkBone(hand, boss, .092, brass);
         }
         if (k == 1 && item >= 0) {
             double angle = 2.93 - hit * 1.95;
@@ -173,7 +182,7 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
                           item == 2   ? 2.16
                           : item == 5 ? 1.51
                                       : 1.04,
-                          angle, .21 + pose.swing * hit * .39);
+                          angle, .21 + pose.swing * hit * 1.20);
             if (item == 3 || item == 4) {
                 for (int d : {-1, 1}) {
                     V end = joint(hand, .62, d > 0 ? 2.92 : .2, .16 * d);

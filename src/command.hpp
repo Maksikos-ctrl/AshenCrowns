@@ -6,7 +6,7 @@ namespace tactics {
 constexpr int limit = 2500;
 enum Shape { Line, Wedge, Box, Shields };
 enum Mode { Advance, March, Hold, Pursue, Withdraw };
-enum Machine { Ram, Trebuchet, Catapult, Tower };
+enum Machine { Ram, Trebuchet, Catapult, Tower, Ballista, Firepot };
 struct Band {
     double x = 0, z = 0, fromX = 0, fromZ = 0, goalX = 0, goalZ = 0;
     int mode = Advance, shape = Line, target = -1;

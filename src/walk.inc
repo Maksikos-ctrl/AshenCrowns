@@ -236,9 +236,12 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
         rival.z = h.foeZ;
         rival.yaw = atan2(m.x - h.foeX, m.z - h.foeZ);
         rival.pace = 2;
+        rival.swing=g.steel.wind-1;
+        rival.horse = g.steel.elite && h.trial == 1;
+        rival.block = rival.horse && (h.foeTime > .30 || hypot(m.x - h.foeX, m.z - h.foeZ) > 2.32);
         rival.cycle = time * 5;
         rival.cool = h.foeTime < .5 ? h.foeTime : 0;
-        avatar(rival, 0, 0x254981, 1, 128, time, hour, true);
+        avatar(rival, 0, 0x254981, 1, rival.horse ? 192 : 128, time, hour, true);
     }
     avatar(m, 0, cloth, h.gear, h.worn, time, indoor ? 13 : hour);
     if (gl) {

@@ -1,0 +1,7 @@
+143 designs, migration, parry, riposte, camp, tournament, fire, parallel replay passed
+Меч light=71.022 heavy=54.5453 min=43.9017 max=63.9868
+Топор light=64.4875 heavy=60.4789 min=51.8158 max=67.848
+Копьё light=49.1219 heavy=39.2446 min=30.7882 max=46.4576
+Лук light=43.4421 heavy=30.7902 min=23.8071 max=36.6326
+Арбалет light=42.3219 heavy=41.9783 min=38.1006 max=46.7743
+Двуручник light=61.69 heavy=58.0821 min=50.5083 max=64.4627

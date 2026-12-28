@@ -155,6 +155,10 @@ void Campaign::honours(World& w, int winner) {
 }
 void Campaign::setField(const World& w) {
     orders = {};
+    steel.line = {};
+    steel.masonry.fill(100);
+    steel.fire = {};
+    steel.target = 3;
     auto& p = w.lands.at(b.land - 1);
     orders.terrain = key * 73u + p.id * 1709u + w.month * 17u;
     bool urban = clash.siege || clash.watch > 0;
@@ -232,16 +236,23 @@ void Campaign::advanceFront() {
             auto& v = orders.bands[d][t];
             if (a == enemy && orders.movement % response() == 0) {
                 auto& foe = clash.sides[d].wings[t];
-                u.shape = orders.streets                        ? Shields
-                          : foe.ranks[3] * 6 > foe.count()      ? Box
-                          : wing.fatigue > 48 || foe.order == 2 ? Shields
-                          : j == 1                              ? Line
-                                                                : Wedge;
+                u.shape =
+                    (b.initial[player] + b.initial[enemy] >= 500 || road.served) && wing.morale < 30
+                        ? Shields
+                    : orders.streets                      ? Shields
+                    : foe.ranks[3] * 6 > foe.count()      ? Box
+                    : wing.fatigue > 48 || foe.order == 2 ? Shields
+                    : j == 1                              ? Line
+                                                          : Wedge;
             }
             int sign = a == player ? 1 : -1;
             if (u.mode == Hold && wing.morale)
                 continue;
             double x = v.x, z = v.z;
+            if (a == enemy && (b.initial[player] + b.initial[enemy] >= 500 || road.served) &&
+                j != 1 && wing.ranks[3] * 6 > wing.count() && !orders.streets && abs(x - u.x) > 9 &&
+                wing.fatigue < 45)
+                z += j == 0 ? -4. : 4.;
             if (u.mode == March) {
                 x = u.goalX;
                 z = u.goalZ;

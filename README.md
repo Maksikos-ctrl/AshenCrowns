@@ -2,11 +2,23 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.1_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.2_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 
-## 2.1 · A World Alive · Preview
+## 2.2 · Steel & Honor · Preview
+
+![Armoury](screenshots/armory.png)
+
+Open the campaign map and press **F4** to commission and repair gear, equip a horse, supply your army or enter a tournament. Hold Z, X or C for left, centre or right. Use the left mouse button to attack and the right to guard. Match the incoming direction in the final 205 ms, release the guard and counter within 780 ms. Alternate successful attacks for a chain of three. Press G to join a field battle and F3 to explore the mainland.
+
+The catalogue contains 143 stat variants with shared models. Up to 192 active front rank slots are simulated in detail. Up to 5,000 soldiers are drawn using four detail levels. Large exchanges use two concurrent calculations. The siege model tracks seven defensive sectors and six engines. Casualties remain formation based.
+
+Extract the whole Windows package, or run `bash play.command` on macOS and Linux. Add `--opengl` to request Core rendering. Backup your Campaign folder first. Save format 21 imports versions 5–20. To update a clean 2.1 tree, run `bash update.command /absolute/path/to/2.1` from the 2.2 folder. The updater replaces changed files after backup. Linux was tested. The Windows build was cross-compiled. Windows and macOS still need native checks. New UI is mainly Russian.
+
+[Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Engine notes](docs/ENGINE.ru.md)
+
+## 2.1 · A World Alive · History
 
 ![An evening on the road](screenshots/return21.png)
 

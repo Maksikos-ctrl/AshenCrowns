@@ -200,8 +200,11 @@ void advanceHero(double dt, quest::Input in) {
     game.stride(w, in, dt);
     if (m.cool > cd)
         music.play(h.gear == 3 || h.gear == 4 ? Music::Arrow : Music::Steel, .75f);
-    if (m.struck > struck)
-        music.play(Music::Iron2, .65f);
+    if (m.struck > struck) {
+        double bearing = atan2(h.foeX - m.x, h.foeZ - m.z) - m.yaw;
+        music.play(game.steel.riposte ? Music::Chime : Music::Iron2, .72f,
+                   front ? 0 : .85 * sin(bearing));
+    }
     if (m.pace > .3 && m.y <= 0 && (footTimer -= dt) <= 0) {
         music.play(m.horse ? Music::Gallop : Music::Boot, m.horse ? .58f : .38f);
         footTimer = m.horse ? .76 : clamp(1.7 / m.pace, .28, .54);
@@ -251,6 +254,12 @@ void heroUpdate(double dt) {
                     keys[SDL_SCANCODE_LEFT]);
     in.run = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
     in.attack = tapped || slash || keys[SDL_SCANCODE_J];
+    if (keys[SDL_SCANCODE_Z])
+        in.direction = -1;
+    if (keys[SDL_SCANCODE_X])
+        in.direction = 0;
+    if (keys[SDL_SCANCODE_C])
+        in.direction = 1;
     in.guard = brace || keys[SDL_SCANCODE_K];
     in.jump = leap;
     tapped = leap = false;
@@ -446,6 +455,27 @@ void heroView() {
          21, gold, 2);
     text(1406, 47, m.block ? "Защита" : m.horse ? "В седле" : "Пешком", 16, ink, 2);
     if (front || h.trial) {
+        auto& du = g.steel;
+        box(28, 114, 329, 139, bg, 226);
+        text(45, 126, du.title() + "   /   " + to_string(du.merit), 17, gold, 0, true);
+        text(45, 160,
+             "Серия   " + to_string(du.combo) + " / 3     Парирования   " + to_string(du.parries),
+             16, ink);
+        string side[] = {"Z   слева", "X   центр", "C   справа"};
+        text(45, 192, du.riposte ? "Контрудар   ЛКМ" : "Удар врага    " + side[du.wind], 18,
+             du.riposte         ? green
+             : h.foeTime <= .24 ? red7
+                                : gold);
+        box(45, 228, 288, 5, line);
+        box(45, 228, int(288 * clamp(h.foeTime / 1.27, 0., 1.)), 5, h.foeTime <= .21 ? red7 : gold);
+        if (m.struck > 0)
+            text(720, 350,
+                 du.riposte      ? "ПАРИРОВАНО"
+                 : du.lastDamage ? "−" + to_string(du.lastDamage)
+                                 : "БЛОК",
+                 22, gold, 1, true);
+        if (du.combo >= 2 && m.hit > 0)
+            text(720, 470, "×" + to_string(du.combo), 24, gold, 1, true);
         C cross = m.hit > 0 ? red7 : gold;
         box(709, 430, 23, 2, cross);
         box(720, 419, 2, 23, cross);
@@ -468,7 +498,7 @@ void heroView() {
     int n = g.contact(w, hour());
     string prompt = front                  ? "Tab   Отряд " + to_string(g.clash.selected + 1) +
                                                  "     1   Охват     2   Щиты     3   Натиск"
-                    : h.trial              ? "ЛКМ  Атака      ПКМ  Блок      A / D  Сторона удара"
+                    : h.trial              ? "ЛКМ  Атака      ПКМ  Блок      Z X C  Направление"
                     : n >= 10 && n != 99   ? "F    Заговорить"
                     : n == 99              ? "F    Выйти"
                     : h.room < 0 && n >= 4 ? "F    " + sites[n - 4]

@@ -1,0 +1,12 @@
+elite=0 type=0 wins=40/40 timeout=0 win_s=5.15167 hp=61
+elite=0 type=1 wins=40/40 timeout=0 win_s=6.075 hp=61
+elite=0 type=2 wins=40/40 timeout=0 win_s=5.14833 hp=61
+elite=0 type=3 wins=40/40 timeout=0 win_s=4.07833 hp=100
+elite=0 type=4 wins=40/40 timeout=0 win_s=2.255 hp=100
+elite=0 type=5 wins=40/40 timeout=0 win_s=4.82333 hp=85
+elite=1 type=0 wins=30/40 timeout=0 win_s=5.59556 hp=28
+elite=1 type=1 wins=20/40 timeout=0 win_s=5.42667 hp=23.2
+elite=1 type=2 wins=28/40 timeout=0 win_s=5.96548 hp=24
+elite=1 type=3 wins=32/40 timeout=0 win_s=7.68125 hp=47.5
+elite=1 type=4 wins=34/40 timeout=0 win_s=8.69706 hp=28.2941
+elite=1 type=5 wins=28/40 timeout=0 win_s=6.41905 hp=24.1429
