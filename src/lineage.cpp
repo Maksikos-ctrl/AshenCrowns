@@ -103,7 +103,12 @@ int Campaign::next(int a) const {
                        : n.house == court[h].house                    ? 3
                        : n.spouse == h                                ? 1
                                                                       : 2;
+            int law=council.realm[a].laws[9];
             int score = rank * 1000000 - n.born;
+            if(law==0)score=2000000-n.born;
+            if(law==1)score=rank*250000+line.people[i].regard*12000-n.born;
+            if(law==3)score=rank*150000+line.people[i].regard*18000;
+            if(law>=4)score=(n.job>=0?200000:0)+line.people[i].regard*18000+(law==4?rank*150000:0)-n.born;
             if (score > best) {
                 best = score;
                 pick = i;
@@ -154,7 +159,7 @@ int Campaign::revenue(const World& w, int i) const {
     return result * (200 - civic[i].crime) / 200;
 }
 int Campaign::income(const World& w) const {
-    int sum = church.synods[player].balance + w.forecast(player) - wagesFor(player) - overhead() -
+    int sum = council.realm[player].net + church.synods[player].balance + w.forecast(player) - wagesFor(player) - overhead() -
               burden(w, player);
     for (int i = 0; i < 60; i++)
         if (w.lands[i].owner == player)

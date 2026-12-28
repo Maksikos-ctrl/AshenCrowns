@@ -124,7 +124,9 @@ void Streamer::update(Point p) {
     auto center = cell(p.x, p.z);
     if(center==active && visible.size()==49)return;
     unique_lock lock(guard);
-    if (center != active) {
+    bool moved = center != active;
+    if (!moved && ready.empty()) return;
+    if (moved) {
         active = center;
         jobs.clear();
         wanted.clear();
@@ -145,6 +147,7 @@ void Streamer::update(Point p) {
             loaded++;
     ready.clear();
     lock.unlock();
+    if (!moved) return;
     // Never let physics cross into an unbuilt tile, including on teleports.
     for (int z = -1; z <= 1; z++)
         for (int x = -1; x <= 1; x++) {

@@ -151,6 +151,7 @@ void Campaign::start(World& w, int h) {
     chart(w);
     initFaith(w);
     initAtlas();
+    census(w);
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -173,7 +174,7 @@ bool Campaign::declare(World& w, int target, bool incomingWar) {
     if (!possible)
         return false;
     auto& r = link(player, target);
-    if (busy(target) || r.pact > w.elapsed || r.peace > w.elapsed)
+    if (council.bound(player,target) || busy(target) || r.pact > w.elapsed || r.peace > w.elapsed)
         return false;
     int payer = incomingWar ? target : player;
     if (war || finished || w.elapsed < truce || w.states[payer].gold < 60)
@@ -269,6 +270,7 @@ void Campaign::day(World& w) {
         }
         clearing(w);
         faithMonth(w);
+        parliament(w);
         account(w);
         if (war && !offer && troops[ai] < 165 && recruit(w, ai))
             note(w, w.states[ai].name + " собирает подкрепление.");

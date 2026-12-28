@@ -391,6 +391,7 @@ struct UI {
 #include "crown.inc"
 #include "trek.inc"
 #include "armory.inc"
+#include "diet.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -889,6 +890,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(panel==32){stateView();return;}
         if(panel==31){forgeView();return;}
         if(travel){landscape21();return;}
         if (settings19) {
@@ -981,8 +983,9 @@ struct UI {
             button(
                 399, 101, 220, 41, label, [this] { book20(); },
                 o.mode == 1 && game.objective(w) > 0, 16);
-            button(879,101,186,41,tr("Арсенал   F4","Armoury   F4","Zbrojnica   F4"),[this]{openForge();},false,17);
-            if(game.atlas.destination<0)button(628,101,243,41,tr("В путь    F3","Explore    F3","Na cestu    F3"),[this]{walkOut();},false,17);
+            button(790,101,130,41,tr("Арсенал   F4","Armoury   F4","Zbrojnica   F4"),[this]{openForge();},false,17);
+            button(926,101,142,41,tr("Совет   F6","Council   F6","Rada   F6"),[this]{openDiet();},false,17);
+            if(game.atlas.destination<0)button(628,101,155,41,tr("В путь    F3","Explore    F3","Na cestu    F3"),[this]{walkOut();},false,17);
             if (game.atlas.destination >= 0)
                 text(633, 111,
                      "→ " + w.lands[game.atlas.destination].name + "   " +
@@ -1218,7 +1221,7 @@ struct UI {
             music.open(!testing);
             return;
         }
-        if(forgeInput(e)||input21(e))return;
+        if(stateInput(e)||forgeInput(e)||input21(e))return;
         if (input20(e))
             return;
         if (input19(e))
@@ -2457,6 +2460,27 @@ void test_ui(UI& u) {
     require(u.travel && u.game.trek.metres>20 && u.travel->stream.settle());
     u.frame();snap("ride21.bmp");u.camp21();u.frame();snap("tent.bmp");u.close21();
     u.start(0);
+    SDL_Event chamberKey{};chamberKey.type=SDL_KEYDOWN;chamberKey.key.keysym.sym=SDLK_F6;
+    u.event(chamberKey);require(u.panel==32);
+    u.frame();snap("assembly.bmp");
+    u.click(280,142);u.frame();require(u.dietTab==1);
+    u.click(120,452);u.frame();u.click(490,493);u.frame();snap("schools.bmp");
+    u.click(1106,774);u.frame();require(u.game.council.realm[0].pending==27);
+    u.click(568,782);u.frame();require(u.game.council.realm[0].backing==8);
+    u.click(498,151);u.frame();snap("census.bmp");
+    u.click(698,148);u.frame();snap("treaty.bmp");
+    u.click(841,154);u.frame();snap("charter.bmp");
+    u.click(1090,145);u.frame();
+    for(int j=0;j<7;j++){
+        u.click(87+j*197,225);u.frame();require(u.room23==j);
+        snap(("hall"+to_string(j)+".bmp").c_str());
+    }
+    u.click(1098,666);u.frame();require(u.game.council.visits==1);
+    u.click(1301,144);u.frame();snap("indicators.bmp");
+    u.lang=1;u.switch23(1);u.frame();snap("laws_en.bmp");
+    u.lang=2;u.switch23(0);u.frame();snap("diet_sk.bmp");u.lang=0;
+    u.event(chamberKey);require(u.panel==0);
+    u.start(0);
     u.frame();
     SDL_Event forgeKey{};forgeKey.type=SDL_KEYDOWN;forgeKey.key.keysym.sym=SDLK_F4;
     u.event(forgeKey);require(u.panel==31);u.frame();
@@ -2678,7 +2702,7 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.2  •  Steel & Honor", SDL_WINDOWPOS_CENTERED,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.3  •  Rise of Nations", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);

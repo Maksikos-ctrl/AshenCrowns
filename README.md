@@ -2,11 +2,21 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.2_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.3_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 
-## 2.2 · Steel & Honor · Preview
+## 2.3 · Rise of Nations · Preview
+
+![Chamber of a hundred](screenshots/assembly.png)
+
+Press **F6** on the campaign map. Pick an education bill, compare the seven blocs and decide whether to spend gold on a swing vote. Return to the map and let two months pass. The council also tracks population, crime, political crises, treaties and succession. The seven 3D audiences share an architectural layout. The charter grants autonomy to one overseas colony.
+
+![University audience](screenshots/hall3.png)
+
+The council and law catalogue support RU, EN and SK. Some messages and older screens still use Russian. See [the guide](docs/GAMEPLAY.ru.md), [measured results](docs/BENCHMARK.ru.md) and [release checks](docs/RELEASE.ru.md) for limitations.
+
+## 2.2 · Steel & Honor · History
 
 ![Armoury](screenshots/armory.png)
 
@@ -14,7 +24,7 @@ Open the campaign map and press **F4** to commission and repair gear, equip a ho
 
 The catalogue contains 143 stat variants with shared models. Up to 192 active front rank slots are simulated in detail. Up to 5,000 soldiers are drawn using four detail levels. Large exchanges use two concurrent calculations. The siege model tracks seven defensive sectors and six engines. Casualties remain formation based.
 
-Extract the whole Windows package, or run `bash play.command` on macOS and Linux. Add `--opengl` to request Core rendering. Backup your Campaign folder first. Save format 21 imports versions 5–20. To update a clean 2.1 tree, run `bash update.command /absolute/path/to/2.1` from the 2.2 folder. The updater replaces changed files after backup. Linux was tested. The Windows build was cross-compiled. Windows and macOS still need native checks. New UI is mainly Russian.
+Extract the whole Windows package, or run `bash play.command` on macOS and Linux. Add `--opengl` to request Core rendering. Backup your Campaign folder first. Save format 22 imports versions 5–21. To update a clean 2.2 tree, run `bash update.command /absolute/path/to/2.2` from the 2.3 folder. The updater replaces changed files after backup. Linux was tested. The Windows build was cross-compiled. Windows and macOS still need native checks.
 
 [Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Engine notes](docs/ENGINE.ru.md)
 

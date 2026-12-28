@@ -186,8 +186,8 @@ void Campaign::politics(World& w) {
             auto& r = link(a, b);
             if (!r.conflict)
                 continue;
-            int pa = troops[a] + leaders[ruler(a)].skills[1] * 3 + w.rng() % 30;
-            int pb = troops[b] + leaders[ruler(b)].skills[1] * 3 + w.rng() % 30;
+            int pa = troops[a] + council.support(a) + leaders[ruler(a)].skills[1] * 3 + w.rng() % 30;
+            int pb = troops[b] + council.support(b) + leaders[ruler(b)].skills[1] * 3 + w.rng() % 30;
             if (church.synods[a].holy == b)
                 pa += 15;
             if (church.synods[b].holy == a)
@@ -222,7 +222,7 @@ void Campaign::politics(World& w) {
             for (int b = 0; b < 6; b++)
                 if (a != b && freeSide(b) && !busy(b)) {
                     auto& r = link(a, b);
-                    if (r.pact > d || r.peace > d)
+                    if (council.bound(a,b) || r.pact > d || r.peace > d)
                         continue;
                     bool adj = false;
                     for (auto& p : w.lands)
@@ -230,7 +230,7 @@ void Campaign::politics(World& w) {
                             adj = true;
                             break;
                         }
-                    int s = troops[a] - troops[b] - r.opinion + (adj ? 100 : 0) -
+                    int s = troops[a] - troops[b] - council.support(b) - r.opinion + (adj ? 100 : 0) -
                             max(0, count(w, a) - 10) * 10 + (count(w, b) - 10) * 5 -
                             (exchangeHouse.treaties[a * 6 + b] > d ? 65 : 0);
                     auto& courtFaith = church.synods[a];

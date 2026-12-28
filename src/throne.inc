@@ -1,5 +1,5 @@
 void greatHall(const Campaign& g, const World& w, int realm, int selected, int entry, double t,
-               double orbit, SDL_Rect area) {
+               double orbit, SDL_Rect area, int venue=-1) {
     using namespace blood;
     palette(w);
     const Entry* e = entry >= 0 ? &g.bloodline.book.at(entry) : nullptr;
@@ -12,6 +12,7 @@ void greatHall(const Campaign& g, const World& w, int realm, int selected, int e
     }
     C silk = rite == Funeral ? 0x34304b : rite == Wedding ? 0x557973 : 0x9b2e3e;
     C banner = w.states[realm].color, stone = 0x938577, oak = 0x583327, brass = 0xe6a854;
+    if(venue>=0){silk=array<C,7>{0x216558,0x87293b,0x244a86,0x56527c,0x9f4d24,0x36434a,0x84334a}[venue];banner=silk;}
     auto saved = array<double, 8>{focusX, focusZ, focusHeight, dist, cs, sn, up, forward};
     focusX = 0;
     focusZ = 2;
@@ -162,6 +163,7 @@ void greatHall(const Campaign& g, const World& w, int realm, int selected, int e
     }
     for (int k : {-1, 1})
         torch(k * 5.49, 2.28, t);
+    if(venue>=0)fittings(venue,silk,brass,oak,t);
     illuminate();
     SDL_UpdateTexture(tex, nullptr, pixels.data(), width * 4);
     SDL_RenderCopy(r, tex, nullptr, &area);

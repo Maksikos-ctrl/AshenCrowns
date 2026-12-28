@@ -1,0 +1,782 @@
+[
+  {
+    "name": [
+      "Подворная льгота",
+      "Hearth relief",
+      "Úľava domácnostiam"
+    ],
+    "revenue": -5,
+    "liberty": 4,
+    "knowledge": 0,
+    "order": 2,
+    "arms": 0,
+    "bloc": 2
+  },
+  {
+    "name": [
+      "Зерновая десятина",
+      "Grain tithe",
+      "Obilný desiatok"
+    ],
+    "revenue": -3,
+    "liberty": 3,
+    "knowledge": 0,
+    "order": 1,
+    "arms": 0,
+    "bloc": 2
+  },
+  {
+    "name": [
+      "Поземельный сбор",
+      "Land tax",
+      "Pozemková daň"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 2
+  },
+  {
+    "name": [
+      "Сбор с рынка",
+      "Market duty",
+      "Trhové clo"
+    ],
+    "revenue": 3,
+    "liberty": -2,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 2
+  },
+  {
+    "name": [
+      "Подушная подать",
+      "Poll tax",
+      "Daň z hlavy"
+    ],
+    "revenue": 6,
+    "liberty": -4,
+    "knowledge": 0,
+    "order": -2,
+    "arms": 1,
+    "bloc": 2
+  },
+  {
+    "name": [
+      "Военный сбор",
+      "War levy",
+      "Vojnová daň"
+    ],
+    "revenue": 10,
+    "liberty": -6,
+    "knowledge": 0,
+    "order": -3,
+    "arms": 0,
+    "bloc": 2
+  },
+  {
+    "name": [
+      "Местные дозоры",
+      "Local watches",
+      "Miestne hliadky"
+    ],
+    "revenue": 4,
+    "liberty": 3,
+    "knowledge": 0,
+    "order": -2,
+    "arms": -6,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Добровольцы",
+      "Volunteers",
+      "Dobrovoľníci"
+    ],
+    "revenue": 2,
+    "liberty": 1,
+    "knowledge": 1,
+    "order": -1,
+    "arms": -3,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Земское ополчение",
+      "Levies",
+      "Zemská hotovosť"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Платная дружина",
+      "Retainers",
+      "Platená družina"
+    ],
+    "revenue": -2,
+    "liberty": -1,
+    "knowledge": 0,
+    "order": 1,
+    "arms": 4,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Королевская гвардия",
+      "Royal guard",
+      "Kráľovská stráž"
+    ],
+    "revenue": -3,
+    "liberty": -2,
+    "knowledge": 0,
+    "order": 2,
+    "arms": 6,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Всеобщий призыв",
+      "Conscription",
+      "Branná povinnosť"
+    ],
+    "revenue": -6,
+    "liberty": -2,
+    "knowledge": 0,
+    "order": 3,
+    "arms": 9,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Запрет чужих культов",
+      "Ban other faiths",
+      "Zákaz iných vier"
+    ],
+    "revenue": 2,
+    "liberty": -4,
+    "knowledge": -1,
+    "order": 2,
+    "arms": 0,
+    "bloc": 0
+  },
+  {
+    "name": [
+      "Храмовая повинность",
+      "Temple service",
+      "Chrámová služba"
+    ],
+    "revenue": 1,
+    "liberty": -2,
+    "knowledge": -1,
+    "order": 2,
+    "arms": 0,
+    "bloc": 0
+  },
+  {
+    "name": [
+      "Государственная вера",
+      "State faith",
+      "Štátna viera"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 0
+  },
+  {
+    "name": [
+      "Гостевые святыни",
+      "Guest shrines",
+      "Svätyne hostí"
+    ],
+    "revenue": 0,
+    "liberty": 2,
+    "knowledge": 1,
+    "order": -1,
+    "arms": 0,
+    "bloc": 0
+  },
+  {
+    "name": [
+      "Свобода совести",
+      "Free conscience",
+      "Sloboda svedomia"
+    ],
+    "revenue": -2,
+    "liberty": 5,
+    "knowledge": 2,
+    "order": -2,
+    "arms": 0,
+    "bloc": 0
+  },
+  {
+    "name": [
+      "Светский совет",
+      "Secular council",
+      "Svetská rada"
+    ],
+    "revenue": -3,
+    "liberty": 6,
+    "knowledge": 4,
+    "order": -3,
+    "arms": 0,
+    "bloc": 0
+  },
+  {
+    "name": [
+      "Закрытые границы",
+      "Closed borders",
+      "Uzavreté hranice"
+    ],
+    "revenue": -4,
+    "liberty": -4,
+    "knowledge": 0,
+    "order": 3,
+    "arms": 0,
+    "bloc": 1
+  },
+  {
+    "name": [
+      "Гильдейская монополия",
+      "Guild monopoly",
+      "Monopol cechov"
+    ],
+    "revenue": -2,
+    "liberty": -2,
+    "knowledge": 0,
+    "order": 1,
+    "arms": 1,
+    "bloc": 1
+  },
+  {
+    "name": [
+      "Ярмарочная грамота",
+      "Fair charter",
+      "Jarmočná listina"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 1
+  },
+  {
+    "name": [
+      "Морская привилегия",
+      "Port privilege",
+      "Prístavné výsady"
+    ],
+    "revenue": 2,
+    "liberty": 3,
+    "knowledge": 0,
+    "order": -1,
+    "arms": 0,
+    "bloc": 1
+  },
+  {
+    "name": [
+      "Свободные караваны",
+      "Free caravans",
+      "Voľné karavány"
+    ],
+    "revenue": 4,
+    "liberty": 4,
+    "knowledge": 1,
+    "order": -2,
+    "arms": 0,
+    "bloc": 1
+  },
+  {
+    "name": [
+      "Открытые порты",
+      "Open ports",
+      "Otvorené prístavy"
+    ],
+    "revenue": 6,
+    "liberty": 6,
+    "knowledge": 0,
+    "order": -2,
+    "arms": 0,
+    "bloc": 1
+  },
+  {
+    "name": [
+      "Домашние наставники",
+      "Private tutors",
+      "Domáci učitelia"
+    ],
+    "revenue": 4,
+    "liberty": -2,
+    "knowledge": -6,
+    "order": 0,
+    "arms": 1,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Храмовые школы",
+      "Temple schools",
+      "Chrámové školy"
+    ],
+    "revenue": 3,
+    "liberty": -1,
+    "knowledge": -3,
+    "order": 0,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Цеховое обучение",
+      "Apprentices",
+      "Učňovstvo"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Городские школы",
+      "Town schools",
+      "Mestské školy"
+    ],
+    "revenue": -2,
+    "liberty": 1,
+    "knowledge": 4,
+    "order": 0,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Государственная школа",
+      "Public schools",
+      "Verejné školy"
+    ],
+    "revenue": -4,
+    "liberty": 2,
+    "knowledge": 6,
+    "order": 1,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Университетские гранты",
+      "Scholarships",
+      "Štipendiá"
+    ],
+    "revenue": -6,
+    "liberty": 3,
+    "knowledge": 9,
+    "order": 0,
+    "arms": 1,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Барщина",
+      "Corvée",
+      "Robota"
+    ],
+    "revenue": 3,
+    "liberty": -4,
+    "knowledge": -2,
+    "order": 0,
+    "arms": 2,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Крепостное право",
+      "Serfdom",
+      "Nevoľníctvo"
+    ],
+    "revenue": 1,
+    "liberty": -1,
+    "knowledge": -1,
+    "order": 0,
+    "arms": 1,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Ленные наделы",
+      "Fiefs",
+      "Léna"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Долгая аренда",
+      "Long leases",
+      "Dlhý prenájom"
+    ],
+    "revenue": -1,
+    "liberty": 2,
+    "knowledge": 1,
+    "order": 1,
+    "arms": -1,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Вольные хутора",
+      "Free farms",
+      "Slobodné farmy"
+    ],
+    "revenue": -2,
+    "liberty": 4,
+    "knowledge": 2,
+    "order": 0,
+    "arms": -1,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Общинная земля",
+      "Common land",
+      "Obecná pôda"
+    ],
+    "revenue": -2,
+    "liberty": 6,
+    "knowledge": 3,
+    "order": 0,
+    "arms": -3,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Сословные запреты",
+      "Estate barriers",
+      "Stavovské výsady"
+    ],
+    "revenue": 2,
+    "liberty": -5,
+    "knowledge": -2,
+    "order": 2,
+    "arms": 0,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Пропускной режим",
+      "Travel passes",
+      "Priepustky"
+    ],
+    "revenue": 1,
+    "liberty": -3,
+    "knowledge": 0,
+    "order": 1,
+    "arms": 0,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Городская вольность",
+      "Town liberty",
+      "Mestská sloboda"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Право переселения",
+      "Free migration",
+      "Sloboda pohybu"
+    ],
+    "revenue": -1,
+    "liberty": 3,
+    "knowledge": 1,
+    "order": -1,
+    "arms": 1,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Право собраний",
+      "Assembly rights",
+      "Zhromažďovanie"
+    ],
+    "revenue": -1,
+    "liberty": 6,
+    "knowledge": 2,
+    "order": -2,
+    "arms": 0,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Равенство сословий",
+      "Equal estates",
+      "Rovnosť stavov"
+    ],
+    "revenue": -3,
+    "liberty": 10,
+    "knowledge": 3,
+    "order": -3,
+    "arms": 0,
+    "bloc": 6
+  },
+  {
+    "name": [
+      "Суд сеньора",
+      "Lord's court",
+      "Panský súd"
+    ],
+    "revenue": 4,
+    "liberty": -2,
+    "knowledge": 1,
+    "order": -6,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Присяга свидетелей",
+      "Sworn testimony",
+      "Prísaha svedkov"
+    ],
+    "revenue": 2,
+    "liberty": -1,
+    "knowledge": 0,
+    "order": -2,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Мировые судьи",
+      "Magistrates",
+      "Sudcovia"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Городское жюри",
+      "Jury trial",
+      "Porota"
+    ],
+    "revenue": -1,
+    "liberty": 1,
+    "knowledge": 0,
+    "order": 3,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Право апелляции",
+      "Appeals",
+      "Odvolanie"
+    ],
+    "revenue": -4,
+    "liberty": 3,
+    "knowledge": 0,
+    "order": 6,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Независимый суд",
+      "Independent court",
+      "Nezávislý súd"
+    ],
+    "revenue": -6,
+    "liberty": 3,
+    "knowledge": 1,
+    "order": 9,
+    "arms": 0,
+    "bloc": 5
+  },
+  {
+    "name": [
+      "Союз общин",
+      "Communes",
+      "Spolok obcí"
+    ],
+    "revenue": -2,
+    "liberty": 4,
+    "knowledge": 0,
+    "order": -3,
+    "arms": -2,
+    "bloc": 3
+  },
+  {
+    "name": [
+      "Земские советы",
+      "Local councils",
+      "Krajské rady"
+    ],
+    "revenue": -1,
+    "liberty": 2,
+    "knowledge": 0,
+    "order": -2,
+    "arms": 0,
+    "bloc": 3
+  },
+  {
+    "name": [
+      "Совет знати",
+      "Council of peers",
+      "Rada šľachty"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 3
+  },
+  {
+    "name": [
+      "Палата округов",
+      "Regional chamber",
+      "Snem regiónov"
+    ],
+    "revenue": 1,
+    "liberty": -1,
+    "knowledge": 0,
+    "order": 2,
+    "arms": 1,
+    "bloc": 3
+  },
+  {
+    "name": [
+      "Наместники",
+      "Governors",
+      "Miestodržitelia"
+    ],
+    "revenue": 2,
+    "liberty": -4,
+    "knowledge": 1,
+    "order": 4,
+    "arms": 2,
+    "bloc": 3
+  },
+  {
+    "name": [
+      "Прямое управление",
+      "Direct rule",
+      "Priama vláda"
+    ],
+    "revenue": 3,
+    "liberty": -6,
+    "knowledge": 0,
+    "order": 7,
+    "arms": 3,
+    "bloc": 3
+  },
+  {
+    "name": [
+      "Старейшины",
+      "Elders",
+      "Staršinovia"
+    ],
+    "revenue": 2,
+    "liberty": -4,
+    "knowledge": -2,
+    "order": 0,
+    "arms": 3,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Родовой выбор",
+      "Clan election",
+      "Voľba rodu"
+    ],
+    "revenue": 2,
+    "liberty": -2,
+    "knowledge": -1,
+    "order": 0,
+    "arms": 1,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Первородство",
+      "Primogeniture",
+      "Prvorodenstvo"
+    ],
+    "revenue": 0,
+    "liberty": 0,
+    "knowledge": 0,
+    "order": 0,
+    "arms": 0,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Назначение короной",
+      "Royal appointment",
+      "Kráľovská voľba"
+    ],
+    "revenue": -1,
+    "liberty": 2,
+    "knowledge": 2,
+    "order": 0,
+    "arms": -1,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Голосование пэров",
+      "Peer election",
+      "Voľba šľachty"
+    ],
+    "revenue": -2,
+    "liberty": 4,
+    "knowledge": 2,
+    "order": 1,
+    "arms": -2,
+    "bloc": 4
+  },
+  {
+    "name": [
+      "Выборы собранием",
+      "Public election",
+      "Voľby snemu"
+    ],
+    "revenue": -3,
+    "liberty": 6,
+    "knowledge": 3,
+    "order": 0,
+    "arms": -2,
+    "bloc": 4
+  }
+]

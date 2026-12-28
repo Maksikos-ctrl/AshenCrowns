@@ -112,7 +112,21 @@ struct Lineage {
     std::string herald;
 };
 #include "oath.hpp"
+#include "nations.hpp"
 struct Campaign {
+    diet::Politics council;
+    void census(const World&);
+    void parliament(World&);
+    bool introduce(World&,int,int);
+    bool negotiate(World&,int,int,int);
+    bool lobby(World&,int);
+    bool audience(World&,int,int);
+    bool charterState(World&,int,int,int,const std::string&);
+    int sovereign(const World&,int)const;
+    int inhabitants(const World&,int)const;
+    std::string nationName(const World&,int)const;
+    int acceptance(const World&,int,int,int)const;
+    void upheaval(World&,int,int);
     oath::Record oathbook;
     ashen::Trek trek;
     forge::State steel;

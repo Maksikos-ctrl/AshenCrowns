@@ -16,7 +16,7 @@ int main() {
     u.testing = true;
     if (!u.music.load())
         return 2;
-    auto out = fopen("movie22.raw", "wb");
+    auto out = fopen("movie23.raw", "wb");
     vector<Sint16> samples(2100);
     vector<unsigned> pixels(W * H);
     int frame = 0;
@@ -56,69 +56,49 @@ int main() {
     hold(1.7);
     u.start(0);
     hold(1.3);
-    click(945, 120, 1.3);
-    if (u.panel != 31)
-        return 7;
-    click(164, 421, .35);
-    click(645, 608, .5);
-    click(724, 671, .7);
-    shot("forge");
-    click(337, 159, .6);
-    click(136, 312, .6);
-    click(541, 602, .5);
-    click(1046, 735, 1.0);
-    if (!u.game.road.trial)
-        return 8;
-    bool caught = false, duo = false;
-    for (int f = 0; f < 250 && u.game.road.trial; f++) {
-        auto& h = u.game.road;
-        auto& s = u.game.steel;
-        control = {};
-        control.direction = s.wind - 1;
-        control.guard = h.foeTime < .161 && h.foeZ - h.body.z < 2.32 && !s.riposte;
-        if (caught && !control.guard) {
-            control.attack = true;
-            control.direction = (s.lastDir + 2) % 3 - 1;
-        }
-        step();
-        if (!caught && s.riposte > 0) {
-            caught = true;
-            shot("parry");
-        }
-        if (!duo && s.combo == 2) {
-            duo = true;
-            shot("combo");
-        }
+    click(966,121,2.4);
+    if(u.panel!=32)return 7;
+    click(286,146,1.35);
+    click(125,463,1.16);
+    click(502,498,1.4);
+    click(1172,778,1.12);
+    if(u.game.council.realm[0].pending!=27)return 8;
+    click(532,777,1.08);
+    click(1110,148,.94);
+    u.orbit23=.17;
+    click(1104,524,1.2);
+    for(int j:{1,2,3,4,5,6}) {
+        u.orbit23=-.15+.05*j;
+        click(98+j*197,224,1.36);
     }
-    cerr << "parry " << caught << " combo " << duo << "\n";
-    control = {};
-    u.start(0);
-    u.openForge();
-    u.game.steel.elite = true;
-    u.rack = 4;
-    u.piece = 2;
-    hold(.6);
-    click(645, 608, .6);
-    click(1046, 735, .4);
-    if (!u.game.road.trial)
-        return 9;
-    control.attack = true;
-    for (int i = 0; i < 80; i++) {
-        control.direction = i % 32 < 16 ? -1 : 1;
-        control.forward = i < 14 ? 1 : 0;
-        step();
-        if (i == 17)
-            shot("joust");
+    click(484,145,1.55);
+    click(708,146,1.1);
+    click(224,433,1.1);
+    click(1111,676,1.15);
+    click(1306,54,.78);
+    for(int day=0;day<3050&&!u.game.finished;day++){
+        auto&g=u.game;
+        g.day(u.w);
+        if(g.b.land)g.resolve(u.w);
+        g.report.clear();g.ops.notice=0;
+        if(g.event>=0) if(!g.choose(u.w,1))g.choose(u.w,0);
+        if(g.war&&g.offer)g.sign(u.w,{});
+        if(day%60==0)step();
     }
-    control = {};
+    u.openDiet();
+    if(u.panel!=32)return 10;
+    hold(1.6);
+    click(1306,151,2.15);
+    shot("statistics");
+    click(492,152,1.08);shot("people");
     u.start(0);
     u.walkOut();
     u.travel->stream.settle();
-    u.game.trek.mounted = true;
-    control.forward = 1;
-    hold(3.2);
+    u.game.trek.mounted=true;
+    control.forward=1;
+    hold(2.4);
     u.close21();
-    control = {};
+    control={};
     u.exercise(false);
     u.field.cam.distance = 134;
     u.halt = false;

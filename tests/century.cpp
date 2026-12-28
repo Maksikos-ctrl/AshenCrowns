@@ -1,6 +1,7 @@
 #include "campaign.hpp"
 #include <iostream>
 #include <chrono>
+#include <numeric>
 #include <algorithm>
 #include <stdexcept>
 #define STB_IMAGE_IMPLEMENTATION
@@ -35,6 +36,7 @@ int main(int argc, char** argv) {
     stbi_image_free(pixels);
     int entries = 0, champions = 0;
     int months = 0, battles = 0, hunger = 0, poverty = 0, wars = 0;
+    long long births = 0, deaths = 0, moves = 0, upward = 0;
     long long peak = 0, cities = 0, active = 0;
     auto begin = chrono::steady_clock::now();
     while (w.year < 847 + years || w.month < 5 || (w.month == 5 && w.day < 12)) {
@@ -70,6 +72,31 @@ int main(int argc, char** argv) {
         if (w.day != 1)
             continue;
         ++months;
+        check(g.council.valid());
+        long long districts = 0, realms = 0;
+        for (const auto& area : g.council.district)
+            districts += accumulate(area.people.begin(), area.people.end(), 0LL);
+        for (const auto& realm : g.council.realm) {
+            check(realm.moved >= 0 && realm.births >= 0 && realm.deaths >= 0);
+            realms += realm.population;
+            births += realm.births;
+            deaths += realm.deaths;
+            moves += realm.moved;
+            upward += realm.mobility;
+        }
+        check(realms == districts);
+        if (months % 1200 == 0) {
+            cout << "census years=" << months / 12 << " governed=" << realms << " births=" << births
+                 << " deaths=" << deaths << " moves=" << moves << " upward=" << upward << endl;
+            auto& c = g.council;
+            auto& a = c.realm[g.player];
+            cout << "diet years=" << months / 12 << " passed=" << c.approved
+                 << " rejected=" << c.failed << " coups=" << c.coups
+                 << " revolutions=" << c.revolutions << " civil=" << c.civil
+                 << " coalitions=" << c.leagues << " treaties=" << c.deals
+                 << " successions=" << c.dynasties << " school=" << a.school
+                 << " jobless=" << a.unemployed << " stability=" << a.stability << endl;
+        }
         // A separate economic stress test: the reigning house enters two tournaments a year.
         if (argc > 3 && (w.month == 3 || w.month == 9) && w.states[g.player].gold >= 70) {
             int index = w.states[g.player].capital - 1;
@@ -135,7 +162,8 @@ int main(int argc, char** argv) {
             check(restored.elapsed == w.elapsed && restored.rng == w.rng &&
                   loaded.oathbook.earned == g.oathbook.earned);
             check(loaded.court.size() == g.court.size() &&
-                  loaded.domain.battles == g.domain.battles);
+                  loaded.domain.battles == g.domain.battles &&
+                  loaded.council.deals == g.council.deals && loaded.council.months == months);
             cout << "roundtrip " << months / 12 << " court=" << loaded.court.size() << endl;
         }
         if (months % 120 == 0) {

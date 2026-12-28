@@ -1,0 +1,2 @@
+ride frames=360 fps=39.6083 p95_ms=34.6712 worst_ms=119.107 path=107.172 encounters=1 loaded=61
+rss_kib 35644

@@ -1,0 +1,14 @@
+10y 4227 305 10324 5679 7360 2584 pop=498157 hunger=24 elapsed=3642
+20y 3998 330 12428 6228 12273 0 pop=678058 hunger=37 elapsed=7294
+30y 3303 0 12087 6783 13081 0 pop=850119 hunger=93 elapsed=10947
+40y 3078 0 11547 6320 12536 0 pop=1056355 hunger=296 elapsed=14599
+50y 3 0 9188 10278 7616 0 pop=1130863 hunger=610 elapsed=18252
+60y 3107 0 14077 12216 8369 0 pop=1210602 hunger=844 elapsed=21903
+70y 2728 0 15784 12739 8551 0 pop=1303602 hunger=948 elapsed=25556
+80y 2299 0 16842 12564 9627 0 pop=1417150 hunger=1121 elapsed=29208
+90y 3288 0 15893 10349 7522 0 pop=1002911 hunger=1213 elapsed=32861
+diet years=100 passed=1043 rejected=930 coups=0 revolutions=0 civil=0 coalitions=28 treaties=877 successions=57 school=34 jobless=10 stability=59
+100y 2490 0 16030 12295 9081 0 pop=903744 hunger=1235 elapsed=36513
+faiths=6/2/30/21/1/ cultures=6/8/15/13/12/6/ foreign=21 universities=10 studies=51 conversions=103 integrations=94 splits=2 healed=2 journeys=56 holidays=385 holy=36 entered=192 champions=89 seed=847 hero=0 days=36524 months=1200 survivors=4 peak=19074 runs=5076 raids=73 defaults=2 loans=3 wars=7 battles=142 hunger=1.71528% zero=0% voyages=2096 naval=216 founded=55 seconds=2.13171
+frontier=58
+progress years=100 population=903739 treasury=41077 surveys=429 colonies=43 migrants=62718 wonders=8 powers=0:3/35 2:3/39 3:3/40 4:3/40 

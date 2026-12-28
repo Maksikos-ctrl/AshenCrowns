@@ -6,6 +6,22 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace diet {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(District, identity, integration, school, jobless, people)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Year, pop, cash, stability)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Realm, laws, trust, seats, form, center, stability, mandate,
+                                   school, unemployed, crime, venality, pending, due, backing, cool,
+                                   result, ayes, pressure, calm, patron, status, against, capital,
+                                   treasury, levy, births, deaths, moved, mobility, net, appeals,
+                                   visits, chief, successor, spouse, generation, age, population,
+                                   history)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Accord, a, b, kind, end)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Relative, country, name, born, parent, partner, died, talent)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Politics, kin, head, heir, realm, district, pacts, months,
+                                   approved, failed, coups, revolutions, civil, leagues, deals,
+                                   dynasties, visits, founder, flag, banner, pattern, independence,
+                                   name)
+} // namespace diet
 namespace forge {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Agent, life, energy, nerve, action, target, forward, side)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(State, selected, durability, grade, wounds, merit, nextCamp,
@@ -34,7 +50,7 @@ static uint32_t fingerprint(const J& payload) {
 static bool intact(J& doc) {
     if (!doc.is_object() || !doc.contains("seal") ||
         (doc.value("version", 0) != 19 && doc.value("version", 0) != 20 &&
-         doc.value("version", 0) != 21))
+         doc.value("version", 0) != 21 && doc.value("version", 0) != 22))
         return false;
     auto seal = doc.at("seal");
     doc.erase("seal");
@@ -161,7 +177,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 21},
+    J data = {{"version", 22},
+              {"council", g.council},
               {"steel", g.steel},
               {"trek", g.trek},
               {"oath", g.oathbook},
@@ -203,7 +220,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
              old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
              old["version"] == 17 || old["version"] == 18 || old["version"] == 19 ||
-             old["version"] == 20)) {
+             old["version"] == 20 || old["version"] == 21)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -238,7 +255,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
           data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19 ||
-          data.at("version") == 20 || data.at("version") == 21);
+          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22);
     if (data.contains("seal") || data.at("version") >= 19)
         check(intact(data));
     unsigned key = data.at("campaign").at("key");
@@ -558,7 +575,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
                 if (b.kind > 1 && b.ready)
                     temp.oathbook.projects++;
     }
-    if (data.at("version") == 21) {
+    if (data.at("version") >= 21) {
         auto& s = data.at("steel");
         check(s.at("selected").size() == 5 && s.at("line").size() == 192 &&
               s.at("fire").size() == 7 && s.at("masonry").size() == 7 &&
@@ -575,6 +592,20 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         trek.get_to(temp.trek);
         check(temp.trek.valid());
     }
+    if (data.at("version") == 22) {
+        auto& table = data.at("council");
+        check(table.at("kin").size() <= 100000 && table.at("head").size() == 9 &&
+              table.at("heir").size() == 9 && table.at("realm").size() == 16 &&
+              table.at("district").size() == 240 && table.at("pacts").size() <= 120);
+        for (auto& c : table.at("realm"))
+            check(c.at("laws").size() == 10 && c.at("seats").size() == 7 &&
+                  c.at("trust").size() == 7 && c.at("history").size() <= 36);
+        for (auto& d : table.at("district"))
+            check(d.at("people").size() == 7);
+        table.get_to(temp.council);
+        check(temp.council.valid());
+    } else
+        temp.census(world);
     w = std::move(world);
     g = std::move(temp);
     v = view;

@@ -82,7 +82,7 @@ bool Campaign::sortie(World& w, int a, int target) {
     auto& c = atlas.coast[target];
     auto& f = domain.armies[a];
     int b = c.master;
-    if (b < 0 || a == b || f.target >= 0 || f.peace > w.elapsed || f.men < 50 ||
+    if (b < 0 || a == b || council.bound(a,b) || f.target >= 0 || f.peace > w.elapsed || f.men < 50 ||
         domain.armies[b].peace > w.elapsed)
         return false;
     if (a < 6) {
@@ -145,7 +145,7 @@ void Campaign::frontier(World& w) {
             if (b < 0 || b == a || ((a < 6) == (b < 6)))
                 continue;
             auto& enemyForce = domain.armies[b];
-            int guard = enemyForce.men / (enemyForce.target >= 0 ? 3 : 2) + c.people / 45 + 20;
+            int guard = council.support(b)/2 + enemyForce.men / (enemyForce.target >= 0 ? 3 : 2) + c.people / 45 + 20;
             int power = f.men + (a < 6 ? atlas.nation[a].guns * 21 : 10);
             bool won = power > guard + int((key + w.elapsed * 17u + i * 31u) % 41);
             f.men = max(0, f.men - (won ? guard / 3 : guard / 2) - 5);

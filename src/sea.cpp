@@ -303,7 +303,7 @@ bool Campaign::sail(World& w, int a, int i, int mission) {
         return false;
     if (mission == sea::Freight && (p.owner != a || !cog || p.goods == 0))
         return false;
-    if (mission == Conquer && (p.owner < 0 || p.owner == a || p.peace > w.elapsed))
+    if (mission == Conquer && (council.bound(a<6?a:a+6,p.owner<6?p.owner:p.owner+6) || p.owner < 0 || p.owner == a || p.peace > w.elapsed))
         return false;
     auto& gold = chest(w, a);
     int cost = array<int, 4>{12, 110, 45, 6}[mission];

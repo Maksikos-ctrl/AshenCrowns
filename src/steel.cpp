@@ -247,7 +247,10 @@ void Campaign::duelLines() {
                 auto& old = prev[id];
                 int t = (1 - side) * 96 + lane * 32;
                 double best = 1e6;
-                for (int f = 0; f < enemies; f++) {
+                // Lateral corrections are bounded by 0.4. Beyond two slots the
+                // minimum possible gap already exceeds the nearest candidate.
+                int center = clamp(int(round(k+(band.z-foe.z+old.side)/.66)),0,max(0,enemies-1));
+                for (int f = max(0,center-2); f < min(enemies,center+3); f++) {
                     double d = abs(foe.z - band.z + (f - k) * .66 + prev[t + f].side - old.side);
                     if (d < best) {
                         best = d;

@@ -1,0 +1,36 @@
+10y 4227 305 10324 5679 7360 2584 pop=498157 hunger=24 elapsed=3642
+20y 3998 330 12428 6228 12273 0 pop=678058 hunger=37 elapsed=7294
+30y 3303 0 12087 6783 13081 0 pop=850119 hunger=93 elapsed=10947
+40y 3078 0 11547 6320 12536 0 pop=1056355 hunger=296 elapsed=14599
+50y 3 0 9188 10278 7616 0 pop=1130863 hunger=610 elapsed=18252
+60y 3107 0 14077 12216 8369 0 pop=1210602 hunger=844 elapsed=21903
+70y 2728 0 15784 12739 8551 0 pop=1303602 hunger=948 elapsed=25556
+80y 2299 0 16842 12564 9627 0 pop=1417150 hunger=1121 elapsed=29208
+90y 3288 0 15893 10349 7522 0 pop=1002911 hunger=1213 elapsed=32861
+diet years=100 passed=1043 rejected=930 coups=0 revolutions=0 civil=0 coalitions=28 treaties=877 successions=57 school=34 jobless=10 stability=59
+100y 2490 0 16030 12295 9081 0 pop=903744 hunger=1235 elapsed=36513
+110y 2443 0 16124 13210 9732 0 pop=1061542 hunger=1272 elapsed=40166
+120y 0 0 16182 14833 12030 0 pop=1345903 hunger=1372 elapsed=43818
+130y 55 0 15197 13536 10927 0 pop=1132654 hunger=1437 elapsed=47471
+140y 383 0 14894 14170 10602 0 pop=1152230 hunger=1455 elapsed=51123
+150y 0 0 16070 15972 12115 0 pop=1402066 hunger=1503 elapsed=54776
+160y 1262 0 18836 18347 14203 0 pop=1740348 hunger=1610 elapsed=58427
+170y 0 0 17908 18395 13430 0 pop=1574522 hunger=1708 elapsed=62080
+180y 13 0 19628 19524 14201 0 pop=1775184 hunger=1844 elapsed=65732
+190y 587 0 18002 18017 12700 0 pop=1541273 hunger=1999 elapsed=69385
+diet years=200 passed=2243 rejected=1611 coups=2 revolutions=3 civil=2 coalitions=43 treaties=1733 successions=110 school=40 jobless=10 stability=42
+200y 0 0 18796 19376 13973 0 pop=1638954 hunger=2058 elapsed=73037
+210y 49 0 17983 18748 13312 0 pop=1600952 hunger=2106 elapsed=76690
+220y 12 0 15409 16239 11445 0 pop=1250809 hunger=2215 elapsed=80342
+230y 0 0 15674 16213 11156 0 pop=1263440 hunger=2228 elapsed=83995
+240y 829 0 14891 14392 10290 0 pop=908696 hunger=2241 elapsed=87647
+250y 0 0 14998 14890 10039 0 pop=1044460 hunger=2261 elapsed=91300
+260y 317 0 13839 13792 9919 0 pop=868050 hunger=2272 elapsed=94951
+270y 0 0 12853 12554 8803 0 pop=707428 hunger=2279 elapsed=98604
+280y 236 0 13485 13412 9432 0 pop=768235 hunger=2284 elapsed=102256
+290y 278 0 15630 14622 11305 0 pop=981182 hunger=2293 elapsed=105909
+diet years=300 passed=3443 rejected=2280 coups=6 revolutions=14 civil=4 coalitions=49 treaties=2590 successions=163 school=48 jobless=7 stability=54
+300y 1029 0 15745 16562 12789 0 pop=1181047 hunger=2308 elapsed=109561
+faiths=6/1/29/23/1/ cultures=6/8/14/13/13/6/ foreign=22 universities=11 studies=51 conversions=161 integrations=149 splits=2 healed=2 journeys=155 holidays=1048 holy=38 entered=425 champions=197 seed=847 hero=0 days=109572 months=3600 survivors=4 peak=20548 runs=13306 raids=201 defaults=37 loans=44 wars=126 battles=142 hunger=1.06852% zero=4.58252% voyages=5655 naval=558 founded=55 seconds=6.3079
+frontier=137
+progress years=300 population=1181047 treasury=47361 surveys=505 colonies=84 migrants=71842 wonders=8 powers=0:4/55 2:4/60 3:4/60 4:4/60 
