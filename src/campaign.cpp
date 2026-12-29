@@ -152,6 +152,7 @@ void Campaign::start(World& w, int h) {
     initFaith(w);
     initAtlas();
     census(w);
+    passage.init(key);
     note(w, l.name + " принимает присягу дружины.");
 }
 bool Campaign::border(const World& w, int side, int id) const {
@@ -231,6 +232,7 @@ void Campaign::day(World& w) {
     if (ocean.clash.active() || b.land || event >= 0 || finished || !report.empty())
         return;
     w.tick();
+    if (passage.order >= 0 && w.elapsed >= passage.ready) {passage.owned |= 1 << passage.order; passage.order=-1;}
     heroDay(w);
     progress(w);
     frontier(w);
@@ -271,6 +273,7 @@ void Campaign::day(World& w) {
         clearing(w);
         faithMonth(w);
         parliament(w);
+        passage.month(*this,w);
         account(w);
         if (war && !offer && troops[ai] < 165 && recruit(w, ai))
             note(w, w.states[ai].name + " собирает подкрепление.");

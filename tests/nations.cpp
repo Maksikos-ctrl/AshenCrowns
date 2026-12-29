@@ -127,7 +127,7 @@ int main(int argc, char** argv) {
     }
     c.realm[2].laws[1] = 7;
     REQUIRE(!c.valid());
-    cout << "migration 21 -> 22, 240 districts, 8 constitutions, 60 laws, 7 audiences, 5 treaties, "
+    cout << "migration 21 -> 23, 240 districts, 8 constitutions, 60 laws, 7 audiences, 5 treaties, "
             "charter, coalition, revolution, coup, civil war OK"
          << endl;
 }

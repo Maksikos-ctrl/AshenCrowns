@@ -392,6 +392,7 @@ struct UI {
 #include "trek.inc"
 #include "armory.inc"
 #include "diet.inc"
+#include "voyage.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -527,6 +528,7 @@ struct UI {
         }
     }
     void update(double dt) {
+        if(panel==33){move24(dt);return;}
         if(travel){move21(dt);return;}
         if (page20 != Closed) {
             moment += dt;
@@ -890,6 +892,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(panel==33){passageView();return;}
         if(panel==32){stateView();return;}
         if(panel==31){forgeView();return;}
         if(travel){landscape21();return;}
@@ -983,9 +986,10 @@ struct UI {
             button(
                 399, 101, 220, 41, label, [this] { book20(); },
                 o.mode == 1 && game.objective(w) > 0, 16);
-            button(790,101,130,41,tr("Арсенал   F4","Armoury   F4","Zbrojnica   F4"),[this]{openForge();},false,17);
-            button(926,101,142,41,tr("Совет   F6","Council   F6","Rada   F6"),[this]{openDiet();},false,17);
-            if(game.atlas.destination<0)button(628,101,155,41,tr("В путь    F3","Explore    F3","Na cestu    F3"),[this]{walkOut();},false,17);
+            button(761,101,111,41,tr("Арсенал   F4","Armoury   F4","Zbrojnica   F4"),[this]{openForge();},false,17);
+            button(878,101,110,41,tr("Совет   F6","Council   F6","Rada   F6"),[this]{openDiet();},false,17);
+            button(994,101,79,41,tr("Море F7","Sea F7","More F7"),[this]{voyage24();},false,15);
+            if(game.atlas.destination<0)button(628,101,126,41,tr("В путь    F3","Explore    F3","Na cestu    F3"),[this]{walkOut();},false,17);
             if (game.atlas.destination >= 0)
                 text(633, 111,
                      "→ " + w.lands[game.atlas.destination].name + "   " +
@@ -1221,7 +1225,7 @@ struct UI {
             music.open(!testing);
             return;
         }
-        if(stateInput(e)||forgeInput(e)||input21(e))return;
+        if(input24(e)||stateInput(e)||forgeInput(e)||input21(e))return;
         if (input20(e))
             return;
         if (input19(e))
@@ -2482,6 +2486,18 @@ void test_ui(UI& u) {
     u.event(chamberKey);require(u.panel==0);
     u.start(0);
     u.frame();
+    SDL_Event shipKey{};shipKey.type=SDL_KEYDOWN;shipKey.key.keysym.sym=SDLK_F7;
+    u.event(shipKey);require(u.panel==33);
+    u.frame();snap("wind.bmp");
+    for(int k=1;k<=5;k++){u.click(98+k*174,123);u.frame();require(u.tab24==k);snap(("ocean"+to_string(k)+".bmp").c_str());}
+    u.tab24=0;u.frame();u.click(1140,535);u.frame();require(u.game.passage.scene==blue::Deck);snap("deck.bmp");
+    for(int j=0;j<10;j++)u.tick24(.1,0,-1);
+    u.order24(blue::Foot);u.frame();require(u.game.passage.scene==blue::Cabin);snap("cabin.bmp");
+    u.order24(blue::Return);u.order24(blue::Return);u.frame();snap("beach.bmp");
+    u.order24(blue::Return);u.game.passage.muster(100);u.frame();snap("ships100.bmp");require(u.field.drawn24>80);
+    u.order24(blue::Retreat);u.lang=2;u.tab24=2;u.frame();snap("yardsk.bmp");
+    u.lang=1;u.tab24=3;u.frame();snap("crewen.bmp");u.lang=0;
+    u.event(shipKey);require(u.panel==0);u.start(0);u.frame();
     SDL_Event forgeKey{};forgeKey.type=SDL_KEYDOWN;forgeKey.key.keysym.sym=SDLK_F4;
     u.event(forgeKey);require(u.panel==31);u.frame();
     u.click(184,420);u.frame();u.click(614,600);u.frame();
@@ -2702,7 +2718,7 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.3  •  Rise of Nations", SDL_WINDOWPOS_CENTERED,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.4  •  Beyond the Horizon", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);

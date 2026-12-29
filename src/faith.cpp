@@ -67,6 +67,10 @@ void Campaign::bless(World& w, int a, int b) {
         return;
     if (a != player && c.edict != 2 && c.dogma != 2)
         return;
+    if (a != player && (passage.holyUntil[a] > w.elapsed || w.states[a].gold < 75 ||
+                        council.realm[a].stability < 40 || starved[a] > 1))
+        return;
+    passage.holyUntil[a] = w.elapsed + 365 * 6;
     c.devotion -= 55;
     c.holy = b;
     church.wars++;

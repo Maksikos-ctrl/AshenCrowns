@@ -6,6 +6,12 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace blue {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Haven,owner,pop,loyal,goods,stock,wares,works,seen,dug)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Mariner,name,job,health,spirit,xp)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Boat,x,z,course,kind,side,hp,canvas,mast,reload,target,flash)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Passage,land,funds,squad,holyUntil,crew,hold,battle,salt,scene,kind,food,hull,sails,mast,owned,order,ready,home,wins,renown,mutinies,raids,days,patent,catchDay,foundations,independent,revenue,merchants,aiWars,officer,foe,ticks,hooked,force,signals,harvest,guard,lastDuel,x,z,heading,throttle,clock,pace,walkerX,walkerZ,villain,rest,corsair)
+}
 namespace diet {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(District, identity, integration, school, jobless, people)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Year, pop, cash, stability)
@@ -50,7 +56,7 @@ static uint32_t fingerprint(const J& payload) {
 static bool intact(J& doc) {
     if (!doc.is_object() || !doc.contains("seal") ||
         (doc.value("version", 0) != 19 && doc.value("version", 0) != 20 &&
-         doc.value("version", 0) != 21 && doc.value("version", 0) != 22))
+         doc.value("version", 0) != 21 && doc.value("version", 0) != 22 && doc.value("version", 0) != 23))
         return false;
     auto seal = doc.at("seal");
     doc.erase("seal");
@@ -177,7 +183,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 22},
+    J data = {{"version", 23},
+              {"passage",g.passage},
               {"council", g.council},
               {"steel", g.steel},
               {"trek", g.trek},
@@ -220,7 +227,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
              old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
              old["version"] == 17 || old["version"] == 18 || old["version"] == 19 ||
-             old["version"] == 20 || old["version"] == 21)) {
+             old["version"] == 20 || old["version"] == 21 || old["version"] == 22)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -255,7 +262,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
           data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19 ||
-          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22);
+          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22 || data.at("version") == 23);
     if (data.contains("seal") || data.at("version") >= 19)
         check(intact(data));
     unsigned key = data.at("campaign").at("key");
@@ -592,7 +599,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         trek.get_to(temp.trek);
         check(temp.trek.valid());
     }
-    if (data.at("version") == 22) {
+    if (data.at("version") >= 22) {
         auto& table = data.at("council");
         check(table.at("kin").size() <= 100000 && table.at("head").size() == 9 &&
               table.at("heir").size() == 9 && table.at("realm").size() == 16 &&
@@ -606,6 +613,14 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         check(temp.council.valid());
     } else
         temp.census(world);
+    if (data.at("version") >= 23) {
+        auto& p = data.at("passage");
+        check(p.at("land").size()==240 && p.at("battle").size()<=100 && p.at("crew").size()==12);
+        for (auto k : {"funds","hold","holyUntil","squad"}) check(p.at(k).size()==6);
+        p.get_to(temp.passage);
+        check(temp.passage.valid());
+        temp.passage.stream();
+    } else temp.passage.init(key);
     w = std::move(world);
     g = std::move(temp);
     v = view;

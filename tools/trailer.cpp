@@ -16,13 +16,17 @@ int main() {
     u.testing = true;
     if (!u.music.load())
         return 2;
-    auto out = fopen("movie23.raw", "wb");
+    auto out = fopen("movie24.raw", "wb");
     vector<Sint16> samples(2100);
     vector<unsigned> pixels(W * H);
     int frame = 0;
     quest::Input control;
+    double rudder = 0, throttle = 0, spin = 0;
     auto step = [&]() {
-        if (u.travel)
+        if (u.panel == 33) {
+            u.orbit24 += spin / 21;
+            u.tick24(1. / 21, rudder, throttle);
+        } else if (u.travel)
             u.tick21(1. / 21, control);
         else if (u.game.road.mode != quest::Map) {
             u.moment += 1. / 21;
@@ -53,87 +57,118 @@ int main() {
         hold(seconds);
     };
     auto shot = [&](string name) { snap((name + ".bmp").c_str()); };
-    hold(1.7);
-    u.start(0);
-    hold(1.3);
-    click(966,121,2.4);
-    if(u.panel!=32)return 7;
-    click(286,146,1.35);
-    click(125,463,1.16);
-    click(502,498,1.4);
-    click(1172,778,1.12);
-    if(u.game.council.realm[0].pending!=27)return 8;
-    click(532,777,1.08);
-    click(1110,148,.94);
-    u.orbit23=.17;
-    click(1104,524,1.2);
-    for(int j:{1,2,3,4,5,6}) {
-        u.orbit23=-.15+.05*j;
-        click(98+j*197,224,1.36);
-    }
-    click(484,145,1.55);
-    click(708,146,1.1);
-    click(224,433,1.1);
-    click(1111,676,1.15);
-    click(1306,54,.78);
-    for(int day=0;day<3050&&!u.game.finished;day++){
-        auto&g=u.game;
-        g.day(u.w);
-        if(g.b.land)g.resolve(u.w);
-        g.report.clear();g.ops.notice=0;
-        if(g.event>=0) if(!g.choose(u.w,1))g.choose(u.w,0);
-        if(g.war&&g.offer)g.sign(u.w,{});
-        if(day%60==0)step();
-    }
-    u.openDiet();
-    if(u.panel!=32)return 10;
+
     hold(1.6);
-    click(1306,151,2.15);
-    shot("statistics");
-    click(492,152,1.08);shot("people");
+    u.start(0);
+    hold(1.6);
+    click(1032, 122, 1.5);
+    if (u.panel != 33)
+        return 10;
+    auto& p = u.game.passage;
+    spin = .22;
+    hold(2.4);
+    spin = 0;
+    click(419, 118, 1.2);
+    click(146, 410, 1.1);
+    click(623, 116, 1.45);
+    click(789, 117, 1.55);
+    click(1215, 494, 1.05);
+    click(100, 127, 1.);
+    click(1188, 532, 1.);
+    throttle = -1;
+    hold(1.05);
+    throttle = 0;
+    u.order24(blue::Foot);
+    hold(1.7);
+    if (p.scene != blue::Cabin)
+        return 11;
+    u.order24(blue::Return);
+    p.throttle = 0;
+    // Steer to the unclaimed coast immediately east of the home port.
+    auto target = p.sector(108);
+    for (int f = 0; f < 250 && (p.cell() != 108 || p.shore() < 0); f++) {
+        double delta = atan2(target.z - p.z, target.x - p.x) - p.heading;
+        rudder = clamp(delta * 3., -1., 1.);
+        throttle = abs(delta) < .5 ? 1 : 0;
+        step();
+    }
+    rudder = throttle = p.throttle = 0;
+    if (p.shore() != 108 || u.panel != 33)
+        return 12;
+    hold(1.25);
+    u.order24(blue::Return);
+    hold(.65);
+    rudder = throttle = 1;
+    hold(.76);
+    rudder = throttle = 0;
+    shot("chest24");
+    u.order24(blue::Dig);
+    hold(.81);
+    u.order24(blue::Settle);
+    hold(.97);
+    if (p.land[108].owner != 6)
+        return 13;
+    click(969, 117, .8);
+    click(858, 389, 1.4);
+    click(102, 122, 1.2);
+    u.order24(blue::Return);
+    spin = -.26;
+    hold(2.3);
+    spin = 0;
+    click(262, 123, 1.25);
+    click(76, 120, .63);
+    // Standalone naval drills use the same scene and commands, with a staged fleet.
+    p.kind = 8;
+    p.owned |= 1 << 8;
+    p.hull = blue::fleet()[8].hp;
+    p.guard = 4;
+    p.muster(10);
+    u.orbit24 = 0;
+    u.order24(blue::Patrol, 1);
+    for (int j = 0; j < 90 && p.scene == blue::Fight; j++) {
+        step();
+        if (j > 24 && p.act(u.game, u.w, blue::Hook))
+            break;
+    }
+    if (p.scene == blue::Board) {
+        throttle = 1;
+        hold(.75);
+        throttle = 0;
+        shot("grapple24");
+        for (int i = 0; i < 7 && p.scene == blue::Board; i++) {
+            u.order24(blue::Strike);
+            hold(.55);
+        }
+    }
+    hold(.9);
+    p.guard = 49;
+    p.hull = blue::fleet()[8].hp;
+    p.muster(100);
+    spin = .029;
+    hold(4.5);
+    shot("line24");
+    u.order24(blue::Retreat);
+    p.clock = 75.1;
+    p.throttle = .6;
+    p.heading = -1.52;
+    spin = .18;
+    hold(3.3);
+    shot("squall24");
+    spin = 0;
+    u.close24();
+    hold(.9);
+    u.openDiet();
+    hold(1.1);
+    u.panel = 0;
     u.start(0);
     u.walkOut();
-    u.travel->stream.settle();
-    u.game.trek.mounted=true;
-    control.forward=1;
-    hold(2.4);
-    u.close21();
-    control={};
-    u.exercise(false);
-    u.field.cam.distance = 134;
-    u.halt = false;
-    for (int i = 0; i < 162; i++) {
-        u.field.cam.distance = 134 - 109. * i / 162;
-        u.field.cam.yaw = .20 * sin(i * .031);
-        step();
-        if (i == 18)
-            shot("army22");
-        if (i == 145)
-            shot("melee22");
-    }
-    u.exercise(true);
-    u.game.orders.machine = tactics::Firepot;
-    u.game.steel.target = 4;
-    u.halt = false;
-    u.field.cam.distance = 39;
-    for (int i = 0; i < 248 && u.game.b.land; i++) {
-        u.field.cam.yaw = -.48 + .85 * i / 248.;
-        if (i == 78)
-            u.game.orders.machine = tactics::Ballista;
-        if (i == 114)
-            u.game.orders.machine = tactics::Trebuchet;
-        step();
-        if (i == 61)
-            shot("flame");
-        if (i == 97)
-            shot("bolts");
-        if (i == 211)
-            shot("streets22");
-    }
-    cerr << "streets " << u.game.orders.streets << endl;
-    u.endExercise();
+    control.forward = 1;
+    hold(2.5);
+    if (u.travel)
+        u.close21();
+    u.menu = true;
     u.page20 = UI::Title;
-    hold(1.65);
+    hold(1.5);
     fclose(out);
     cerr << "frames " << frame << endl;
     oceanGL.shutdown();

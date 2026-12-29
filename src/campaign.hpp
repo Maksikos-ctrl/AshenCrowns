@@ -113,8 +113,10 @@ struct Lineage {
 };
 #include "oath.hpp"
 #include "nations.hpp"
+#include "horizon.hpp"
 struct Campaign {
     diet::Politics council;
+    blue::Passage passage;
     void census(const World&);
     void parliament(World&);
     bool introduce(World&,int,int);

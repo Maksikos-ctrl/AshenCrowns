@@ -132,6 +132,17 @@ void Campaign::settle(World& w) {
         for (int k = 0; k < 3; k++) {
             t.net[k] = flow(w, i, k);
             int amount = t.stock[k] + t.net[k];
+            // Emergency grain from a surplus in the same realm, with one unit lost in transit.
+            if (amount < 0 && k == 0 && w.states[a].gold >= 3 && council.realm[a].stability < 60) {
+                for (int j = 0; j < 60; ++j) {
+                    if (w.lands[j].owner == a && towns[j].stock[0] >= 55 - amount) {
+                        towns[j].stock[0] += amount - 1;
+                        amount = 0;
+                        w.states[a].gold -= 3;
+                        break;
+                    }
+                }
+            }
             if (amount < 0 && k == 0) {
                 starved[a]++;
                 p.loyalty = max(0, p.loyalty - 8);

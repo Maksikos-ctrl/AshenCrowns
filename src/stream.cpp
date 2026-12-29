@@ -14,6 +14,12 @@ Geography::Geography(const World& w, unsigned k) : seed(k) {
         for (int j = 0; j < i; j++)
             if (distance(towns[i], towns[j]) < 151)
                 links.emplace_back(i, j);
+    for (auto [i, j] : links) {
+        double x = towns[j].x - towns[i].x, z = towns[j].z - towns[i].z;
+        double width = 2.9 * hypot(x, z);
+        approaches[i].push_back({x, z, width});
+        approaches[j].push_back({-x, -z, width});
+    }
 }
 int Geography::nearest(Point p) const {
     int best = 0;
@@ -37,13 +43,8 @@ Sample Geography::sample(Point p) const {
     double off = seed % 233;
     double river = abs(remainder(x - 20 * sin(z * .042 + off) - 76, 179.));
     bool road = false;
-    for (auto [i, j] : links) {
-        if (i != a && j != a)
-            continue;
-        auto b = towns[i == a ? j : i];
-        double dx = b.x - c.x, dz = b.z - c.z;
-        if ((x - c.x) * dx + (z - c.z) * dz > 0 &&
-            abs(dx * (z - c.z) - dz * (x - c.x)) < 2.9 * hypot(dx, dz)) {
+    for (const auto& [dx, dz, width] : approaches[a]) {
+        if ((x - c.x) * dx + (z - c.z) * dz > 0 && abs(dx * (z - c.z) - dz * (x - c.x)) < width) {
             road = true;
             break;
         }
@@ -122,10 +123,12 @@ void Streamer::run() {
 }
 void Streamer::update(Point p) {
     auto center = cell(p.x, p.z);
-    if(center==active && visible.size()==49)return;
+    if (center == active && visible.size() == 49)
+        return;
     unique_lock lock(guard);
     bool moved = center != active;
-    if (!moved && ready.empty()) return;
+    if (!moved && ready.empty())
+        return;
     if (moved) {
         active = center;
         jobs.clear();
@@ -147,7 +150,8 @@ void Streamer::update(Point p) {
             loaded++;
     ready.clear();
     lock.unlock();
-    if (!moved) return;
+    if (!moved)
+        return;
     // Never let physics cross into an unbuilt tile, including on teleports.
     for (int z = -1; z <= 1; z++)
         for (int x = -1; x <= 1; x++) {

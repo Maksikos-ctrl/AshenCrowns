@@ -2,11 +2,27 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.3_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.4_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 
-## 2.3 · Rise of Nations · Preview
+## 2.4 · Beyond the Horizon · Playable preview
+
+![A sloop at its home port](screenshots/wind.png)
+
+Press **F7** on the strategic map or at a coastal town during overland travel. Sail east from port 348 to 349. Turn with **A/D**, change speed with **W/S**, stop with **X**, open the chart with **M** and land with **F**. Walk to the chest, recover it with **F** and establish a port for 100 gold and 12 provisions. The council’s tax law and stability affect whether the colony remains loyal.
+
+| Crew | Fleet action |
+|---|---|
+| ![Crew](screenshots/crewen.png) | ![Fleet exercise](screenshots/line24.png) |
+
+The nautical chart contains 240 new sectors in addition to the 240 territories in the older systems. The two coasts are island chains. Six new societies run their own ports and fleets with simplified rules. The player can sail 12 classes, commission escorts and board an enemy vessel for a short duel. The first five historical naval classes and the original sea combat mode still have their own fleet. Sea travel, land travel and the campaign share state across scene changes.
+
+Extract the whole Windows package or run `bash play.command` on macOS and Linux. Add `--opengl` to request Core rendering. Back up your Campaign folder first. Save format 23 imports versions 5–22. To update a clean 2.3 tree, run `bash update.command /absolute/path/to/2.3` from the 2.4 folder. The updater replaces changed files after backup. Linux was tested. Windows x64 was cross-compiled. Windows and macOS still need native checks.
+
+[Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Reproduction steps](docs/RELEASE.ru.md) · [Engine notes](docs/ENGINE.ru.md)
+
+## 2.3 · Rise of Nations · History
 
 ![Chamber of a hundred](screenshots/assembly.png)
 
@@ -24,7 +40,6 @@ Open the campaign map and press **F4** to commission and repair gear, equip a ho
 
 The catalogue contains 143 stat variants with shared models. Up to 192 active front rank slots are simulated in detail. Up to 5,000 soldiers are drawn using four detail levels. Large exchanges use two concurrent calculations. The siege model tracks seven defensive sectors and six engines. Casualties remain formation based.
 
-Extract the whole Windows package, or run `bash play.command` on macOS and Linux. Add `--opengl` to request Core rendering. Backup your Campaign folder first. Save format 22 imports versions 5–21. To update a clean 2.2 tree, run `bash update.command /absolute/path/to/2.2` from the 2.3 folder. The updater replaces changed files after backup. Linux was tested. The Windows build was cross-compiled. Windows and macOS still need native checks.
 
 [Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Engine notes](docs/ENGINE.ru.md)
 
@@ -295,9 +310,9 @@ cmake --build build --parallel 4
 
 Alternatively, run `bash play.command` on macOS or Linux.
 
-### Upgrade a 1.9 checkout on macOS or Linux
+### Upgrade a 2.3 checkout on macOS or Linux
 
-Close the game. From the extracted **2.0** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
+Close the game. From the extracted **2.4** folder, run `bash update.command /path/to/AshenCrowns`. This backs up replaced files beside the target, copies the patch, builds the game, runs the test suites and launches it. Local edits in replaced files are backed up without merging. To skip launching, append `--test-only` after the target path. Version 0.8 saves retain their districts. Saves from 0.5 through 0.7 load with an initial district in every province. The first overwrite retains the original slot with its version suffix.
 
 ## Controls
 

@@ -1,7 +1,7 @@
 double swell(double x, double z, double t) {
     return .22 * sin(.37 * x + .19 * z + t * 1.6) + .14 * cos(.48 * z - t * 2);
 }
-void shipModel(const sea::Unit& u, C paint, double time, int index, int grade) {
+void shipModel(const sea::Unit& u, C paint, double time, int index, int grade,int mast=100,int canvas=100) {
     auto& h = u.boat;
     double x = u.x, z = u.z, y = swell(x, z, time) - u.sunk * .28;
     if (h.kind == 5) {
@@ -55,11 +55,11 @@ void shipModel(const sea::Unit& u, C paint, double time, int index, int grade) {
         quad(pt(-1, .03, s * beam), pt(-2, .07, s * (beam + .25)), pt(-length - 3, .12, s * 2.9),
              pt(-length, .05, s * 2), 0x92d8d1);
     for (int m = 0; m < (h.kind == 3 || h.kind == 2 || grade >= 2 ? 2 : 1); m++) {
-        double l = m ? -2.8 : .9, H = m ? 5.8 : h.kind == 3 ? 9 : 7;
+        double l = m ? -2.8 : .9, H = (m ? 5.8 : h.kind == 3 ? 9 : 7)*(.3+.007*mast);
         quad(pt(l - .12, 1, 0), pt(l + .12, 1, 0), pt(l + .1, H + 1, 0), pt(l - .1, H + 1, 0),
              0x59351e);
         quad(pt(l, 1, -.12), pt(l, 1, .12), pt(l, H + 1, .12), pt(l, H + 1, -.12), 0x60381c);
-        double width = m ? 1.6 : 2.4;
+        double width = (m ? 1.6 : 2.4)*(.15+.0085*canvas);
         auto sail = [&](int k, int j) {
             double t = j / 5., side = (k - 3.) / 3.;
             return pt(l + .79 * sin(t * 3.14159) + .12 * sin(time * 2 + k * .5 + t),

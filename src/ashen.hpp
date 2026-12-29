@@ -41,6 +41,8 @@ struct Geography {
     std::array<Point, 60> towns;
     std::array<int, 60> biome{};
     std::vector<Key> links;
+    struct RoadVector { double x, z, width; };
+    std::array<std::vector<RoadVector>,60> approaches;
     Geography(const World&, unsigned);
     int nearest(Point) const;
     Sample sample(Point) const;

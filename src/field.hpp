@@ -169,4 +169,5 @@ struct Field {
 #include "waterfront.inc"
 #include "sanctuary.inc"
 #include "seascape.inc"
+#include "bluewater.inc"
 };

@@ -1,0 +1,3 @@
+GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 / llvmpipe (LLVM 19.1.7, 256 bits)
+count=25 drawn=25 afloat=23 instances=40 fps=13.2341 p50=68.4499 p95=118.827 p99=175.982 max=210.947 loaded=49 cache=49 ticks=60
+rss_kib 135612

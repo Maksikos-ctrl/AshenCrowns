@@ -1,0 +1,5 @@
+size=10 drills=48 wins=35 hullDamage=44 brokenMasts=1 sailDamage=41 maxTicks=286
+size=25 drills=48 wins=19 hullDamage=47 brokenMasts=0 sailDamage=45 maxTicks=472
+size=50 drills=48 wins=25 hullDamage=46 brokenMasts=0 sailDamage=44 maxTicks=523
+size=100 drills=48 wins=9 hullDamage=46 brokenMasts=2 sailDamage=44 maxTicks=509
+Trade, piracy, patents and 192 exercises OK

@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
         if (w.day != 1)
             continue;
         ++months;
-        check(g.council.valid());
+        check(g.council.valid() && g.passage.valid());
         long long districts = 0, realms = 0;
         for (const auto& area : g.council.district)
             districts += accumulate(area.people.begin(), area.people.end(), 0LL);
@@ -86,6 +86,11 @@ int main(int argc, char** argv) {
         }
         check(realms == districts);
         if (months % 1200 == 0) {
+            auto& sea = g.passage;
+            cout << "passage years=" << months / 12 << " founded24=" << sea.foundations
+                 << " wars24=" << sea.aiWars
+                 << " cash24=" << accumulate(sea.funds.begin(), sea.funds.end(), 0)
+                 << " ships24=" << accumulate(sea.squad.begin(), sea.squad.end(), 0) << endl;
             cout << "census years=" << months / 12 << " governed=" << realms << " births=" << births
                  << " deaths=" << deaths << " moves=" << moves << " upward=" << upward << endl;
             auto& c = g.council;

@@ -1,0 +1,2 @@
+1200 relocations, settled=120 peak=49 synced=10809 streamed=4837 seconds=1.12623
+rss_kib 13660
