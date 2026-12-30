@@ -114,9 +114,11 @@ struct Lineage {
 #include "oath.hpp"
 #include "nations.hpp"
 #include "horizon.hpp"
+#include "legends.hpp"
 struct Campaign {
     diet::Politics council;
     blue::Passage passage;
+    lore::Book book;
     void census(const World&);
     void parliament(World&);
     bool introduce(World&,int,int);

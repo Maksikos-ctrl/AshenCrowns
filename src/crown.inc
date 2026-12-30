@@ -101,7 +101,7 @@ void title20() {
             box(56, y + 14, 4, 28, gold);
         text(94, y + 9, label, 22, over || !i ? gold : ink, 0, i == 0);
     }
-    text(94, 825, "E I R A V E L     /     2.4    •    PREVIEW", 14, dim);
+    text(94, 825, "E I R A V E L     /     2.5    •    PREVIEW", 14, dim);
     for (int j = 0; j < 3; j++)
         button(
             1145 + 82 * j, 44, 72, 41, array<string, 3>{"RU", "EN", "SK"}[j],

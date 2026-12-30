@@ -232,6 +232,7 @@ void Campaign::day(World& w) {
     if (ocean.clash.active() || b.land || event >= 0 || finished || !report.empty())
         return;
     w.tick();
+    book.day(*this, w);
     if (passage.order >= 0 && w.elapsed >= passage.ready) {passage.owned |= 1 << passage.order; passage.order=-1;}
     heroDay(w);
     progress(w);

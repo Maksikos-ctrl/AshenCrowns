@@ -289,6 +289,7 @@ struct OceanGL {
             }
         }
         sprites.reserve(40000);
+        faces.reserve(64000);
         Enable(0xb71);
         Viewport(0, 0, 960, 620);
         ClearColor(0, 0, 0, 0);

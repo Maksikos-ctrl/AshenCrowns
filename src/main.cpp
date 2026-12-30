@@ -1,4 +1,6 @@
 #define SDL_MAIN_HANDLED
+#include "paths.hpp"
+#include <sstream>
 #include "music.hpp"
 #include <SDL.h>
 #define STB_IMAGE_IMPLEMENTATION
@@ -393,6 +395,7 @@ struct UI {
 #include "armory.inc"
 #include "diet.inc"
 #include "voyage.inc"
+#include "journal.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -528,6 +531,7 @@ struct UI {
         }
     }
     void update(double dt) {
+        if(panel==34){moment+=dt;return;}
         if(panel==33){move24(dt);return;}
         if(travel){move21(dt);return;}
         if (page20 != Closed) {
@@ -892,6 +896,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(panel==34){legendsView();return;}
         if(panel==33){passageView();return;}
         if(panel==32){stateView();return;}
         if(panel==31){forgeView();return;}
@@ -984,8 +989,9 @@ struct UI {
             if (o.mode >= 2)
                 label += "   /   " + to_string(game.objective(w)) + " • " + to_string(o.target);
             button(
-                399, 101, 220, 41, label, [this] { book20(); },
+                425, 101, 194, 41, label, [this] { book20(); },
                 o.mode == 1 && game.objective(w) > 0, 16);
+            button(300,101,118,41,tr("Легенды   F8","Legends   F8","Legendy   F8"),[this]{open25();},false,16);
             button(761,101,111,41,tr("Арсенал   F4","Armoury   F4","Zbrojnica   F4"),[this]{openForge();},false,17);
             button(878,101,110,41,tr("Совет   F6","Council   F6","Rada   F6"),[this]{openDiet();},false,17);
             button(994,101,79,41,tr("Море F7","Sea F7","More F7"),[this]{voyage24();},false,15);
@@ -996,11 +1002,11 @@ struct UI {
                          to_string(game.atlas.arrival - w.elapsed),
                      17, ink);
             button(
-                21, 101, 156, 41, tr("Мир", "World", "Svet") + "   " + hot19(1),
+                12, 101, 102, 41, tr("Мир", "World", "Svet") + "   " + hot19(1),
                 [this] { board19(true); }, true, 17);
             button(
-                184, 101, 208, 41, tr("Строительство", "Build", "Výstavba") + "   " + hot19(0),
-                [this] { board19(false); }, false, 17);
+                121, 101, 172, 41, tr("Строительство", "Build", "Výstavba") + "   " + hot19(0),
+                [this] { board19(false); }, false, 16);
         }
         auto& f = w.states[player];
         auto& p = w.lands.at(sel - 1);
@@ -1225,7 +1231,7 @@ struct UI {
             music.open(!testing);
             return;
         }
-        if(input24(e)||stateInput(e)||forgeInput(e)||input21(e))return;
+        if(input25(e)||input24(e)||stateInput(e)||forgeInput(e)||input21(e))return;
         if (input20(e))
             return;
         if (input19(e))
@@ -2718,7 +2724,7 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.4  •  Beyond the Horizon", SDL_WINDOWPOS_CENTERED,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.5  •  Legends & Chronicles", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);

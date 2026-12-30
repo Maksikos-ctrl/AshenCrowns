@@ -111,7 +111,7 @@ int main(int argc, char** argv) {
     CHECK(p.scene == Helm);
     p.battle.resize(101);
     CHECK(!p.valid());
-    cout << "22 to 23, 12 plans, voyage, 240 sectors, crew, mutiny, market, colony, secession, 100 "
+    cout << "22 to 24, 12 plans, voyage, 240 sectors, crew, mutiny, market, colony, secession, 100 "
             "ship replay, boarding OK"
          << endl;
 }

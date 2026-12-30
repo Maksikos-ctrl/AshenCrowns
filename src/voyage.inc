@@ -534,5 +534,5 @@ void passageView() {
                     "WASD   Pohyb     •     X   Stop     •     Q / E   Kamera     •     M   Mapa   "
                     "  •     F7   Koniec");
     text(28, 891, hint24 > 0 ? notice24 : help, 18, hint24 > 0 ? gold : dim);
-    text(1405, 891, "E I R A V E L     /     2.4", 15, dim, 2);
+    text(1405, 891, "E I R A V E L     /     2.5", 15, dim, 2);
 }

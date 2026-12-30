@@ -1,0 +1,3999 @@
+{
+  "tales": [
+    {
+      "name": [
+        "Последний наследник",
+        "The last heir",
+        "Posledný dedič"
+      ],
+      "scenes": [
+        {
+          "title": [
+            "Колыбель из ясеня",
+            "An ash cradle",
+            "Jaseňová kolíska"
+          ],
+          "prose": [
+            "На пристани повитуха вручает вам дощечку с именем принца. Такой же знак вырезан на руке мельника. «Он не знает, зачем за ним пришли».",
+            "A midwife gives you the prince's name carved in ash. A miller bears the same mark. “He has no idea why they came.”",
+            "Pôrodná baba ti dá doštičku s menom princa. Mlynár má rovnaký znak. „Netuší, prečo poňho prišli.“"
+          ],
+          "left": [
+            "Спрятать мельника у родни",
+            "Hide him with his kin",
+            "Ukryť ho u rodiny"
+          ],
+          "right": [
+            "Потребовать охрану совета",
+            "Demand a council escort",
+            "Žiadať stráž rady"
+          ],
+          "skill": 6,
+          "threshold": 9
+        },
+        {
+          "title": [
+            "Книга соли",
+            "The salt ledger",
+            "Kniha soli"
+          ],
+          "prose": [
+            "В подвале замка найдена ведомость. За одну ночь кормилица получила плату за двух младенцев. Мельник просит найти сестру.",
+            "The castle ledger pays a nurse for two infants on the same night. The miller asks you to find his sister.",
+            "V pivnici platili dojke za dve deti v tú istú noc. Mlynár ťa prosí nájsť sestru."
+          ],
+          "left": [
+            "Огласить обе записи",
+            "Read both entries aloud",
+            "Prečítať oba zápisy"
+          ],
+          "right": [
+            "Купить молчание писца",
+            "Buy the clerk's silence",
+            "Zaplatiť za ticho"
+          ],
+          "skill": 4,
+          "threshold": 10
+        },
+        {
+          "title": [
+            "Две печати",
+            "Two seals",
+            "Dve pečate"
+          ],
+          "prose": [
+            "Сестра уже правит от имени регента. Она снимает перстень и протягивает брату. «Скажи им, сколько стоит мешок муки».",
+            "His sister rules for the regent. She hands him her seal. “Tell them what a sack of flour costs.”",
+            "Sestra vládne v mene regenta. Podá mu pečať. „Povedz im, čo stojí vrece múky.“"
+          ],
+          "left": [
+            "Созвать сход двух берегов",
+            "Convene both banks",
+            "Zvolať oba brehy"
+          ],
+          "right": [
+            "Оставить один трон",
+            "Keep a single throne",
+            "Ponechať jeden trón"
+          ],
+          "skill": 5,
+          "threshold": 11
+        }
+      ],
+      "finale": [
+        [
+          "Утром мельница сгорела. У реки до сих пор оставляют хлеб для беглецов.",
+          "The mill burned at dawn. People leave bread by the river for the fugitives.",
+          "Mlyn na úsvite zhorel. Ľudia nechávajú pri rieke chlieb pre utečencov."
+        ],
+        [
+          "Сестра носит корону. Брат получил право останавливать сбор зерна в голодный год.",
+          "The sister wears the crown. Her brother can halt grain levies during famine.",
+          "Sestra nosí korunu. Brat môže počas hladu zastaviť odvody obilia."
+        ],
+        [
+          "Близнецы скрепили договор двумя печатями. Первое заседание прошло в амбаре.",
+          "The twins sealed a compact twice. Their first assembly met in a granary.",
+          "Dvojčatá podpísali zmluvu dvoma pečaťami. Prvý snem zasadal v sýpke."
+        ]
+      ]
+    },
+    {
+      "name": [
+        "Братья по оружию",
+        "Brothers in arms",
+        "Bratia v zbrani"
+      ],
+      "scenes": [
+        {
+          "title": [
+            "Жалованье мёртвых",
+            "Pay for the dead",
+            "Žold mŕtvych"
+          ],
+          "prose": [
+            "В списке роты числятся сорок погибших. Казначей платит их вдовам и просит ещё месяц тишины.",
+            "Forty dead men still draw pay. The paymaster supports their widows and begs for one more month.",
+            "Štyridsať mŕtvych stále dostáva žold. Pokladník živí vdovy a prosí o mesiac ticha."
+          ],
+          "left": [
+            "Вписать вдов под их именами",
+            "List the widows by name",
+            "Zapísať mená vdov"
+          ],
+          "right": [
+            "Спрятать список",
+            "Hide the roll",
+            "Ukryť zoznam"
+          ],
+          "skill": 5,
+          "threshold": 8
+        },
+        {
+          "title": [
+            "Знамя у ворот",
+            "The gate standard",
+            "Zástava pri bráne"
+          ],
+          "prose": [
+            "На древке знамени зарубки. Каждая означает взятую в долг жизнь. Капитан требует бросить раненых ради выкупа полковника.",
+            "Notches mark borrowed lives on the standard. Your captain would abandon the wounded for a colonel's ransom.",
+            "Vrúbky na žrdi značia požičané životy. Kapitán chce nechať ranených kvôli výkupnému."
+          ],
+          "left": [
+            "Вывести раненых через лаз",
+            "Lead the wounded out",
+            "Odviesť ranených"
+          ],
+          "right": [
+            "Взять выкуп",
+            "Take the ransom",
+            "Vziať výkupné"
+          ],
+          "skill": 0,
+          "threshold": 10
+        },
+        {
+          "title": [
+            "Цена присяги",
+            "The oath price",
+            "Cena prísahy"
+          ],
+          "prose": [
+            "Полковник предлагает вам чин. Во дворе ждут жёны солдат. Впервые у каждой в руках оружие.",
+            "The colonel offers a commission. Soldiers' wives wait outside, armed for the first time.",
+            "Plukovník ponúka hodnosť. Na dvore čakajú prvý raz ozbrojené manželky vojakov."
+          ],
+          "left": [
+            "Подчинить роту выборному суду",
+            "Elect a company court",
+            "Zvoliť súd roty"
+          ],
+          "right": [
+            "Присягнуть полковнику",
+            "Swear to the colonel",
+            "Prisahať plukovníkovi"
+          ],
+          "skill": 6,
+          "threshold": 12
+        }
+      ],
+      "finale": [
+        [
+          "Рота ушла ночью. На перекрёстках требуют пошлину люди в знакомых плащах.",
+          "The company deserted at night. Familiar cloaks now collect tolls on the roads.",
+          "Rota v noci zmizla. Na cestách vyberajú mýto známe plášte."
+        ],
+        [
+          "Рота осталась на службе. Вдовы выбирают нового казначея каждый год.",
+          "The company remains in service. The widows elect a paymaster each year.",
+          "Rota zostala v službe. Vdovy volia pokladníka každý rok."
+        ],
+        [
+          "На знамени вышиты сорок имён. Семьи получили долю в каждом будущем контракте.",
+          "Forty names adorn the flag. Families now share every future contract.",
+          "Na zástave je štyridsať mien. Rodiny získajú podiel z každej zákazky."
+        ]
+      ]
+    },
+    {
+      "name": [
+        "За краем мира",
+        "Beyond the rim",
+        "Za okrajom sveta"
+      ],
+      "scenes": [
+        {
+          "title": [
+            "Девятый маяк",
+            "The ninth light",
+            "Deviaty maják"
+          ],
+          "prose": [
+            "Семь лет назад затонул почтовый корабль. Сегодня он вошёл в гавань. На борту только бочки пресной воды и девять горящих ламп.",
+            "A lost mail ship returns after seven years. Aboard are only fresh water and nine burning lamps.",
+            "Po siedmich rokoch sa vrátila stratená loď. Nesie len sladkú vodu a deväť lámp."
+          ],
+          "left": [
+            "Поделиться водой с портом",
+            "Share water at the docks",
+            "Rozdať vodu v prístave"
+          ],
+          "right": [
+            "Отдать находку купцам",
+            "Sell the cargo",
+            "Predať náklad"
+          ],
+          "skill": 7,
+          "threshold": 8
+        },
+        {
+          "title": [
+            "Соль на стекле",
+            "Salt on glass",
+            "Soľ na skle"
+          ],
+          "prose": [
+            "Свет проходит сквозь соль и рисует карту на стене. На месте вашего порта отмечен риф. Здесь раньше был остров.",
+            "Light through salt draws a chart on the wall. A reef marks your port. This was once an island.",
+            "Svetlo cez soľ kreslí mapu. Namiesto prístavu je tam útes. Kedysi tu bol ostrov."
+          ],
+          "left": [
+            "Показать карту лоцманам",
+            "Show the pilots",
+            "Ukázať mapu lodivodom"
+          ],
+          "right": [
+            "Забрать ключ от маяка",
+            "Keep the lighthouse key",
+            "Vziať kľúč od majáka"
+          ],
+          "skill": 9,
+          "threshold": 8
+        },
+        {
+          "title": [
+            "Ступени в море",
+            "Steps into the sea",
+            "Schody do mora"
+          ],
+          "prose": [
+            "На отливе вы встречаете потомков первых лоцманов. Они просят погасить огни на одну ночь, пока возвращаются семьи.",
+            "At low tide the pilots' descendants ask for one dark night to bring their families home.",
+            "Pri odlive potomkovia lodivodov prosia o temnú noc, aby sa rodiny mohli vrátiť."
+          ],
+          "left": [
+            "Провести их без огня",
+            "Lead them in darkness",
+            "Previesť ich tmou"
+          ],
+          "right": [
+            "Зажечь все огни",
+            "Light every lamp",
+            "Zapáliť všetky lampy"
+          ],
+          "skill": 4,
+          "threshold": 12
+        }
+      ],
+      "finale": [
+        [
+          "Лампы привели корсаров. На карте осталась одна белая отмель.",
+          "The lights drew corsairs. Only a white shoal remains on the chart.",
+          "Svetlá prilákali korzárov. Na mape zostala biela plytčina."
+        ],
+        [
+          "Два порта делят один фарватер. За проход отвечают старые лоцманы.",
+          "Two ports share a channel guarded by the old pilots.",
+          "Dva prístavy zdieľajú kanál strážený starými lodivodmi."
+        ],
+        [
+          "Вернувшиеся семьи проложили безопасный путь. Каждый год девять фонарей плывут за горизонт.",
+          "The returning families charted a safe passage. Each year nine lanterns drift out to sea.",
+          "Rodiny našli bezpečnú cestu. Každý rok vypláva deväť lámp na more."
+        ]
+      ]
+    },
+    {
+      "name": [
+        "Раскол короны",
+        "A crown divided",
+        "Rozdelená koruna"
+      ],
+      "scenes": [
+        {
+          "title": [
+            "Зима без колоколов",
+            "A silent winter",
+            "Tichá zima"
+          ],
+          "prose": [
+            "Север отлил монеты из колоколов. Юг требует вернуть бронзу. За стеной зала уже разбирают мост на дрова.",
+            "The north minted coins from bells. The south wants the bronze back. Outside, a bridge is being burnt for warmth.",
+            "Sever razil mince zo zvonov. Juh chce bronz späť. Za múrmi pália most na kúrenie."
+          ],
+          "left": [
+            "Открыть общие склады",
+            "Open the common stores",
+            "Otvoriť spoločné sklady"
+          ],
+          "right": [
+            "Ввести заставы",
+            "Set up toll posts",
+            "Zaviesť mýto"
+          ],
+          "skill": 6,
+          "threshold": 9
+        },
+        {
+          "title": [
+            "Палата больных",
+            "The fever ward",
+            "Sieň chorých"
+          ],
+          "prose": [
+            "В развалинах больницы вы нашли список умерших. Там обе делегации. Кто же тогда спорит в зале?",
+            "Both delegations appear on a death roll in the ruined hospice. Who is arguing in the hall?",
+            "V špitáli sú mená oboch delegácií medzi mŕtvymi. Kto teda rokuje v sále?"
+          ],
+          "left": [
+            "Дать слово выжившим",
+            "Hear the survivors",
+            "Vypočuť preživších"
+          ],
+          "right": [
+            "Арестовать самозванцев",
+            "Arrest the impostors",
+            "Zatknúť podvodníkov"
+          ],
+          "skill": 8,
+          "threshold": 8
+        },
+        {
+          "title": [
+            "Третья скамья",
+            "The third bench",
+            "Tretia lavica"
+          ],
+          "prose": [
+            "Ученик кузнеца признаётся, что играл роль князя. «Иначе нам не позволили бы даже войти».",
+            "A smith's apprentice admits playing a prince. “They would never have let us in.”",
+            "Kováčov učeň prizná, že hral knieža. „Inak by nás ani nepustili dnu.“"
+          ],
+          "left": [
+            "Дать ремесленникам голоса",
+            "Give artisans a vote",
+            "Dať hlas remeselníkom"
+          ],
+          "right": [
+            "Распустить собрание",
+            "Dismiss the assembly",
+            "Rozpustiť snem"
+          ],
+          "skill": 5,
+          "threshold": 11
+        }
+      ],
+      "finale": [
+        [
+          "Граница легла по реке. Мост больше никто не строил.",
+          "The river became a border. Nobody rebuilt the bridge.",
+          "Rieka sa stala hranicou. Most nik neobnovil."
+        ],
+        [
+          "Договор действует до следующей зимы. На обоих берегах собирают бронзу.",
+          "A pact holds until winter. Both banks collect bronze.",
+          "Dohoda platí do zimy. Oba brehy zbierajú bronz."
+        ],
+        [
+          "Третью скамью вырезали из уцелевшей балки моста. За ней сидят мастера.",
+          "Artisans sit on a third bench cut from a surviving bridge beam.",
+          "Majstri sedia na tretej lavici z posledného trámu mosta."
+        ]
+      ]
+    },
+    {
+      "name": [
+        "Тени империи",
+        "Shadows of empire",
+        "Tiene ríše"
+      ],
+      "scenes": [
+        {
+          "title": [
+            "Чернила под кожей",
+            "Ink beneath skin",
+            "Atrament pod kožou"
+          ],
+          "prose": [
+            "Вошедший посол не говорит. Он кладёт на стол кусок пергамента с вашим почерком. Письмо датировано завтрашним днём.",
+            "The silent envoy sets down a letter written in your hand. It is dated tomorrow.",
+            "Mlčiaci vyslanec položí list napísaný tvojou rukou. Má zajtrajší dátum."
+          ],
+          "left": [
+            "Провести посла тайным ходом",
+            "Hide the envoy",
+            "Ukryť vyslanca"
+          ],
+          "right": [
+            "Выдать его страже",
+            "Hand him to the watch",
+            "Odovzdať ho stráži"
+          ],
+          "skill": 4,
+          "threshold": 9
+        },
+        {
+          "title": [
+            "Медная рука",
+            "The copper hand",
+            "Medená ruka"
+          ],
+          "prose": [
+            "В архиве стоит машина, копирующая подпись. Рядом пятьдесят приказов о казни. Все подписаны вами.",
+            "A device copies signatures in the archive. Fifty death warrants bear yours.",
+            "V archíve stroj kopíruje podpisy. Päťdesiat rozsudkov nesie tvoj podpis."
+          ],
+          "left": [
+            "Сохранить улики для суда",
+            "Keep evidence for trial",
+            "Uchovať dôkazy"
+          ],
+          "right": [
+            "Расплавить механизм",
+            "Melt the machine",
+            "Roztaviť stroj"
+          ],
+          "skill": 9,
+          "threshold": 9
+        },
+        {
+          "title": [
+            "Свидетель",
+            "The witness",
+            "Svedok"
+          ],
+          "prose": [
+            "Молчаливый посол наконец заговорил. Это ваш старый учитель. Он просит последний раз переписать приказ.",
+            "The envoy finally speaks. Your old tutor wants to change one last order.",
+            "Vyslanec prehovorí. Tvoj starý učiteľ chce pozmeniť posledný rozkaz."
+          ],
+          "left": [
+            "Отменить казни при свидетелях",
+            "Revoke the warrants in public",
+            "Verejne zrušiť rozsudky"
+          ],
+          "right": [
+            "Назначить учителя канцлером",
+            "Appoint the tutor chancellor",
+            "Vymenovať učiteľa"
+          ],
+          "skill": 6,
+          "threshold": 12
+        }
+      ],
+      "finale": [
+        [
+          "Вместо приговоров теперь подделывают помилования. Суд пустеет.",
+          "Pardons are forged instead of sentences. The court empties.",
+          "Teraz falšujú milosti. Súd sa vyprázdňuje."
+        ],
+        [
+          "Учитель исчез. С этого дня под указом нужны две подписи.",
+          "The tutor vanished. Decrees now need two signatures.",
+          "Učiteľ zmizol. Výnosy potrebujú dva podpisy."
+        ],
+        [
+          "В архиве открылась школа. На первом уроке дети учатся отличать вашу подпись от подделки.",
+          "An archive school opens. Its first lesson is spotting a forgery of your signature.",
+          "Archív otvoril školu. Deti sa učia rozpoznať falzifikát tvojho podpisu."
+        ]
+      ]
+    }
+  ],
+  "jobs": [
+    [
+      "Охотник",
+      "Hunter",
+      "Lovec"
+    ],
+    [
+      "Травник",
+      "Herbalist",
+      "Bylinkár"
+    ],
+    [
+      "Повар",
+      "Cook",
+      "Kuchár"
+    ],
+    [
+      "Кузнец",
+      "Smith",
+      "Kováč"
+    ],
+    [
+      "Лекарь",
+      "Physician",
+      "Lekár"
+    ],
+    [
+      "Писец",
+      "Scribe",
+      "Pisár"
+    ],
+    [
+      "Следопыт",
+      "Scout",
+      "Stopár"
+    ],
+    [
+      "Купец",
+      "Merchant",
+      "Kupec"
+    ],
+    [
+      "Лоцман",
+      "Pilot",
+      "Lodivod"
+    ],
+    [
+      "Археолог",
+      "Archaeologist",
+      "Archeológ"
+    ],
+    [
+      "Алхимик",
+      "Alchemist",
+      "Alchymista"
+    ],
+    [
+      "Каменщик",
+      "Mason",
+      "Murár"
+    ]
+  ],
+  "goods": [
+    [
+      "Дичь",
+      "Venison",
+      "Divina"
+    ],
+    [
+      "Шалфей",
+      "Sage",
+      "Šalvia"
+    ],
+    [
+      "Похлёбка",
+      "Stew",
+      "Polievka"
+    ],
+    [
+      "Клинок",
+      "Blade",
+      "Čepeľ"
+    ],
+    [
+      "Бинты",
+      "Bandages",
+      "Obväzy"
+    ],
+    [
+      "Свиток",
+      "Scroll",
+      "Zvitok"
+    ],
+    [
+      "Мех",
+      "Fur",
+      "Kožušina"
+    ],
+    [
+      "Соль",
+      "Salt",
+      "Soľ"
+    ],
+    [
+      "Канат",
+      "Rope",
+      "Lano"
+    ],
+    [
+      "Осколок",
+      "Shard",
+      "Úlomok"
+    ],
+    [
+      "Эликсир",
+      "Elixir",
+      "Elixír"
+    ],
+    [
+      "Кирпич",
+      "Brick",
+      "Tehla"
+    ]
+  ],
+  "groups": [
+    [
+      "Знать",
+      "Nobles",
+      "Šľachta"
+    ],
+    [
+      "Земледельцы",
+      "Farmers",
+      "Roľníci"
+    ],
+    [
+      "Мастера",
+      "Artisans",
+      "Remeselníci"
+    ],
+    [
+      "Купцы",
+      "Traders",
+      "Kupci"
+    ],
+    [
+      "Духовенство",
+      "Clergy",
+      "Kňazi"
+    ],
+    [
+      "Гвардия",
+      "Guard",
+      "Stráž"
+    ],
+    [
+      "Моряки",
+      "Sailors",
+      "Námorníci"
+    ]
+  ],
+  "methods": [
+    [
+      "Внимание",
+      "Focus",
+      "Pozornosť"
+    ],
+    [
+      "Бережливость",
+      "Thrift",
+      "Šetrnosť"
+    ],
+    [
+      "Запасы",
+      "Reserves",
+      "Zásoby"
+    ],
+    [
+      "Выучка",
+      "Training",
+      "Výcvik"
+    ],
+    [
+      "Сговор",
+      "Bargain",
+      "Dohoda"
+    ],
+    [
+      "Наставник",
+      "Mentor",
+      "Mentor"
+    ],
+    [
+      "Оптовик",
+      "Wholesale",
+      "Veľkoobchod"
+    ],
+    [
+      "Знаток",
+      "Expert",
+      "Znalec"
+    ],
+    [
+      "Покровитель",
+      "Patron",
+      "Patrón"
+    ],
+    [
+      "Мастерство",
+      "Mastery",
+      "Majstrovstvo"
+    ]
+  ],
+  "skills": [
+    [
+      "Охотник · Внимание",
+      "Hunter · Focus",
+      "Lovec · Pozornosť"
+    ],
+    [
+      "Охотник · Бережливость",
+      "Hunter · Thrift",
+      "Lovec · Šetrnosť"
+    ],
+    [
+      "Охотник · Запасы",
+      "Hunter · Reserves",
+      "Lovec · Zásoby"
+    ],
+    [
+      "Охотник · Выучка",
+      "Hunter · Training",
+      "Lovec · Výcvik"
+    ],
+    [
+      "Охотник · Сговор",
+      "Hunter · Bargain",
+      "Lovec · Dohoda"
+    ],
+    [
+      "Охотник · Наставник",
+      "Hunter · Mentor",
+      "Lovec · Mentor"
+    ],
+    [
+      "Охотник · Оптовик",
+      "Hunter · Wholesale",
+      "Lovec · Veľkoobchod"
+    ],
+    [
+      "Охотник · Знаток",
+      "Hunter · Expert",
+      "Lovec · Znalec"
+    ],
+    [
+      "Охотник · Покровитель",
+      "Hunter · Patron",
+      "Lovec · Patrón"
+    ],
+    [
+      "Охотник · Мастерство",
+      "Hunter · Mastery",
+      "Lovec · Majstrovstvo"
+    ],
+    [
+      "Травник · Внимание",
+      "Herbalist · Focus",
+      "Bylinkár · Pozornosť"
+    ],
+    [
+      "Травник · Бережливость",
+      "Herbalist · Thrift",
+      "Bylinkár · Šetrnosť"
+    ],
+    [
+      "Травник · Запасы",
+      "Herbalist · Reserves",
+      "Bylinkár · Zásoby"
+    ],
+    [
+      "Травник · Выучка",
+      "Herbalist · Training",
+      "Bylinkár · Výcvik"
+    ],
+    [
+      "Травник · Сговор",
+      "Herbalist · Bargain",
+      "Bylinkár · Dohoda"
+    ],
+    [
+      "Травник · Наставник",
+      "Herbalist · Mentor",
+      "Bylinkár · Mentor"
+    ],
+    [
+      "Травник · Оптовик",
+      "Herbalist · Wholesale",
+      "Bylinkár · Veľkoobchod"
+    ],
+    [
+      "Травник · Знаток",
+      "Herbalist · Expert",
+      "Bylinkár · Znalec"
+    ],
+    [
+      "Травник · Покровитель",
+      "Herbalist · Patron",
+      "Bylinkár · Patrón"
+    ],
+    [
+      "Травник · Мастерство",
+      "Herbalist · Mastery",
+      "Bylinkár · Majstrovstvo"
+    ],
+    [
+      "Повар · Внимание",
+      "Cook · Focus",
+      "Kuchár · Pozornosť"
+    ],
+    [
+      "Повар · Бережливость",
+      "Cook · Thrift",
+      "Kuchár · Šetrnosť"
+    ],
+    [
+      "Повар · Запасы",
+      "Cook · Reserves",
+      "Kuchár · Zásoby"
+    ],
+    [
+      "Повар · Выучка",
+      "Cook · Training",
+      "Kuchár · Výcvik"
+    ],
+    [
+      "Повар · Сговор",
+      "Cook · Bargain",
+      "Kuchár · Dohoda"
+    ],
+    [
+      "Повар · Наставник",
+      "Cook · Mentor",
+      "Kuchár · Mentor"
+    ],
+    [
+      "Повар · Оптовик",
+      "Cook · Wholesale",
+      "Kuchár · Veľkoobchod"
+    ],
+    [
+      "Повар · Знаток",
+      "Cook · Expert",
+      "Kuchár · Znalec"
+    ],
+    [
+      "Повар · Покровитель",
+      "Cook · Patron",
+      "Kuchár · Patrón"
+    ],
+    [
+      "Повар · Мастерство",
+      "Cook · Mastery",
+      "Kuchár · Majstrovstvo"
+    ],
+    [
+      "Кузнец · Внимание",
+      "Smith · Focus",
+      "Kováč · Pozornosť"
+    ],
+    [
+      "Кузнец · Бережливость",
+      "Smith · Thrift",
+      "Kováč · Šetrnosť"
+    ],
+    [
+      "Кузнец · Запасы",
+      "Smith · Reserves",
+      "Kováč · Zásoby"
+    ],
+    [
+      "Кузнец · Выучка",
+      "Smith · Training",
+      "Kováč · Výcvik"
+    ],
+    [
+      "Кузнец · Сговор",
+      "Smith · Bargain",
+      "Kováč · Dohoda"
+    ],
+    [
+      "Кузнец · Наставник",
+      "Smith · Mentor",
+      "Kováč · Mentor"
+    ],
+    [
+      "Кузнец · Оптовик",
+      "Smith · Wholesale",
+      "Kováč · Veľkoobchod"
+    ],
+    [
+      "Кузнец · Знаток",
+      "Smith · Expert",
+      "Kováč · Znalec"
+    ],
+    [
+      "Кузнец · Покровитель",
+      "Smith · Patron",
+      "Kováč · Patrón"
+    ],
+    [
+      "Кузнец · Мастерство",
+      "Smith · Mastery",
+      "Kováč · Majstrovstvo"
+    ],
+    [
+      "Лекарь · Внимание",
+      "Physician · Focus",
+      "Lekár · Pozornosť"
+    ],
+    [
+      "Лекарь · Бережливость",
+      "Physician · Thrift",
+      "Lekár · Šetrnosť"
+    ],
+    [
+      "Лекарь · Запасы",
+      "Physician · Reserves",
+      "Lekár · Zásoby"
+    ],
+    [
+      "Лекарь · Выучка",
+      "Physician · Training",
+      "Lekár · Výcvik"
+    ],
+    [
+      "Лекарь · Сговор",
+      "Physician · Bargain",
+      "Lekár · Dohoda"
+    ],
+    [
+      "Лекарь · Наставник",
+      "Physician · Mentor",
+      "Lekár · Mentor"
+    ],
+    [
+      "Лекарь · Оптовик",
+      "Physician · Wholesale",
+      "Lekár · Veľkoobchod"
+    ],
+    [
+      "Лекарь · Знаток",
+      "Physician · Expert",
+      "Lekár · Znalec"
+    ],
+    [
+      "Лекарь · Покровитель",
+      "Physician · Patron",
+      "Lekár · Patrón"
+    ],
+    [
+      "Лекарь · Мастерство",
+      "Physician · Mastery",
+      "Lekár · Majstrovstvo"
+    ],
+    [
+      "Писец · Внимание",
+      "Scribe · Focus",
+      "Pisár · Pozornosť"
+    ],
+    [
+      "Писец · Бережливость",
+      "Scribe · Thrift",
+      "Pisár · Šetrnosť"
+    ],
+    [
+      "Писец · Запасы",
+      "Scribe · Reserves",
+      "Pisár · Zásoby"
+    ],
+    [
+      "Писец · Выучка",
+      "Scribe · Training",
+      "Pisár · Výcvik"
+    ],
+    [
+      "Писец · Сговор",
+      "Scribe · Bargain",
+      "Pisár · Dohoda"
+    ],
+    [
+      "Писец · Наставник",
+      "Scribe · Mentor",
+      "Pisár · Mentor"
+    ],
+    [
+      "Писец · Оптовик",
+      "Scribe · Wholesale",
+      "Pisár · Veľkoobchod"
+    ],
+    [
+      "Писец · Знаток",
+      "Scribe · Expert",
+      "Pisár · Znalec"
+    ],
+    [
+      "Писец · Покровитель",
+      "Scribe · Patron",
+      "Pisár · Patrón"
+    ],
+    [
+      "Писец · Мастерство",
+      "Scribe · Mastery",
+      "Pisár · Majstrovstvo"
+    ],
+    [
+      "Следопыт · Внимание",
+      "Scout · Focus",
+      "Stopár · Pozornosť"
+    ],
+    [
+      "Следопыт · Бережливость",
+      "Scout · Thrift",
+      "Stopár · Šetrnosť"
+    ],
+    [
+      "Следопыт · Запасы",
+      "Scout · Reserves",
+      "Stopár · Zásoby"
+    ],
+    [
+      "Следопыт · Выучка",
+      "Scout · Training",
+      "Stopár · Výcvik"
+    ],
+    [
+      "Следопыт · Сговор",
+      "Scout · Bargain",
+      "Stopár · Dohoda"
+    ],
+    [
+      "Следопыт · Наставник",
+      "Scout · Mentor",
+      "Stopár · Mentor"
+    ],
+    [
+      "Следопыт · Оптовик",
+      "Scout · Wholesale",
+      "Stopár · Veľkoobchod"
+    ],
+    [
+      "Следопыт · Знаток",
+      "Scout · Expert",
+      "Stopár · Znalec"
+    ],
+    [
+      "Следопыт · Покровитель",
+      "Scout · Patron",
+      "Stopár · Patrón"
+    ],
+    [
+      "Следопыт · Мастерство",
+      "Scout · Mastery",
+      "Stopár · Majstrovstvo"
+    ],
+    [
+      "Купец · Внимание",
+      "Merchant · Focus",
+      "Kupec · Pozornosť"
+    ],
+    [
+      "Купец · Бережливость",
+      "Merchant · Thrift",
+      "Kupec · Šetrnosť"
+    ],
+    [
+      "Купец · Запасы",
+      "Merchant · Reserves",
+      "Kupec · Zásoby"
+    ],
+    [
+      "Купец · Выучка",
+      "Merchant · Training",
+      "Kupec · Výcvik"
+    ],
+    [
+      "Купец · Сговор",
+      "Merchant · Bargain",
+      "Kupec · Dohoda"
+    ],
+    [
+      "Купец · Наставник",
+      "Merchant · Mentor",
+      "Kupec · Mentor"
+    ],
+    [
+      "Купец · Оптовик",
+      "Merchant · Wholesale",
+      "Kupec · Veľkoobchod"
+    ],
+    [
+      "Купец · Знаток",
+      "Merchant · Expert",
+      "Kupec · Znalec"
+    ],
+    [
+      "Купец · Покровитель",
+      "Merchant · Patron",
+      "Kupec · Patrón"
+    ],
+    [
+      "Купец · Мастерство",
+      "Merchant · Mastery",
+      "Kupec · Majstrovstvo"
+    ],
+    [
+      "Лоцман · Внимание",
+      "Pilot · Focus",
+      "Lodivod · Pozornosť"
+    ],
+    [
+      "Лоцман · Бережливость",
+      "Pilot · Thrift",
+      "Lodivod · Šetrnosť"
+    ],
+    [
+      "Лоцман · Запасы",
+      "Pilot · Reserves",
+      "Lodivod · Zásoby"
+    ],
+    [
+      "Лоцман · Выучка",
+      "Pilot · Training",
+      "Lodivod · Výcvik"
+    ],
+    [
+      "Лоцман · Сговор",
+      "Pilot · Bargain",
+      "Lodivod · Dohoda"
+    ],
+    [
+      "Лоцман · Наставник",
+      "Pilot · Mentor",
+      "Lodivod · Mentor"
+    ],
+    [
+      "Лоцман · Оптовик",
+      "Pilot · Wholesale",
+      "Lodivod · Veľkoobchod"
+    ],
+    [
+      "Лоцман · Знаток",
+      "Pilot · Expert",
+      "Lodivod · Znalec"
+    ],
+    [
+      "Лоцман · Покровитель",
+      "Pilot · Patron",
+      "Lodivod · Patrón"
+    ],
+    [
+      "Лоцман · Мастерство",
+      "Pilot · Mastery",
+      "Lodivod · Majstrovstvo"
+    ],
+    [
+      "Археолог · Внимание",
+      "Archaeologist · Focus",
+      "Archeológ · Pozornosť"
+    ],
+    [
+      "Археолог · Бережливость",
+      "Archaeologist · Thrift",
+      "Archeológ · Šetrnosť"
+    ],
+    [
+      "Археолог · Запасы",
+      "Archaeologist · Reserves",
+      "Archeológ · Zásoby"
+    ],
+    [
+      "Археолог · Выучка",
+      "Archaeologist · Training",
+      "Archeológ · Výcvik"
+    ],
+    [
+      "Археолог · Сговор",
+      "Archaeologist · Bargain",
+      "Archeológ · Dohoda"
+    ],
+    [
+      "Археолог · Наставник",
+      "Archaeologist · Mentor",
+      "Archeológ · Mentor"
+    ],
+    [
+      "Археолог · Оптовик",
+      "Archaeologist · Wholesale",
+      "Archeológ · Veľkoobchod"
+    ],
+    [
+      "Археолог · Знаток",
+      "Archaeologist · Expert",
+      "Archeológ · Znalec"
+    ],
+    [
+      "Археолог · Покровитель",
+      "Archaeologist · Patron",
+      "Archeológ · Patrón"
+    ],
+    [
+      "Археолог · Мастерство",
+      "Archaeologist · Mastery",
+      "Archeológ · Majstrovstvo"
+    ],
+    [
+      "Алхимик · Внимание",
+      "Alchemist · Focus",
+      "Alchymista · Pozornosť"
+    ],
+    [
+      "Алхимик · Бережливость",
+      "Alchemist · Thrift",
+      "Alchymista · Šetrnosť"
+    ],
+    [
+      "Алхимик · Запасы",
+      "Alchemist · Reserves",
+      "Alchymista · Zásoby"
+    ],
+    [
+      "Алхимик · Выучка",
+      "Alchemist · Training",
+      "Alchymista · Výcvik"
+    ],
+    [
+      "Алхимик · Сговор",
+      "Alchemist · Bargain",
+      "Alchymista · Dohoda"
+    ],
+    [
+      "Алхимик · Наставник",
+      "Alchemist · Mentor",
+      "Alchymista · Mentor"
+    ],
+    [
+      "Алхимик · Оптовик",
+      "Alchemist · Wholesale",
+      "Alchymista · Veľkoobchod"
+    ],
+    [
+      "Алхимик · Знаток",
+      "Alchemist · Expert",
+      "Alchymista · Znalec"
+    ],
+    [
+      "Алхимик · Покровитель",
+      "Alchemist · Patron",
+      "Alchymista · Patrón"
+    ],
+    [
+      "Алхимик · Мастерство",
+      "Alchemist · Mastery",
+      "Alchymista · Majstrovstvo"
+    ],
+    [
+      "Каменщик · Внимание",
+      "Mason · Focus",
+      "Murár · Pozornosť"
+    ],
+    [
+      "Каменщик · Бережливость",
+      "Mason · Thrift",
+      "Murár · Šetrnosť"
+    ],
+    [
+      "Каменщик · Запасы",
+      "Mason · Reserves",
+      "Murár · Zásoby"
+    ],
+    [
+      "Каменщик · Выучка",
+      "Mason · Training",
+      "Murár · Výcvik"
+    ],
+    [
+      "Каменщик · Сговор",
+      "Mason · Bargain",
+      "Murár · Dohoda"
+    ],
+    [
+      "Каменщик · Наставник",
+      "Mason · Mentor",
+      "Murár · Mentor"
+    ],
+    [
+      "Каменщик · Оптовик",
+      "Mason · Wholesale",
+      "Murár · Veľkoobchod"
+    ],
+    [
+      "Каменщик · Знаток",
+      "Mason · Expert",
+      "Murár · Znalec"
+    ],
+    [
+      "Каменщик · Покровитель",
+      "Mason · Patron",
+      "Murár · Patrón"
+    ],
+    [
+      "Каменщик · Мастерство",
+      "Mason · Mastery",
+      "Murár · Majstrovstvo"
+    ]
+  ],
+  "foes": [
+    [
+      "Седой ловчий",
+      "Grey hunter",
+      "Sivý lovec"
+    ],
+    [
+      "Садовник ядов",
+      "Venom gardener",
+      "Záhradník jedov"
+    ],
+    [
+      "Повар каземата",
+      "Gaol cook",
+      "Žalárny kuchár"
+    ],
+    [
+      "Горн без огня",
+      "The cold forge",
+      "Studená vyhňa"
+    ],
+    [
+      "Могильный лекарь",
+      "Grave doctor",
+      "Hrobár"
+    ],
+    [
+      "Ложный герольд",
+      "False herald",
+      "Falošný herold"
+    ],
+    [
+      "Снежный волк",
+      "Snow wolf",
+      "Snežný vlk"
+    ],
+    [
+      "Сборщик долгов",
+      "Debt collector",
+      "Vyberač dlhov"
+    ],
+    [
+      "Капитан цепей",
+      "Chain captain",
+      "Kapitán reťazí"
+    ],
+    [
+      "Лорд костей",
+      "Bone lord",
+      "Pán kostí"
+    ],
+    [
+      "Травитель",
+      "Poisoner",
+      "Travič"
+    ],
+    [
+      "Каменный пёс",
+      "Stone hound",
+      "Kamenný pes"
+    ],
+    [
+      "Шестипалый",
+      "Six fingers",
+      "Šesťprstý"
+    ],
+    [
+      "Кровавая моль",
+      "Blood moth",
+      "Krvavá moľa"
+    ],
+    [
+      "Бронник из чащи",
+      "Briar knight",
+      "Tŕňový rytier"
+    ],
+    [
+      "Слепой привратник",
+      "Blind porter",
+      "Slepý vrátnik"
+    ],
+    [
+      "Охотница на крыс",
+      "Rat catcher",
+      "Lovkyňa potkanov"
+    ],
+    [
+      "Чёрный аббат",
+      "Black abbot",
+      "Čierny opát"
+    ],
+    [
+      "Хозяйка тумана",
+      "Lady of mist",
+      "Pani hmly"
+    ],
+    [
+      "Последний дозорный",
+      "Last sentinel",
+      "Posledný strážca"
+    ]
+  ],
+  "questions": [
+    [
+      "Без ветра молчит, без языка поёт. Что это?",
+      "Silent without wind, singing without a tongue. What is it?",
+      "Bez vetra mlčí, bez jazyka spieva. Čo je to?"
+    ],
+    [
+      "Что остаётся в земле, когда её забирают?",
+      "What is left when you take the soil away?",
+      "Čo ostane, keď odnesieš zem?"
+    ],
+    [
+      "Что растёт, пока его кормят дровами?",
+      "What grows when fed with timber?",
+      "Čo rastie, keď tomu dáš drevo?"
+    ],
+    [
+      "У чего есть устье, но нет голоса?",
+      "What has a mouth but no voice?",
+      "Čo má ústie, ale nemá hlas?"
+    ]
+  ],
+  "people": [
+    {
+      "name": "Alrik",
+      "story": [
+        "При воротах я бросил раненого брата.",
+        "I left my wounded brother at the gate.",
+        "Pri bráne som nechal raneného brata."
+      ],
+      "resolution": [
+        "На перевале нашлись его следы.",
+        "We found his tracks on the pass.",
+        "Našli sme stopy na priesmyku."
+      ],
+      "job": 0,
+      "ideal": 0
+    },
+    {
+      "name": "Eda",
+      "story": [
+        "Мой сад отравили соли с копей.",
+        "Salt from the mines poisoned my garden.",
+        "Soľ z bane otrávila záhradu."
+      ],
+      "resolution": [
+        "Первый росток пережил зиму.",
+        "The first shoot survived winter.",
+        "Prvý výhonok prežil zimu."
+      ],
+      "job": 1,
+      "ideal": 1
+    },
+    {
+      "name": "Lysa",
+      "story": [
+        "Пленных в башне не кормят.",
+        "Tower prisoners go hungry.",
+        "Väzni vo veži hladujú."
+      ],
+      "resolution": [
+        "Тюремщик тоже сел за стол.",
+        "The jailer shared our table.",
+        "Žalárnik prisadol k stolu."
+      ],
+      "job": 2,
+      "ideal": 0
+    },
+    {
+      "name": "Torren",
+      "story": [
+        "Клеймом отца метят подделки.",
+        "Someone forges my father's mark.",
+        "Falšujú otcovu značku."
+      ],
+      "resolution": [
+        "Сравнение клинков оправдало отца.",
+        "The blades cleared his name.",
+        "Čepele očistili otca."
+      ],
+      "job": 3,
+      "ideal": 1
+    },
+    {
+      "name": "Mila",
+      "story": [
+        "Я закрыла дверь перед больным.",
+        "I barred my door to a sick man.",
+        "Zavrela som pred chorým."
+      ],
+      "resolution": [
+        "Новая лечебница открыта всем.",
+        "Our clinic welcomes all.",
+        "Liečebňa víta všetkých."
+      ],
+      "job": 4,
+      "ideal": 0
+    },
+    {
+      "name": "Oren",
+      "story": [
+        "В завещании матери вырезана строка.",
+        "A line is missing from Mother's will.",
+        "Závet matky má vyrezaný riadok."
+      ],
+      "resolution": [
+        "Копия вернула дом сестре.",
+        "A copy restored my sister's home.",
+        "Kópia vrátila sestre dom."
+      ],
+      "job": 5,
+      "ideal": 1
+    },
+    {
+      "name": "Tavi",
+      "story": [
+        "За мной идут люди сборщика.",
+        "The collector's men follow me.",
+        "Sledujú ma vyberači."
+      ],
+      "resolution": [
+        "Звериная тропа сбила их со следа.",
+        "They lost us on a deer trail.",
+        "Na chodníku stratili stopu."
+      ],
+      "job": 6,
+      "ideal": 0
+    },
+    {
+      "name": "Rana",
+      "story": [
+        "За солью ушли три обоза. Никто не вернулся.",
+        "Three salt trains vanished.",
+        "Tri soľné vozy zmizli."
+      ],
+      "resolution": [
+        "Мы выкупили упряжь у разбойников.",
+        "We recovered the harness from bandits.",
+        "Výstroj sme získali späť."
+      ],
+      "job": 7,
+      "ideal": 1
+    },
+    {
+      "name": "Sava",
+      "story": [
+        "Корабль моей дочери сел на риф.",
+        "My daughter's ship struck a reef.",
+        "Dcéra stroskotala na útese."
+      ],
+      "resolution": [
+        "Спасательный плот достиг берега.",
+        "The raft reached land.",
+        "Plť dosiahla breh."
+      ],
+      "job": 8,
+      "ideal": 0
+    },
+    {
+      "name": "Ivo",
+      "story": [
+        "В могиле предка лежит чужой щит.",
+        "A stranger's shield lies in our tomb.",
+        "V hrobe je cudzí štít."
+      ],
+      "resolution": [
+        "На обороте уцелела родословная.",
+        "A family tree survived on the back.",
+        "Na rube bol rodokmeň."
+      ],
+      "job": 9,
+      "ideal": 1
+    },
+    {
+      "name": "Neris",
+      "story": [
+        "Мои капли отняли у друга голос.",
+        "My drops cost a friend his voice.",
+        "Priateľ po kvapkách onemel."
+      ],
+      "resolution": [
+        "Я вновь услышала его смех.",
+        "I heard him laugh again.",
+        "Znovu som počula jeho smiech."
+      ],
+      "job": 10,
+      "ideal": 0
+    },
+    {
+      "name": "Bran",
+      "story": [
+        "Трещина в дамбе шире ладони.",
+        "The dam has a hand-wide crack.",
+        "Hrádza má širokú trhlinu."
+      ],
+      "resolution": [
+        "Ночью мельница снова заработала.",
+        "The mill turned again at night.",
+        "V noci sa mlyn rozbehol."
+      ],
+      "job": 11,
+      "ideal": 1
+    },
+    {
+      "name": "Asta",
+      "story": [
+        "За волка выдают соседскую собаку.",
+        "They blame a dog for wolf attacks.",
+        "Psa vinia za vlčie útoky."
+      ],
+      "resolution": [
+        "В лесу нашли настоящего хищника.",
+        "We tracked the real predator.",
+        "Našli sme dravca."
+      ],
+      "job": 0,
+      "ideal": 0
+    },
+    {
+      "name": "Fenn",
+      "story": [
+        "Монахи жгут мои травники.",
+        "Monks burn my herbals.",
+        "Mnísi pália herbáre."
+      ],
+      "resolution": [
+        "Мы спрятали семена в переплёте.",
+        "Seeds now hide in the binding.",
+        "Semená sú vo väzbe."
+      ],
+      "job": 1,
+      "ideal": 1
+    },
+    {
+      "name": "Mael",
+      "story": [
+        "Я кормил обе стороны осады.",
+        "I fed both sides during the siege.",
+        "Živil som obe strany obliehania."
+      ],
+      "resolution": [
+        "За ужином обменялись пленными.",
+        "They exchanged prisoners over dinner.",
+        "Pri večeri vymenili zajatcov."
+      ],
+      "job": 2,
+      "ideal": 0
+    },
+    {
+      "name": "Yrsa",
+      "story": [
+        "Герцог требует меч для казни сына.",
+        "A duke wants a blade to execute his son.",
+        "Vojvoda žiada meč na popravu syna."
+      ],
+      "resolution": [
+        "Клинок сломался на плахе.",
+        "The blade broke on the block.",
+        "Čepeľ sa zlomila."
+      ],
+      "job": 3,
+      "ideal": 1
+    },
+    {
+      "name": "Rurik",
+      "story": [
+        "Бывший враг лежит в моём лазарете.",
+        "My old enemy lies in my ward.",
+        "V lazarete leží môj nepriateľ."
+      ],
+      "resolution": [
+        "Выздоровев, он сложил оружие.",
+        "Recovered, he laid down his arms.",
+        "Po liečbe zložil zbrane."
+      ],
+      "job": 4,
+      "ideal": 0
+    },
+    {
+      "name": "Vela",
+      "story": [
+        "Под печатью короля продают детей.",
+        "A royal seal hides a slave ring.",
+        "Pod pečaťou predávajú deti."
+      ],
+      "resolution": [
+        "Поддельная грамота спасла сирот.",
+        "A forged writ saved the orphans.",
+        "Listina zachránila siroty."
+      ],
+      "job": 5,
+      "ideal": 1
+    },
+    {
+      "name": "Kell",
+      "story": [
+        "В горах застряла зимняя стража.",
+        "Winter has trapped the watch.",
+        "Stráž uviazla v horách."
+      ],
+      "resolution": [
+        "Плащи из меха спасли дозор.",
+        "Fur cloaks saved the watch.",
+        "Kožušiny zachránili stráž."
+      ],
+      "job": 6,
+      "ideal": 0
+    },
+    {
+      "name": "Mara",
+      "story": [
+        "Я проиграла приданое в кости.",
+        "I gambled away my dowry.",
+        "Prehrala som veno v kockách."
+      ],
+      "resolution": [
+        "Прибыль от соли покрыла долг.",
+        "Salt profits paid the debt.",
+        "Soľ splatila dlh."
+      ],
+      "job": 7,
+      "ideal": 1
+    },
+    {
+      "name": "Silas",
+      "story": [
+        "Мой капитан прикован к веслу.",
+        "My captain is chained to an oar.",
+        "Kapitán je pripútaný k veslu."
+      ],
+      "resolution": [
+        "За кормой осталась пустая галера.",
+        "An empty galley drifted astern.",
+        "Galéra odplávala prázdna."
+      ],
+      "job": 8,
+      "ideal": 0
+    },
+    {
+      "name": "Rhea",
+      "story": [
+        "Храм стоит на забытом кладбище.",
+        "A temple stands over forgotten graves.",
+        "Chrám stojí na hroboch."
+      ],
+      "resolution": [
+        "Мы восстановили имена на плитах.",
+        "We restored the names in stone.",
+        "Obnovili sme mená na kameňoch."
+      ],
+      "job": 9,
+      "ideal": 1
+    },
+    {
+      "name": "Borin",
+      "story": [
+        "Вода у кузницы стала красной.",
+        "The smithy well runs red.",
+        "Voda pri vyhni sčervenela."
+      ],
+      "resolution": [
+        "Мы связали ржавчину порошком.",
+        "The powder settled the rust.",
+        "Prášok usadil hrdzu."
+      ],
+      "job": 10,
+      "ideal": 0
+    },
+    {
+      "name": "Dara",
+      "story": [
+        "Мой мост сожгли отступавшие.",
+        "Retreating men burned my bridge.",
+        "Most spálili ustupujúci."
+      ],
+      "resolution": [
+        "На новый мост первыми вошли беженцы.",
+        "Refugees crossed first.",
+        "Prví prešli utečenci."
+      ],
+      "job": 11,
+      "ideal": 1
+    }
+  ],
+  "relics": [
+    [
+      "Перстень рассвета",
+      "Ring of dawn",
+      "Prsteň úsvitu"
+    ],
+    [
+      "Перстень безмолвия",
+      "Ring of silence",
+      "Prsteň ticha"
+    ],
+    [
+      "Перстень наследника",
+      "Ring of the heir",
+      "Prsteň dediča"
+    ],
+    [
+      "Перстень морехода",
+      "Ring of the sailor",
+      "Prsteň plavca"
+    ],
+    [
+      "Перстень льда",
+      "Ring of ice",
+      "Prsteň ľadu"
+    ],
+    [
+      "Перстень кузнеца",
+      "Ring of the smith",
+      "Prsteň kováča"
+    ],
+    [
+      "Перстень изгнанника",
+      "Ring of exile",
+      "Prsteň vyhnanca"
+    ],
+    [
+      "Перстень луны",
+      "Ring of the moon",
+      "Prsteň mesiaca"
+    ],
+    [
+      "Перстень башни",
+      "Ring of the tower",
+      "Prsteň veže"
+    ],
+    [
+      "Перстень осени",
+      "Ring of autumn",
+      "Prsteň jesene"
+    ],
+    [
+      "Клинок рассвета",
+      "Sword of dawn",
+      "Meč úsvitu"
+    ],
+    [
+      "Клинок безмолвия",
+      "Sword of silence",
+      "Meč ticha"
+    ],
+    [
+      "Клинок наследника",
+      "Sword of the heir",
+      "Meč dediča"
+    ],
+    [
+      "Клинок морехода",
+      "Sword of the sailor",
+      "Meč plavca"
+    ],
+    [
+      "Клинок льда",
+      "Sword of ice",
+      "Meč ľadu"
+    ],
+    [
+      "Клинок кузнеца",
+      "Sword of the smith",
+      "Meč kováča"
+    ],
+    [
+      "Клинок изгнанника",
+      "Sword of exile",
+      "Meč vyhnanca"
+    ],
+    [
+      "Клинок луны",
+      "Sword of the moon",
+      "Meč mesiaca"
+    ],
+    [
+      "Клинок башни",
+      "Sword of the tower",
+      "Meč veže"
+    ],
+    [
+      "Клинок осени",
+      "Sword of autumn",
+      "Meč jesene"
+    ],
+    [
+      "Ключ рассвета",
+      "Key of dawn",
+      "Kľúč úsvitu"
+    ],
+    [
+      "Ключ безмолвия",
+      "Key of silence",
+      "Kľúč ticha"
+    ],
+    [
+      "Ключ наследника",
+      "Key of the heir",
+      "Kľúč dediča"
+    ],
+    [
+      "Ключ морехода",
+      "Key of the sailor",
+      "Kľúč plavca"
+    ],
+    [
+      "Ключ льда",
+      "Key of ice",
+      "Kľúč ľadu"
+    ],
+    [
+      "Ключ кузнеца",
+      "Key of the smith",
+      "Kľúč kováča"
+    ],
+    [
+      "Ключ изгнанника",
+      "Key of exile",
+      "Kľúč vyhnanca"
+    ],
+    [
+      "Ключ луны",
+      "Key of the moon",
+      "Kľúč mesiaca"
+    ],
+    [
+      "Ключ башни",
+      "Key of the tower",
+      "Kľúč veže"
+    ],
+    [
+      "Ключ осени",
+      "Key of autumn",
+      "Kľúč jesene"
+    ],
+    [
+      "Печать рассвета",
+      "Seal of dawn",
+      "Pečať úsvitu"
+    ],
+    [
+      "Печать безмолвия",
+      "Seal of silence",
+      "Pečať ticha"
+    ],
+    [
+      "Печать наследника",
+      "Seal of the heir",
+      "Pečať dediča"
+    ],
+    [
+      "Печать морехода",
+      "Seal of the sailor",
+      "Pečať plavca"
+    ],
+    [
+      "Печать льда",
+      "Seal of ice",
+      "Pečať ľadu"
+    ],
+    [
+      "Печать кузнеца",
+      "Seal of the smith",
+      "Pečať kováča"
+    ],
+    [
+      "Печать изгнанника",
+      "Seal of exile",
+      "Pečať vyhnanca"
+    ],
+    [
+      "Печать луны",
+      "Seal of the moon",
+      "Pečať mesiaca"
+    ],
+    [
+      "Печать башни",
+      "Seal of the tower",
+      "Pečať veže"
+    ],
+    [
+      "Печать осени",
+      "Seal of autumn",
+      "Pečať jesene"
+    ],
+    [
+      "Маска рассвета",
+      "Mask of dawn",
+      "Maska úsvitu"
+    ],
+    [
+      "Маска безмолвия",
+      "Mask of silence",
+      "Maska ticha"
+    ],
+    [
+      "Маска наследника",
+      "Mask of the heir",
+      "Maska dediča"
+    ],
+    [
+      "Маска морехода",
+      "Mask of the sailor",
+      "Maska plavca"
+    ],
+    [
+      "Маска льда",
+      "Mask of ice",
+      "Maska ľadu"
+    ],
+    [
+      "Маска кузнеца",
+      "Mask of the smith",
+      "Maska kováča"
+    ],
+    [
+      "Маска изгнанника",
+      "Mask of exile",
+      "Maska vyhnanca"
+    ],
+    [
+      "Маска луны",
+      "Mask of the moon",
+      "Maska mesiaca"
+    ],
+    [
+      "Маска башни",
+      "Mask of the tower",
+      "Maska veže"
+    ],
+    [
+      "Маска осени",
+      "Mask of autumn",
+      "Maska jesene"
+    ]
+  ],
+  "contracts": [
+    {
+      "name": [
+        "Помощь голодным · приют",
+        "Feed the hungry · shelter",
+        "Hladní · útulok"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 0
+    },
+    {
+      "name": [
+        "Помощь голодным · ратуша",
+        "Feed the hungry · town hall",
+        "Hladní · radnica"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 1
+    },
+    {
+      "name": [
+        "Помощь голодным · граф",
+        "Feed the hungry · count",
+        "Hladní · gróf"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 2
+    },
+    {
+      "name": [
+        "Помощь голодным · аббатство",
+        "Feed the hungry · abbey",
+        "Hladní · opátstvo"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 3
+    },
+    {
+      "name": [
+        "Помощь голодным · лорд",
+        "Feed the hungry · lord",
+        "Hladní · pán"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 4
+    },
+    {
+      "name": [
+        "Помощь голодным · дозор",
+        "Feed the hungry · watch",
+        "Hladní · stráž"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 5
+    },
+    {
+      "name": [
+        "Помощь голодным · гильдия",
+        "Feed the hungry · guild",
+        "Hladní · cech"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 6
+    },
+    {
+      "name": [
+        "Помощь голодным · постоялый двор",
+        "Feed the hungry · inn",
+        "Hladní · hostinec"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 0
+    },
+    {
+      "name": [
+        "Помощь голодным · землячество",
+        "Feed the hungry · clan",
+        "Hladní · rod"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 1
+    },
+    {
+      "name": [
+        "Помощь голодным · посольство",
+        "Feed the hungry · envoy",
+        "Hladní · vyslanec"
+      ],
+      "type": 0,
+      "item": 2,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 2
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · приют",
+        "Unarmed guards · shelter",
+        "Stráž bez zbraní · útulok"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 1
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · ратуша",
+        "Unarmed guards · town hall",
+        "Stráž bez zbraní · radnica"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 2
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · граф",
+        "Unarmed guards · count",
+        "Stráž bez zbraní · gróf"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 3
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · аббатство",
+        "Unarmed guards · abbey",
+        "Stráž bez zbraní · opátstvo"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 4
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · лорд",
+        "Unarmed guards · lord",
+        "Stráž bez zbraní · pán"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 5
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · дозор",
+        "Unarmed guards · watch",
+        "Stráž bez zbraní · stráž"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 6
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · гильдия",
+        "Unarmed guards · guild",
+        "Stráž bez zbraní · cech"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 0
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · постоялый двор",
+        "Unarmed guards · inn",
+        "Stráž bez zbraní · hostinec"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 1
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · землячество",
+        "Unarmed guards · clan",
+        "Stráž bez zbraní · rod"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 2
+    },
+    {
+      "name": [
+        "Гарнизон без оружия · посольство",
+        "Unarmed guards · envoy",
+        "Stráž bez zbraní · vyslanec"
+      ],
+      "type": 1,
+      "item": 3,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 3
+    },
+    {
+      "name": [
+        "Лазарет у тракта · приют",
+        "Roadside ward · shelter",
+        "Lazaret · útulok"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 2
+    },
+    {
+      "name": [
+        "Лазарет у тракта · ратуша",
+        "Roadside ward · town hall",
+        "Lazaret · radnica"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 3
+    },
+    {
+      "name": [
+        "Лазарет у тракта · граф",
+        "Roadside ward · count",
+        "Lazaret · gróf"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 4
+    },
+    {
+      "name": [
+        "Лазарет у тракта · аббатство",
+        "Roadside ward · abbey",
+        "Lazaret · opátstvo"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 5
+    },
+    {
+      "name": [
+        "Лазарет у тракта · лорд",
+        "Roadside ward · lord",
+        "Lazaret · pán"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 6
+    },
+    {
+      "name": [
+        "Лазарет у тракта · дозор",
+        "Roadside ward · watch",
+        "Lazaret · stráž"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 0
+    },
+    {
+      "name": [
+        "Лазарет у тракта · гильдия",
+        "Roadside ward · guild",
+        "Lazaret · cech"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 1
+    },
+    {
+      "name": [
+        "Лазарет у тракта · постоялый двор",
+        "Roadside ward · inn",
+        "Lazaret · hostinec"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 2
+    },
+    {
+      "name": [
+        "Лазарет у тракта · землячество",
+        "Roadside ward · clan",
+        "Lazaret · rod"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 3
+    },
+    {
+      "name": [
+        "Лазарет у тракта · посольство",
+        "Roadside ward · envoy",
+        "Lazaret · vyslanec"
+      ],
+      "type": 2,
+      "item": 4,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 4
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · приют",
+        "Missing seal · shelter",
+        "Stratená pečať · útulok"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 3
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · ратуша",
+        "Missing seal · town hall",
+        "Stratená pečať · radnica"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 4
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · граф",
+        "Missing seal · count",
+        "Stratená pečať · gróf"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 5
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · аббатство",
+        "Missing seal · abbey",
+        "Stratená pečať · opátstvo"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 6
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · лорд",
+        "Missing seal · lord",
+        "Stratená pečať · pán"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 0
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · дозор",
+        "Missing seal · watch",
+        "Stratená pečať · stráž"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 1
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · гильдия",
+        "Missing seal · guild",
+        "Stratená pečať · cech"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 2
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · постоялый двор",
+        "Missing seal · inn",
+        "Stratená pečať · hostinec"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 3
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · землячество",
+        "Missing seal · clan",
+        "Stratená pečať · rod"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 4
+    },
+    {
+      "name": [
+        "Исчезнувшая печать · посольство",
+        "Missing seal · envoy",
+        "Stratená pečať · vyslanec"
+      ],
+      "type": 3,
+      "item": 5,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 5
+    },
+    {
+      "name": [
+        "Запасы гарнизона · приют",
+        "Garrison stores · shelter",
+        "Zásoby · útulok"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 4
+    },
+    {
+      "name": [
+        "Запасы гарнизона · ратуша",
+        "Garrison stores · town hall",
+        "Zásoby · radnica"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 5
+    },
+    {
+      "name": [
+        "Запасы гарнизона · граф",
+        "Garrison stores · count",
+        "Zásoby · gróf"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 6
+    },
+    {
+      "name": [
+        "Запасы гарнизона · аббатство",
+        "Garrison stores · abbey",
+        "Zásoby · opátstvo"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 0
+    },
+    {
+      "name": [
+        "Запасы гарнизона · лорд",
+        "Garrison stores · lord",
+        "Zásoby · pán"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 1
+    },
+    {
+      "name": [
+        "Запасы гарнизона · дозор",
+        "Garrison stores · watch",
+        "Zásoby · stráž"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 2
+    },
+    {
+      "name": [
+        "Запасы гарнизона · гильдия",
+        "Garrison stores · guild",
+        "Zásoby · cech"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 3
+    },
+    {
+      "name": [
+        "Запасы гарнизона · постоялый двор",
+        "Garrison stores · inn",
+        "Zásoby · hostinec"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 4
+    },
+    {
+      "name": [
+        "Запасы гарнизона · землячество",
+        "Garrison stores · clan",
+        "Zásoby · rod"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 5
+    },
+    {
+      "name": [
+        "Запасы гарнизона · посольство",
+        "Garrison stores · envoy",
+        "Zásoby · vyslanec"
+      ],
+      "type": 4,
+      "item": 7,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 6
+    },
+    {
+      "name": [
+        "Чужой след · приют",
+        "Tracks in snow · shelter",
+        "Cudzie stopy · útulok"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 5
+    },
+    {
+      "name": [
+        "Чужой след · ратуша",
+        "Tracks in snow · town hall",
+        "Cudzie stopy · radnica"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 6
+    },
+    {
+      "name": [
+        "Чужой след · граф",
+        "Tracks in snow · count",
+        "Cudzie stopy · gróf"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 0
+    },
+    {
+      "name": [
+        "Чужой след · аббатство",
+        "Tracks in snow · abbey",
+        "Cudzie stopy · opátstvo"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 1
+    },
+    {
+      "name": [
+        "Чужой след · лорд",
+        "Tracks in snow · lord",
+        "Cudzie stopy · pán"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 2
+    },
+    {
+      "name": [
+        "Чужой след · дозор",
+        "Tracks in snow · watch",
+        "Cudzie stopy · stráž"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 3
+    },
+    {
+      "name": [
+        "Чужой след · гильдия",
+        "Tracks in snow · guild",
+        "Cudzie stopy · cech"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 4
+    },
+    {
+      "name": [
+        "Чужой след · постоялый двор",
+        "Tracks in snow · inn",
+        "Cudzie stopy · hostinec"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 5
+    },
+    {
+      "name": [
+        "Чужой след · землячество",
+        "Tracks in snow · clan",
+        "Cudzie stopy · rod"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 6
+    },
+    {
+      "name": [
+        "Чужой след · посольство",
+        "Tracks in snow · envoy",
+        "Cudzie stopy · vyslanec"
+      ],
+      "type": 5,
+      "item": 6,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 0
+    },
+    {
+      "name": [
+        "Старые развалины · приют",
+        "Old ruins · shelter",
+        "Staré ruiny · útulok"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 41,
+      "days": 26,
+      "group": 6
+    },
+    {
+      "name": [
+        "Старые развалины · ратуша",
+        "Old ruins · town hall",
+        "Staré ruiny · radnica"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 42,
+      "days": 30,
+      "group": 0
+    },
+    {
+      "name": [
+        "Старые развалины · граф",
+        "Old ruins · count",
+        "Staré ruiny · gróf"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 43,
+      "days": 34,
+      "group": 1
+    },
+    {
+      "name": [
+        "Старые развалины · аббатство",
+        "Old ruins · abbey",
+        "Staré ruiny · opátstvo"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 44,
+      "days": 38,
+      "group": 2
+    },
+    {
+      "name": [
+        "Старые развалины · лорд",
+        "Old ruins · lord",
+        "Staré ruiny · pán"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 45,
+      "days": 42,
+      "group": 3
+    },
+    {
+      "name": [
+        "Старые развалины · дозор",
+        "Old ruins · watch",
+        "Staré ruiny · stráž"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 46,
+      "days": 46,
+      "group": 4
+    },
+    {
+      "name": [
+        "Старые развалины · гильдия",
+        "Old ruins · guild",
+        "Staré ruiny · cech"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 1,
+      "reward": 47,
+      "days": 50,
+      "group": 5
+    },
+    {
+      "name": [
+        "Старые развалины · постоялый двор",
+        "Old ruins · inn",
+        "Staré ruiny · hostinec"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 2,
+      "reward": 59,
+      "days": 54,
+      "group": 6
+    },
+    {
+      "name": [
+        "Старые развалины · землячество",
+        "Old ruins · clan",
+        "Staré ruiny · rod"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 2,
+      "reward": 60,
+      "days": 58,
+      "group": 0
+    },
+    {
+      "name": [
+        "Старые развалины · посольство",
+        "Old ruins · envoy",
+        "Staré ruiny · vyslanec"
+      ],
+      "type": 6,
+      "item": 9,
+      "amount": 2,
+      "reward": 61,
+      "days": 62,
+      "group": 1
+    },
+    {
+      "name": [
+        "Безымянный курган · приют",
+        "Nameless barrow · shelter",
+        "Mohyla · útulok"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 41,
+      "days": 26,
+      "group": 0
+    },
+    {
+      "name": [
+        "Безымянный курган · ратуша",
+        "Nameless barrow · town hall",
+        "Mohyla · radnica"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 42,
+      "days": 30,
+      "group": 1
+    },
+    {
+      "name": [
+        "Безымянный курган · граф",
+        "Nameless barrow · count",
+        "Mohyla · gróf"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 43,
+      "days": 34,
+      "group": 2
+    },
+    {
+      "name": [
+        "Безымянный курган · аббатство",
+        "Nameless barrow · abbey",
+        "Mohyla · opátstvo"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 44,
+      "days": 38,
+      "group": 3
+    },
+    {
+      "name": [
+        "Безымянный курган · лорд",
+        "Nameless barrow · lord",
+        "Mohyla · pán"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 45,
+      "days": 42,
+      "group": 4
+    },
+    {
+      "name": [
+        "Безымянный курган · дозор",
+        "Nameless barrow · watch",
+        "Mohyla · stráž"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 46,
+      "days": 46,
+      "group": 5
+    },
+    {
+      "name": [
+        "Безымянный курган · гильдия",
+        "Nameless barrow · guild",
+        "Mohyla · cech"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 1,
+      "reward": 47,
+      "days": 50,
+      "group": 6
+    },
+    {
+      "name": [
+        "Безымянный курган · постоялый двор",
+        "Nameless barrow · inn",
+        "Mohyla · hostinec"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 2,
+      "reward": 59,
+      "days": 54,
+      "group": 0
+    },
+    {
+      "name": [
+        "Безымянный курган · землячество",
+        "Nameless barrow · clan",
+        "Mohyla · rod"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 2,
+      "reward": 60,
+      "days": 58,
+      "group": 1
+    },
+    {
+      "name": [
+        "Безымянный курган · посольство",
+        "Nameless barrow · envoy",
+        "Mohyla · vyslanec"
+      ],
+      "type": 7,
+      "item": 9,
+      "amount": 2,
+      "reward": 61,
+      "days": 62,
+      "group": 2
+    },
+    {
+      "name": [
+        "Знамя турнира · приют",
+        "Tourney banner · shelter",
+        "Turnaj · útulok"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 41,
+      "days": 26,
+      "group": 1
+    },
+    {
+      "name": [
+        "Знамя турнира · ратуша",
+        "Tourney banner · town hall",
+        "Turnaj · radnica"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 42,
+      "days": 30,
+      "group": 2
+    },
+    {
+      "name": [
+        "Знамя турнира · граф",
+        "Tourney banner · count",
+        "Turnaj · gróf"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 43,
+      "days": 34,
+      "group": 3
+    },
+    {
+      "name": [
+        "Знамя турнира · аббатство",
+        "Tourney banner · abbey",
+        "Turnaj · opátstvo"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 44,
+      "days": 38,
+      "group": 4
+    },
+    {
+      "name": [
+        "Знамя турнира · лорд",
+        "Tourney banner · lord",
+        "Turnaj · pán"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 45,
+      "days": 42,
+      "group": 5
+    },
+    {
+      "name": [
+        "Знамя турнира · дозор",
+        "Tourney banner · watch",
+        "Turnaj · stráž"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 46,
+      "days": 46,
+      "group": 6
+    },
+    {
+      "name": [
+        "Знамя турнира · гильдия",
+        "Tourney banner · guild",
+        "Turnaj · cech"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 1,
+      "reward": 47,
+      "days": 50,
+      "group": 0
+    },
+    {
+      "name": [
+        "Знамя турнира · постоялый двор",
+        "Tourney banner · inn",
+        "Turnaj · hostinec"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 2,
+      "reward": 59,
+      "days": 54,
+      "group": 1
+    },
+    {
+      "name": [
+        "Знамя турнира · землячество",
+        "Tourney banner · clan",
+        "Turnaj · rod"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 2,
+      "reward": 60,
+      "days": 58,
+      "group": 2
+    },
+    {
+      "name": [
+        "Знамя турнира · посольство",
+        "Tourney banner · envoy",
+        "Turnaj · vyslanec"
+      ],
+      "type": 8,
+      "item": 0,
+      "amount": 2,
+      "reward": 61,
+      "days": 62,
+      "group": 3
+    },
+    {
+      "name": [
+        "Защита фарватера · приют",
+        "Safe passage · shelter",
+        "Ochrana lodí · útulok"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 41,
+      "days": 26,
+      "group": 2
+    },
+    {
+      "name": [
+        "Защита фарватера · ратуша",
+        "Safe passage · town hall",
+        "Ochrana lodí · radnica"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 42,
+      "days": 30,
+      "group": 3
+    },
+    {
+      "name": [
+        "Защита фарватера · граф",
+        "Safe passage · count",
+        "Ochrana lodí · gróf"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 43,
+      "days": 34,
+      "group": 4
+    },
+    {
+      "name": [
+        "Защита фарватера · аббатство",
+        "Safe passage · abbey",
+        "Ochrana lodí · opátstvo"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 44,
+      "days": 38,
+      "group": 5
+    },
+    {
+      "name": [
+        "Защита фарватера · лорд",
+        "Safe passage · lord",
+        "Ochrana lodí · pán"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 45,
+      "days": 42,
+      "group": 6
+    },
+    {
+      "name": [
+        "Защита фарватера · дозор",
+        "Safe passage · watch",
+        "Ochrana lodí · stráž"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 46,
+      "days": 46,
+      "group": 0
+    },
+    {
+      "name": [
+        "Защита фарватера · гильдия",
+        "Safe passage · guild",
+        "Ochrana lodí · cech"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 1,
+      "reward": 47,
+      "days": 50,
+      "group": 1
+    },
+    {
+      "name": [
+        "Защита фарватера · постоялый двор",
+        "Safe passage · inn",
+        "Ochrana lodí · hostinec"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 2,
+      "reward": 59,
+      "days": 54,
+      "group": 2
+    },
+    {
+      "name": [
+        "Защита фарватера · землячество",
+        "Safe passage · clan",
+        "Ochrana lodí · rod"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 2,
+      "reward": 60,
+      "days": 58,
+      "group": 3
+    },
+    {
+      "name": [
+        "Защита фарватера · посольство",
+        "Safe passage · envoy",
+        "Ochrana lodí · vyslanec"
+      ],
+      "type": 9,
+      "item": 8,
+      "amount": 2,
+      "reward": 61,
+      "days": 62,
+      "group": 4
+    },
+    {
+      "name": [
+        "Менялы в порту · приют",
+        "Port merchants · shelter",
+        "Kupci v prístave · útulok"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 3
+    },
+    {
+      "name": [
+        "Менялы в порту · ратуша",
+        "Port merchants · town hall",
+        "Kupci v prístave · radnica"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 4
+    },
+    {
+      "name": [
+        "Менялы в порту · граф",
+        "Port merchants · count",
+        "Kupci v prístave · gróf"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 5
+    },
+    {
+      "name": [
+        "Менялы в порту · аббатство",
+        "Port merchants · abbey",
+        "Kupci v prístave · opátstvo"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 6
+    },
+    {
+      "name": [
+        "Менялы в порту · лорд",
+        "Port merchants · lord",
+        "Kupci v prístave · pán"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 0
+    },
+    {
+      "name": [
+        "Менялы в порту · дозор",
+        "Port merchants · watch",
+        "Kupci v prístave · stráž"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 1
+    },
+    {
+      "name": [
+        "Менялы в порту · гильдия",
+        "Port merchants · guild",
+        "Kupci v prístave · cech"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 2
+    },
+    {
+      "name": [
+        "Менялы в порту · постоялый двор",
+        "Port merchants · inn",
+        "Kupci v prístave · hostinec"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 3
+    },
+    {
+      "name": [
+        "Менялы в порту · землячество",
+        "Port merchants · clan",
+        "Kupci v prístave · rod"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 4
+    },
+    {
+      "name": [
+        "Менялы в порту · посольство",
+        "Port merchants · envoy",
+        "Kupci v prístave · vyslanec"
+      ],
+      "type": 10,
+      "item": 7,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 5
+    },
+    {
+      "name": [
+        "Полевой сбор · приют",
+        "Field harvest · shelter",
+        "Zber · útulok"
+      ],
+      "type": 11,
+      "item": 0,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 4
+    },
+    {
+      "name": [
+        "Полевой сбор · ратуша",
+        "Field harvest · town hall",
+        "Zber · radnica"
+      ],
+      "type": 11,
+      "item": 1,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 5
+    },
+    {
+      "name": [
+        "Полевой сбор · граф",
+        "Field harvest · count",
+        "Zber · gróf"
+      ],
+      "type": 11,
+      "item": 2,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 6
+    },
+    {
+      "name": [
+        "Полевой сбор · аббатство",
+        "Field harvest · abbey",
+        "Zber · opátstvo"
+      ],
+      "type": 11,
+      "item": 3,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 0
+    },
+    {
+      "name": [
+        "Полевой сбор · лорд",
+        "Field harvest · lord",
+        "Zber · pán"
+      ],
+      "type": 11,
+      "item": 4,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 1
+    },
+    {
+      "name": [
+        "Полевой сбор · дозор",
+        "Field harvest · watch",
+        "Zber · stráž"
+      ],
+      "type": 11,
+      "item": 5,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 2
+    },
+    {
+      "name": [
+        "Полевой сбор · гильдия",
+        "Field harvest · guild",
+        "Zber · cech"
+      ],
+      "type": 11,
+      "item": 6,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 3
+    },
+    {
+      "name": [
+        "Полевой сбор · постоялый двор",
+        "Field harvest · inn",
+        "Zber · hostinec"
+      ],
+      "type": 11,
+      "item": 7,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 4
+    },
+    {
+      "name": [
+        "Полевой сбор · землячество",
+        "Field harvest · clan",
+        "Zber · rod"
+      ],
+      "type": 11,
+      "item": 8,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 5
+    },
+    {
+      "name": [
+        "Полевой сбор · посольство",
+        "Field harvest · envoy",
+        "Zber · vyslanec"
+      ],
+      "type": 11,
+      "item": 9,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 6
+    },
+    {
+      "name": [
+        "Урок мастера · приют",
+        "Guild lesson · shelter",
+        "Cech · útulok"
+      ],
+      "type": 12,
+      "item": 2,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 5
+    },
+    {
+      "name": [
+        "Урок мастера · ратуша",
+        "Guild lesson · town hall",
+        "Cech · radnica"
+      ],
+      "type": 12,
+      "item": 3,
+      "amount": 2,
+      "reward": 45,
+      "days": 30,
+      "group": 6
+    },
+    {
+      "name": [
+        "Урок мастера · граф",
+        "Guild lesson · count",
+        "Cech · gróf"
+      ],
+      "type": 12,
+      "item": 4,
+      "amount": 3,
+      "reward": 57,
+      "days": 34,
+      "group": 0
+    },
+    {
+      "name": [
+        "Урок мастера · аббатство",
+        "Guild lesson · abbey",
+        "Cech · opátstvo"
+      ],
+      "type": 12,
+      "item": 5,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 1
+    },
+    {
+      "name": [
+        "Урок мастера · лорд",
+        "Guild lesson · lord",
+        "Cech · pán"
+      ],
+      "type": 12,
+      "item": 6,
+      "amount": 2,
+      "reward": 48,
+      "days": 42,
+      "group": 2
+    },
+    {
+      "name": [
+        "Урок мастера · дозор",
+        "Guild lesson · watch",
+        "Cech · stráž"
+      ],
+      "type": 12,
+      "item": 7,
+      "amount": 3,
+      "reward": 60,
+      "days": 46,
+      "group": 3
+    },
+    {
+      "name": [
+        "Урок мастера · гильдия",
+        "Guild lesson · guild",
+        "Cech · cech"
+      ],
+      "type": 12,
+      "item": 8,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 4
+    },
+    {
+      "name": [
+        "Урок мастера · постоялый двор",
+        "Guild lesson · inn",
+        "Cech · hostinec"
+      ],
+      "type": 12,
+      "item": 9,
+      "amount": 2,
+      "reward": 51,
+      "days": 54,
+      "group": 5
+    },
+    {
+      "name": [
+        "Урок мастера · землячество",
+        "Guild lesson · clan",
+        "Cech · rod"
+      ],
+      "type": 12,
+      "item": 10,
+      "amount": 3,
+      "reward": 63,
+      "days": 58,
+      "group": 6
+    },
+    {
+      "name": [
+        "Урок мастера · посольство",
+        "Guild lesson · envoy",
+        "Cech · vyslanec"
+      ],
+      "type": 12,
+      "item": 11,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 0
+    },
+    {
+      "name": [
+        "Морской улов · приют",
+        "Fishermen · shelter",
+        "Rybári · útulok"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 33,
+      "days": 26,
+      "group": 6
+    },
+    {
+      "name": [
+        "Морской улов · ратуша",
+        "Fishermen · town hall",
+        "Rybári · radnica"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 34,
+      "days": 30,
+      "group": 0
+    },
+    {
+      "name": [
+        "Морской улов · граф",
+        "Fishermen · count",
+        "Rybári · gróf"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 35,
+      "days": 34,
+      "group": 1
+    },
+    {
+      "name": [
+        "Морской улов · аббатство",
+        "Fishermen · abbey",
+        "Rybári · opátstvo"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 36,
+      "days": 38,
+      "group": 2
+    },
+    {
+      "name": [
+        "Морской улов · лорд",
+        "Fishermen · lord",
+        "Rybári · pán"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 37,
+      "days": 42,
+      "group": 3
+    },
+    {
+      "name": [
+        "Морской улов · дозор",
+        "Fishermen · watch",
+        "Rybári · stráž"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 38,
+      "days": 46,
+      "group": 4
+    },
+    {
+      "name": [
+        "Морской улов · гильдия",
+        "Fishermen · guild",
+        "Rybári · cech"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 39,
+      "days": 50,
+      "group": 5
+    },
+    {
+      "name": [
+        "Морской улов · постоялый двор",
+        "Fishermen · inn",
+        "Rybári · hostinec"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 40,
+      "days": 54,
+      "group": 6
+    },
+    {
+      "name": [
+        "Морской улов · землячество",
+        "Fishermen · clan",
+        "Rybári · rod"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 41,
+      "days": 58,
+      "group": 0
+    },
+    {
+      "name": [
+        "Морской улов · посольство",
+        "Fishermen · envoy",
+        "Rybári · vyslanec"
+      ],
+      "type": 13,
+      "item": 8,
+      "amount": 1,
+      "reward": 42,
+      "days": 62,
+      "group": 1
+    },
+    {
+      "name": [
+        "Клад за стеной · приют",
+        "Beyond the wall · shelter",
+        "Za hradbou · útulok"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 41,
+      "days": 26,
+      "group": 0
+    },
+    {
+      "name": [
+        "Клад за стеной · ратуша",
+        "Beyond the wall · town hall",
+        "Za hradbou · radnica"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 42,
+      "days": 30,
+      "group": 1
+    },
+    {
+      "name": [
+        "Клад за стеной · граф",
+        "Beyond the wall · count",
+        "Za hradbou · gróf"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 43,
+      "days": 34,
+      "group": 2
+    },
+    {
+      "name": [
+        "Клад за стеной · аббатство",
+        "Beyond the wall · abbey",
+        "Za hradbou · opátstvo"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 44,
+      "days": 38,
+      "group": 3
+    },
+    {
+      "name": [
+        "Клад за стеной · лорд",
+        "Beyond the wall · lord",
+        "Za hradbou · pán"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 45,
+      "days": 42,
+      "group": 4
+    },
+    {
+      "name": [
+        "Клад за стеной · дозор",
+        "Beyond the wall · watch",
+        "Za hradbou · stráž"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 46,
+      "days": 46,
+      "group": 5
+    },
+    {
+      "name": [
+        "Клад за стеной · гильдия",
+        "Beyond the wall · guild",
+        "Za hradbou · cech"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 1,
+      "reward": 47,
+      "days": 50,
+      "group": 6
+    },
+    {
+      "name": [
+        "Клад за стеной · постоялый двор",
+        "Beyond the wall · inn",
+        "Za hradbou · hostinec"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 2,
+      "reward": 59,
+      "days": 54,
+      "group": 0
+    },
+    {
+      "name": [
+        "Клад за стеной · землячество",
+        "Beyond the wall · clan",
+        "Za hradbou · rod"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 2,
+      "reward": 60,
+      "days": 58,
+      "group": 1
+    },
+    {
+      "name": [
+        "Клад за стеной · посольство",
+        "Beyond the wall · envoy",
+        "Za hradbou · vyslanec"
+      ],
+      "type": 14,
+      "item": 9,
+      "amount": 2,
+      "reward": 61,
+      "days": 62,
+      "group": 2
+    }
+  ]
+}

@@ -82,7 +82,7 @@ void valley21(const Campaign& g, const World& w, ashen::Travel& trip, double t, 
             }
             triangle(grid[j], grid[j + 1], grid[j + 10], tint(c, shade));
             triangle(grid[j], grid[j + 10], grid[j + 9], tint(c, shade * .972));
-            if (wet && detail) {
+            if (wet && detail && distance(pos, {x, z}) < 24) {
                 for (int l = 0; l < 5; l++) {
                     double sx = x + .61 * l + .3 * sin(t + z + l) + .4, sz = z + .62 * l + .55;
                     double h = m.height({sx, sz});
@@ -95,12 +95,13 @@ void valley21(const Campaign& g, const World& w, ashen::Travel& trip, double t, 
             double x = p.x, z = p.z;
             if (!inView(p, 4))
                 continue;
-            double h = m.height(p), d = distance(pos, p), s = o.size;
+            double d = distance(pos, p), s = o.size;
             if ((d < 1.6 && o.kind != Grotto) || d > limit)
                 continue;
+            if (o.kind == Wheat && (d > 31 || !detail || snow)) continue;
+            double h = m.height(p);
             if (o.kind == Wheat) {
-                if (d > 31 || !detail || snow)
-                    continue;
+
                 for (int i = -2; i < 3; i++)
                     block(x + i * .23, h, z + sin(i) * .27, .14, .56, .14, 0xe3bd5c, .48,
                           .12 * sin(t * 2 + x + i * .31));
@@ -123,7 +124,7 @@ void valley21(const Campaign& g, const World& w, ashen::Travel& trip, double t, 
                 C leaf = snow ? 0xd4e7e4 : o.kind == Fir ? 0x306247 : 0x86a346;
                 if (d < 32)
                     shadow(p, h, .47, 2.8 * s);
-                if (d > 38 || !detail)
+                if (d > 32 || !detail)
                     block(x, h - .2, z, 1.8 * s, 3.8 * s, 1.8 * s, leaf, .1);
                 else if (o.kind == Fir)
                     pine19(x, h, z, 1.65 * s, t, leaf);
@@ -212,6 +213,18 @@ void valley21(const Campaign& g, const World& w, ashen::Travel& trip, double t, 
         for (int i = 0; i < 5; i++)
             block(x + .19 * sin(i * 7.), h, z + .17 * cos(i * 3.), .3, .54 + .23 * sin(5 * t + i),
                   .29, i % 2 ? 0xffbe53 : 0xe65722, .06);
+    }
+    int escorts = 0;
+    for (int j = 0; j < 24; ++j) if (g.book.bonds[j].party) {
+        double lateral = (escorts % 2 ? 1 : -1) * (1.55 + .72*(escorts/2));
+        double gap = .7 + .57*(escorts/2);
+        auto copy = trip.body;
+        copy.x += lateral * cs - gap * sn;
+        copy.z -= lateral * sn + gap * cs;
+        copy.cycle += j*.71;
+        copy.horse = false;
+        avatar(copy, m.height({copy.x,copy.z})+.04, w.states[j%6].color, j%6, 0, t, q.clock,true);
+        ++escorts;
     }
     avatar(trip.body, m.height(pos) + .044, w.states[g.player].color, g.road.gear, g.road.worn, t,
            q.clock);

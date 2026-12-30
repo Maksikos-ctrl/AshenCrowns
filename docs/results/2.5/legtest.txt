@@ -1,0 +1,17 @@
+tale 0 policy 0 ending 0
+tale 0 policy 1 ending 1
+tale 0 policy 2 ending 2
+tale 1 policy 0 ending 0
+tale 1 policy 1 ending 1
+tale 1 policy 2 ending 2
+tale 2 policy 0 ending 0
+tale 2 policy 1 ending 1
+tale 2 policy 2 ending 2
+tale 3 policy 0 ending 0
+tale 3 policy 1 ending 1
+tale 3 policy 2 ending 2
+tale 4 policy 0 ending 0
+tale 4 policy 1 ending 1
+tale 4 policy 2 ending 2
+templates 150
+40 story paths, 15 endings, failure, 24 bonds, migration 23 to 24, 120 ranks, 250 expeditions, 20 guards, 50 monuments, 102 riddles OK

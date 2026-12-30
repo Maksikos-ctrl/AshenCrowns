@@ -1,0 +1,83 @@
+Test project /tmp/b25
+      Start  1: economy
+      Start  2: interface
+      Start  3: campaign
+ 1/39 Test  #1: economy ..........................   Passed    0.03 sec
+      Start  4: towns
+ 2/39 Test  #3: campaign .........................   Passed    0.08 sec
+      Start  5: realms
+ 3/39 Test  #4: towns ............................   Passed    0.08 sec
+      Start  6: march
+ 4/39 Test  #6: march ............................   Passed    0.07 sec
+      Start  7: dynasty
+ 5/39 Test  #5: realms ...........................   Passed    0.27 sec
+      Start  8: borough
+ 6/39 Test  #8: borough ..........................   Passed    0.08 sec
+      Start  9: warfare
+ 7/39 Test  #9: warfare ..........................   Passed    0.27 sec
+      Start 10: sound
+ 8/39 Test #10: sound ............................   Passed    0.43 sec
+      Start 11: living
+ 9/39 Test #11: living ...........................   Passed    0.13 sec
+      Start 12: blood
+10/39 Test #12: blood ............................   Passed    0.15 sec
+      Start 13: command
+11/39 Test  #7: dynasty ..........................   Passed    1.99 sec
+      Start 14: century
+12/39 Test #13: command ..........................   Passed    0.82 sec
+      Start 15: commerce
+13/39 Test #15: commerce .........................   Passed    0.26 sec
+      Start 16: century_velmar
+14/39 Test #14: century ..........................   Passed    2.40 sec
+      Start 17: century_durn
+15/39 Test #16: century_velmar ...................   Passed    2.58 sec
+      Start 18: sea
+16/39 Test #18: sea ..............................   Passed    0.25 sec
+      Start 19: faith
+17/39 Test #19: faith ............................   Passed    0.15 sec
+      Start 20: century_rider
+18/39 Test #17: century_durn .....................   Passed    2.75 sec
+      Start 21: hero
+19/39 Test #21: hero .............................   Passed    0.45 sec
+      Start 22: discovery_long
+20/39 Test #20: century_rider ....................   Passed    2.70 sec
+      Start 23: discovery
+21/39 Test #23: discovery ........................   Passed    0.25 sec
+      Start 24: long_velmar
+22/39 Test #24: long_velmar ......................   Passed    2.55 sec
+      Start 25: full_velmar
+23/39 Test #22: discovery_long ...................   Passed    9.18 sec
+      Start 26: long_durn
+24/39 Test #25: full_velmar ......................   Passed    8.62 sec
+      Start 27: full_durn
+25/39 Test  #2: interface ........................   Passed   20.78 sec
+      Start 28: reborn
+26/39 Test #28: reborn ...........................   Passed    0.27 sec
+      Start 29: crown
+27/39 Test #29: crown ............................   Passed    0.97 sec
+      Start 30: five_centuries
+28/39 Test #26: long_durn ........................   Passed   10.51 sec
+      Start 31: world_stream
+29/39 Test #31: world_stream .....................   Passed    2.24 sec
+      Start 32: steel
+30/39 Test #32: steel ............................   Passed    0.52 sec
+      Start 33: terminal_campaign
+31/39 Test #27: full_durn ........................   Passed   11.50 sec
+      Start 34: turnover_arden
+32/39 Test #33: terminal_campaign ................   Passed    2.67 sec
+      Start 35: turnover_durn
+33/39 Test #35: turnover_durn ....................   Passed    1.37 sec
+      Start 36: institutions
+34/39 Test #36: institutions .....................   Passed    0.29 sec
+      Start 37: passage
+35/39 Test #37: passage ..........................   Passed    0.34 sec
+      Start 38: maritime
+36/39 Test #38: maritime .........................   Passed    0.84 sec
+      Start 39: legends
+37/39 Test #39: legends ..........................   Passed    2.40 sec
+38/39 Test #30: five_centuries ...................   Passed   24.02 sec
+39/39 Test #34: turnover_arden ...................   Passed   17.56 sec
+
+100% tests passed out of 39
+
+Total Test time (real) =  48.74 sec

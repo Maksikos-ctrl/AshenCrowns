@@ -6,6 +6,13 @@
 #include <sstream>
 using namespace std;
 using J = nlohmann::json;
+namespace lore {
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Entry,day,year,line)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Bond,trust,talk,sworn,party,romance)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Venture,id,town,due,base)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Maze,seed,room,hp,foe,pos,origin,keep,tiles)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Book,tale,act,score,mask,gate,ending,active,expeditions,completed,relic,legacy,lastWork,claimed,serial,patron,outcomes,social,favor,ranks,bag,made,found,bonds,history,order,maze,pages)
+}
 namespace blue {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Haven,owner,pop,loyal,goods,stock,wares,works,seen,dug)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Mariner,name,job,health,spirit,xp)
@@ -56,7 +63,7 @@ static uint32_t fingerprint(const J& payload) {
 static bool intact(J& doc) {
     if (!doc.is_object() || !doc.contains("seal") ||
         (doc.value("version", 0) != 19 && doc.value("version", 0) != 20 &&
-         doc.value("version", 0) != 21 && doc.value("version", 0) != 22 && doc.value("version", 0) != 23))
+         doc.value("version", 0) != 21 && doc.value("version", 0) != 22 && doc.value("version", 0) != 23 && doc.value("version", 0) != 24))
         return false;
     auto seal = doc.at("seal");
     doc.erase("seal");
@@ -183,7 +190,8 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 23},
+    J data = {{"version", 24},
+              {"legends",g.book},
               {"passage",g.passage},
               {"council", g.council},
               {"steel", g.steel},
@@ -227,7 +235,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
              old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
              old["version"] == 17 || old["version"] == 18 || old["version"] == 19 ||
-             old["version"] == 20 || old["version"] == 21 || old["version"] == 22)) {
+             old["version"] == 20 || old["version"] == 21 || old["version"] == 22 || old["version"] == 23)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -262,7 +270,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
           data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19 ||
-          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22 || data.at("version") == 23);
+          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22 || data.at("version") == 23 || data.at("version") == 24);
     if (data.contains("seal") || data.at("version") >= 19)
         check(intact(data));
     unsigned key = data.at("campaign").at("key");
@@ -621,6 +629,16 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         check(temp.passage.valid());
         temp.passage.stream();
     } else temp.passage.init(key);
+    if (data.at("version") >= 24) {
+        auto& book = data.at("legends");
+        check(book.at("pages").size() <= 512 && book.at("bonds").size()==24 &&
+              book.at("outcomes").size()==5 && book.at("social").size()==7 &&
+              book.at("favor").size()==6 && book.at("ranks").size()==12 &&
+              book.at("made").size()==12 && book.at("found").size()==50 &&
+              book.at("history").size()==4 && book.at("bag").size()==12);
+        book.get_to(temp.book);
+        check(temp.book.valid());
+    }
     w = std::move(world);
     g = std::move(temp);
     v = view;

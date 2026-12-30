@@ -208,3 +208,13 @@
 Стрелки степи|Steppe archers|Stepní lukostrelci
 Секирники|Axemen|Sekerníci
 Не удалось записать игру|Save failed|Uloženie zlyhalo
+
+Клинок|Blade|Čepeľ
+Тяжёлое оружие|Heavy weapons|Ťažké zbrane
+Стрельба|Marksmanship|Streľba
+Верховая езда|Riding|Jazda na koni
+Атлетика|Athletics|Atletika
+Командование|Command|Velenie
+Красноречие|Eloquence|Výrečnosť
+Лечение|Healing|Liečenie
+Ремесло|Craft|Remeslo

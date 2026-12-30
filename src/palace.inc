@@ -94,9 +94,9 @@ void home() {
         }
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
     text(156, 221,
-         tr("ЭЙРАВЕЛЬ     /     2.4     •     ВОЗВЫШЕНИЕ НАЦИЙ",
-            "EIRAVEL    /    2.4    •    BEYOND THE HORIZON",
-            "EIRAVEL    /    2.4    •    VZOSTUP NÁRODOV"),
+         tr("ЭЙРАВЕЛЬ     /     2.5     •     ЛЕГЕНДЫ И ХРОНИКИ",
+            "EIRAVEL    /    2.5    •    LEGENDS & CHRONICLES",
+            "EIRAVEL    /    2.5    •    LEGENDY A KRONIKY"),
          16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   5 000", [this] { exercise(false); }, true, 19);

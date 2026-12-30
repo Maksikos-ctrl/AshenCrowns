@@ -2,8 +2,8 @@
 set -eu
 target="${1:-$PWD}"
 if [[ ! -f "$target/src/discovery.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 2.3.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 2.3. Укажите его папку первым аргументом."
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 2.4.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 2.4. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -15,108 +15,149 @@ fi
 files=(
     CMakeLists.txt
     README.md
-    assets/sound/spray.wav
-    assets/sound/tides.wav
+    assets/sound/leaf.wav
+    assets/sound/quill.wav
+    assets/sound/vault.wav
+    data/legends.json
+    data/reborn.txt
+    data/replies.json
     docs/BENCHMARK.ru.md
     docs/ENGINE.ru.md
     docs/GAMEPLAY.ru.md
     docs/RELEASE.ru.md
-    docs/results/2.4/alltests.txt
-    docs/results/2.4/drills.txt
-    docs/results/2.4/dummy.txt
-    docs/results/2.4/film.txt
-    docs/results/2.4/gl.txt
-    docs/results/2.4/landtest.txt
-    docs/results/2.4/ports-before.txt
-    docs/results/2.4/ports.txt
-    docs/results/2.4/ride-gl.txt
-    docs/results/2.4/ride-sdl.txt
-    docs/results/2.4/seatest.txt
-    docs/results/2.4/sim123_6_rider_300.txt
-    docs/results/2.4/sim123_6_rider_500.txt
-    docs/results/2.4/sim131_10_rider_300.txt
-    docs/results/2.4/sim131_10_rider_500.txt
-    docs/results/2.4/sim158_6.txt
-    docs/results/2.4/sim158_6_rider_300.txt
-    docs/results/2.4/sim15_10_rider_500.txt
-    docs/results/2.4/sim2026_10.txt
-    docs/results/2.4/sim2026_10_rider_300.txt
-    docs/results/2.4/sim29_6_rider_500.txt
-    docs/results/2.4/sim421_0_rider.txt
-    docs/results/2.4/sim421_0_rider_300.txt
-    docs/results/2.4/sim421_0_rider_500.txt
-    docs/results/2.4/sim442_6_rider_500.txt
-    docs/results/2.4/sim847_0.txt
-    docs/results/2.4/sim847_0_rider.txt
-    docs/results/2.4/sim847_0_rider_300.txt
-    docs/results/2.4/sim847_0_rider_500.txt
-    docs/results/2.4/soak.txt
-    docs/results/2.4/water-gl-0.txt
-    docs/results/2.4/water-gl-10.txt
-    docs/results/2.4/water-gl-100.txt
-    docs/results/2.4/water-gl-25.txt
-    docs/results/2.4/water-gl-50.txt
-    docs/results/2.4/water-sdl-0.txt
-    docs/results/2.4/water-sdl-10.txt
-    docs/results/2.4/water-sdl-100.txt
-    docs/results/2.4/water-sdl-25.txt
-    docs/results/2.4/water-sdl-50.txt
+    docs/results/2.5/alltests.txt
+    docs/results/2.5/baseline-ride-gl.txt
+    docs/results/2.5/baseline-ride-sdl.txt
+    docs/results/2.5/baseline-water-gl-0.txt
+    docs/results/2.5/baseline-water-gl-10.txt
+    docs/results/2.5/baseline-water-gl-100.txt
+    docs/results/2.5/baseline-water-gl-25.txt
+    docs/results/2.5/baseline-water-gl-50.txt
+    docs/results/2.5/baseline-water-sdl-0.txt
+    docs/results/2.5/baseline-water-sdl-10.txt
+    docs/results/2.5/baseline-water-sdl-100.txt
+    docs/results/2.5/baseline-water-sdl-25.txt
+    docs/results/2.5/baseline-water-sdl-50.txt
+    docs/results/2.5/catalog.txt
+    docs/results/2.5/drills.txt
+    docs/results/2.5/dummy.txt
+    docs/results/2.5/film.txt
+    docs/results/2.5/gl.txt
+    docs/results/2.5/landtest.txt
+    docs/results/2.5/legtest.txt
+    docs/results/2.5/linkfinal.txt
+    docs/results/2.5/long25.txt
+    docs/results/2.5/movie2.txt
+    docs/results/2.5/repeats.txt
+    docs/results/2.5/ride-gl.txt
+    docs/results/2.5/ride-sdl.txt
+    docs/results/2.5/seatest.txt
+    docs/results/2.5/sim123_6_rider_300.txt
+    docs/results/2.5/sim123_6_rider_500.txt
+    docs/results/2.5/sim131_10_rider_300.txt
+    docs/results/2.5/sim131_10_rider_500.txt
+    docs/results/2.5/sim158_6.txt
+    docs/results/2.5/sim158_6_rider_300.txt
+    docs/results/2.5/sim15_10_rider_500.txt
+    docs/results/2.5/sim2026_10.txt
+    docs/results/2.5/sim2026_10_rider_300.txt
+    docs/results/2.5/sim29_6_rider_500.txt
+    docs/results/2.5/sim421_0_rider.txt
+    docs/results/2.5/sim421_0_rider_300.txt
+    docs/results/2.5/sim421_0_rider_500.txt
+    docs/results/2.5/sim442_6_rider_500.txt
+    docs/results/2.5/sim847_0.txt
+    docs/results/2.5/sim847_0_rider.txt
+    docs/results/2.5/sim847_0_rider_300.txt
+    docs/results/2.5/sim847_0_rider_500.txt
+    docs/results/2.5/soak.txt
+    docs/results/2.5/water-gl-0.txt
+    docs/results/2.5/water-gl-10.txt
+    docs/results/2.5/water-gl-100.txt
+    docs/results/2.5/water-gl-25.txt
+    docs/results/2.5/water-gl-50.txt
+    docs/results/2.5/water-sdl-0.txt
+    docs/results/2.5/water-sdl-10.txt
+    docs/results/2.5/water-sdl-100.txt
+    docs/results/2.5/water-sdl-25.txt
+    docs/results/2.5/water-sdl-50.txt
+    screenshots/alrik25.png
+    screenshots/alrik_sk25.png
+    screenshots/armada.png
     screenshots/assembly.png
+    screenshots/avenue.png
     screenshots/beach.png
+    screenshots/broadside.png
     screenshots/cabin.png
     screenshots/census.png
     screenshots/charter.png
-    screenshots/chest24.png
-    screenshots/crewen.png
+    screenshots/chronicle25.png
+    screenshots/contract_en25.png
+    screenshots/contracts25.png
+    screenshots/cradle25.png
     screenshots/deck.png
+    screenshots/desk25.png
     screenshots/diet_sk.png
-    screenshots/grapple24.png
+    screenshots/engine.png
+    screenshots/evening.png
+    screenshots/front.png
+    screenshots/global.png
+    screenshots/guardian25.png
     screenshots/hall3.png
     screenshots/indicators.png
     screenshots/laws_en.png
-    screenshots/line24.png
+    screenshots/lists.png
     screenshots/map.png
+    screenshots/mass.png
+    screenshots/maze25.png
     screenshots/menu.png
-    screenshots/ocean1.png
-    screenshots/ocean2.png
-    screenshots/ocean3.png
-    screenshots/ocean4.png
-    screenshots/ocean5.png
+    screenshots/plan.png
+    screenshots/ranks.png
+    screenshots/relics25.png
+    screenshots/ride21.png
     screenshots/riders22.png
+    screenshots/sail25.png
     screenshots/schools.png
+    screenshots/settings.png
     screenshots/ships100.png
+    screenshots/siege.png
     screenshots/siege22.png
-    screenshots/squall24.png
+    screenshots/stories25.png
+    screenshots/tent.png
+    screenshots/trade25.png
     screenshots/treaty.png
+    screenshots/valley.png
     screenshots/wind.png
-    screenshots/yardsk.png
-    src/ashen.hpp
+    screenshots/workshop.png
+    src/adventure.cpp
     src/bluewater.inc
     src/campaign.cpp
     src/campaign.hpp
     src/crown.inc
+    src/cutscene.inc
     src/diet.inc
-    src/economy.cpp
-    src/faith.cpp
     src/field.hpp
     src/horizon.cpp
-    src/horizon.hpp
+    src/journal.inc
+    src/legends.cpp
+    src/legends.hpp
     src/main.cpp
     src/music.hpp
+    src/ocean_gl.hpp
     src/palace.inc
     src/save.cpp
-    src/seascape.inc
     src/sound.inc
-    src/stream.cpp
+    src/valley.inc
     src/voyage.inc
-    tests/century.cpp
-    tests/maritime.cpp
-    tests/nations.cpp
-    tests/parliament22.json
+    src/weather.inc
+    tests/legends.cpp
     tests/passage.cpp
-    tools/port_check.cpp
+    tests/ruin_path.hpp
+    tests/tides23.json
+    tools/check_catalog.py
+    tools/chronicle_soak.cpp
+    tools/compare_frames.py
     tools/trailer.cpp
-    tools/water_check.cpp
     update.command
 )
 for tool in cmake ctest; do

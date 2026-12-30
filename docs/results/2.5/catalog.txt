@@ -1,0 +1,4 @@
+543 localized triples. All names unique per catalogue and locale.
+quill 40.0 s
+vault 32.0 s
+leaf 1.9 s

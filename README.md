@@ -2,11 +2,27 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.4_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.5_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 
-## 2.4 · Beyond the Horizon · Playable preview
+## 2.5 · Legends & Chronicles · Playable preview
+
+![The heir at the window](screenshots/cradle25.png)
+
+Press **F8** on the map. Encourage Alrik and recruit him. Hunt in Trades and give him venison. Choose a story, explore a ruin, take a contract and return for the final hearing. The third story requires a sale or a day at sea. Export your chronicle as HTML next to the campaign saves.
+
+| The party | The guardian |
+|---|---|
+| ![Alrik](screenshots/alrik25.png) | ![A tactical puzzle](screenshots/guardian25.png) |
+
+Five short stories each have three decisions and three endings. There are 15 families of contracts with ten variants each. The 12 professions share ten passive upgrades. Ruins use a turn-based grid. The new stories have Russian, English and Slovak versions. Some older interfaces still use Russian.
+
+Extract the entire Windows x64 archive or run `bash play.command` on macOS and Linux. Use `--opengl` to request Core rendering. Back up your Campaign folder first. Save format 24 imports versions 5–23. To update a clean 2.4 project, run `bash update.command /absolute/path/to/2.4` from the extracted 2.5 directory. The updater backs up and replaces changed files. Local edits are not merged. Tested on Linux. Windows x64 is cross-compiled. Both Windows and Apple Silicon require native testing.
+
+[Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Reproduction steps](docs/RELEASE.ru.md) · [Engine notes](docs/ENGINE.ru.md)
+
+## 2.4 · Beyond the Horizon · History
 
 ![A sloop at its home port](screenshots/wind.png)
 
@@ -18,7 +34,6 @@ Press **F7** on the strategic map or at a coastal town during overland travel. S
 
 The nautical chart contains 240 new sectors in addition to the 240 territories in the older systems. The two coasts are island chains. Six new societies run their own ports and fleets with simplified rules. The player can sail 12 classes, commission escorts and board an enemy vessel for a short duel. The first five historical naval classes and the original sea combat mode still have their own fleet. Sea travel, land travel and the campaign share state across scene changes.
 
-Extract the whole Windows package or run `bash play.command` on macOS and Linux. Add `--opengl` to request Core rendering. Back up your Campaign folder first. Save format 23 imports versions 5–22. To update a clean 2.3 tree, run `bash update.command /absolute/path/to/2.3` from the 2.4 folder. The updater replaces changed files after backup. Linux was tested. Windows x64 was cross-compiled. Windows and macOS still need native checks.
 
 [Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Reproduction steps](docs/RELEASE.ru.md) · [Engine notes](docs/ENGINE.ru.md)
 

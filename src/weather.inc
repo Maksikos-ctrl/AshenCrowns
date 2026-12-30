@@ -30,6 +30,9 @@ void atmosphere(const Climate& sky, double time, double hour) {
         blue[j] = int(j * (.54 + .46 * sunlight - .13 * dusk) + 13 * (1 - sunlight));
     }
     auto shade = [&](C c) { return red[(c >> 16) & 255] + green[(c >> 8) & 255] + blue[c & 255]; };
+    // Range and density are constant for an entire frame.
+    float falloff = density / 52.f;
+    float offset = (18.f - float(dist)) * falloff;
     for (int y = 0; y < height; y++) {
         int sea = int(6 * sin(time * .45 + .052 * y));
         C skyColor = blend(fog, 0xffffff, min(104, 24 + y / 2));
@@ -44,8 +47,8 @@ void atmosphere(const Climate& sky, double time, double hour) {
                 pixels[i] = skyColor;
                 continue;
             }
-            float d = 1.f / depth[i];
-            int amount = clamp(int((d - dist + 18) * density / 52) + (sky.mist ? sea : 0), 0, 219);
+            float d = falloff / depth[i];
+            int amount = clamp(int(d + offset) + (sky.mist ? sea : 0), 0, 219);
             C scene = pixels[i];
             if (base)
                 scene = blend(scene, 0x1e3048, base);

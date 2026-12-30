@@ -330,7 +330,19 @@ void Passage::exchange(Campaign& g, World& w) {
             b.reload = 14 + (storm() ? 5 : 0);
             b.flash = 4;
             int damage = spec.guns + int(wave(ticks + salt + i) % 6) +
-                         (i == 0 ? hands(3) + g.road.skill[quest::Command] / 4 : 0);
+                         (i == 0 ? hands(3) + g.book.bonus(8) + g.road.skill[quest::Command] / 4 : 0);
+            // An adjacent escort takes part of a broadside intended for its flagship.
+            // Transfer damage instead of giving the player free extra hit points.
+            if (b.target==0 && battle.size()>=50 && signals!=1) {
+                for (auto& escort:battle) {
+                    if (escort.side || &escort==&e || escort.hp<=0 ||
+                        hypot(escort.x-e.x,escort.z-e.z)>17.) continue;
+                    int taken=min(escort.hp,damage/3);
+                    escort.hp-=taken;
+                    damage-=taken;
+                    break;
+                }
+            }
             e.hp = max(0, e.hp - damage);
             if ((i + ticks) % 3 == 0)
                 e.canvas = max(0, e.canvas - damage);

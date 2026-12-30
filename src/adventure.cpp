@@ -11,12 +11,12 @@ void quest::Story::tell(string s) {
 void quest::Story::learn(int k, int amount) {
     skill.at(k) = min(100, skill[k] + 1);
     xp += amount;
-    while (level < 50 && xp >= 80 + 20 * level) {
+    while (level < 100 && xp >= 80 + 20 * level) {
         xp -= 80 + 20 * level;
         level++;
         health = min(100, health + 15);
     }
-    xp = min(1100, xp);
+    xp = min(2100, xp);
 }
 bool quest::Story::valid() const {
     const auto& p = body;
@@ -26,8 +26,8 @@ bool quest::Story::valid() const {
            place >= -1 && place < 60 && (mode == Map || place >= 0) && room >= -1 && room < 6 &&
            (room < 0 || (mode == TownWalk && !trial && !p.horse)) && bag > 0 && bag < 1024 &&
            gear >= 0 && gear < 6 && (bag & (1 << gear)) && (worn & ~bag) == 0 && !(worn & 63) &&
-           health >= 0 && health <= 100 && abs(double(rep)) <= 100 && xp >= 0 && xp <= 1100 &&
-           level > 0 && level <= 50 && job >= 0 && job <= 15 && origin >= -1 && origin < 60 &&
+           health >= 0 && health <= 100 && abs(double(rep)) <= 100 && xp >= 0 && xp <= 2100 &&
+           level > 0 && level <= 100 && job >= 0 && job <= 15 && origin >= -1 && origin < 60 &&
            target >= -1 && target < 60 && (!job || (origin >= 0 && target >= 0)) && reward >= 0 &&
            reward <= 500 && trial >= 0 && trial <= 2 && round >= 0 && round <= 3 && arrows >= 0 &&
            arrows <= 24 && foeHP >= 0 && foeHP <= 300 && abs(foeX) < 80 && abs(foeZ) < 80 &&
@@ -622,7 +622,7 @@ void Campaign::heroStep(World& w, Input in, double dt) {
     }
     if (lane >= 0) {
         int damage = weapon.damage + 2 * atlas.nation[player].era +
-                     atlas.nation[player].count(0) / 2 + h.skill[weapon.skill] / 3 + h.level +
+                     atlas.nation[player].count(0) / 2 + h.skill[weapon.skill] / 3 + min(50,h.level) + (max(0,h.level-50)/3) + book.bonus(0) +
                      (m.horse ? int(m.pace * (h.gear == 2 ? 4 : 2)) : 0);
         int mount = steel.selected[forge::Horse];
         if (m.horse && mount >= 0 && m.pace > 5 && in.forward > 0)

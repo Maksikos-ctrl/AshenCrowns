@@ -1,0 +1,12 @@
+year=50 pages=156 orders=50 party=2 gold=3372 endings=33222
+year=100 pages=268 orders=88 party=2 gold=0 endings=33222
+year=150 pages=380 orders=125 party=2 gold=0 endings=33222
+year=200 pages=493 orders=171 party=2 gold=0 endings=33222
+year=250 pages=511 orders=214 party=2 gold=2827 endings=33222
+year=300 pages=492 orders=257 party=2 gold=2534 endings=33222
+year=350 pages=510 orders=299 party=2 gold=0 endings=33222
+year=400 pages=499 orders=345 party=2 gold=120 endings=33222
+year=450 pages=487 orders=392 party=2 gold=61 endings=33222
+year=500 pages=509 orders=439 party=2 gold=709 endings=33222
+ticks=182621 loads=10 level=7 orders=439
+rss_kib 55464

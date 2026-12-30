@@ -24,14 +24,18 @@ void tide24(const blue::Passage& p, double t, double orbit, double zoom) {
     // Sample the water surface once per vertex in rows perpendicular to the view.
     auto seaY = [&](double x, double z) { return (wet ? 1.62 : .58) * swell(x, z, seaTime); };
     if (p.scene != Cabin) {
-        V last[89];
+        // Keep the full field of view, with fewer subdivisions in the overhead view.
+        const int halfColumns = fighting ? 23 : 32;
+        const int rows = fighting ? 42 : 62;
+        V last[65];
         double startZ = -dist * .69;
-        for (int row = 0; row < 85; row++) {
-            double cz = startZ + (fighting ? row * 3.1 : row * .73 + .024 * row * row);
+        for (int row = 0; row <= rows; row++) {
+            double r0 = 84. * row / rows;
+            double cz = startZ + (fighting ? r0 * 3.1 : r0 * .73 + .024 * r0 * r0);
             double half = max(10., (dist + cz * forward) * .69);
             V prev{}, corner{};
-            for (int col = 0; col <= 88; col++) {
-                double cx = (col - 44) * half / 44;
+            for (int col = 0; col <= 2 * halfColumns; col++) {
+                double cx = (col - halfColumns) * half / halfColumns;
                 double x = focusX + cx * cs + cz * sn, z = focusZ - cx * sn + cz * cs,
                        y = seaY(x, z);
                 // Ground level is the walking surface in the local scenes.

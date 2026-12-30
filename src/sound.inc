@@ -7,6 +7,7 @@ static constexpr const char* titlesMusic[] = {
     "Стяг рассвета",     "Золотая мера",  "Линия прилива", "Песнь сводов",  "Дорога на юг",
     "За горизонт",       "Под кровлей",   "Клятва пепла",  "Перевал",       "Сталь и честь","Палата печатей","Карта ветров"};
 void soundscape() {
+    if(panel==34){music.scene(tab25==4?Music::Vault:Music::Quill,-1);return;}
     if(panel==33){music.scene(Music::Tides,Music::Spray);return;}
     if(panel==32){music.scene(Music::Council,-1);return;}
     using S = Music;
