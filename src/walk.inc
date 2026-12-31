@@ -20,7 +20,7 @@ void roam(const Campaign& g, const World& w, double time, double hour, double zo
     C sky = tint(0x9dd8fa, .29 + .69 * sunlight);
     if (oceanGL.available)
         box(0, 0, W, H, sky);
-    bool gl = oceanGL.start(r);
+    bool gl = oceanGL.start(r,sky);
     if (!gl) {
         fill(depth.begin(), depth.end(), 0);
         for (int y = 0; y < height; y++)

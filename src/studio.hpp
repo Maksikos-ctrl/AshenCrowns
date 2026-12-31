@@ -53,6 +53,7 @@ struct Session {
     int node = 0, base = 0;
     bool alert = false;
 };
+Session rebuild(const Project&);
 Session compile(const std::vector<string>&);
 std::vector<Pack> scan(const std::filesystem::path&);
 void launch(Campaign&, World&, const Session&);

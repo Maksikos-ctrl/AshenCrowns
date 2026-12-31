@@ -204,7 +204,7 @@ void draw(const Battle& b, int player, int enemy, const World& w, const Campaign
     forward = sqrt(1 - up * up);
     if (oceanGL.available)
         box(0, 0, W, H, 0xafc9db);
-    const bool gpu = oceanGL.start(r);
+    const bool gpu = oceanGL.start(r,0xafc9db);
     if (!gpu) {
         fill(depth.begin(), depth.end(), 0);
         fill(pixels.begin(), pixels.end(), 0xafc9db);

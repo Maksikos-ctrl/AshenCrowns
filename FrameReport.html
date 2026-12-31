@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Атлас кадров · Ashen Crowns</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1821;color:#e3e5da;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1360px,93%);margin:56px auto}h1{font:42px Georgia,serif;color:#f4ce91;margin:7px 0}
+small{color:#8fb4b7;letter-spacing:3px}p,footer{color:#a7bec3;max-width:84ch}section{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:25px 0}
+label,button,select{cursor:pointer;color:#f4ce91;background:#172e3b;border:1px solid #39525a;padding:10px 20px;border-radius:4px;font:inherit}
+label{background:#e8c07e;color:#13242b;font-weight:650}label:hover{background:#f8dfaf}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:10px;text-align:right;border-bottom:1px solid #28414a}
+th{font-size:13px;font-weight:500;color:#a6c2c3}td:first-child,th:first-child{text-align:left}td:first-child{color:#f3d9a7}
+tr:hover td{background:#132e3a}.bad{color:#ffa08c}.good{color:#85d5b3}#msg{color:#d8b980}
+meter{width:96px}canvas{display:block;width:100%;height:auto;background:#102633;margin:26px 0}footer{margin-top:24px}
+</style>
+<main><small>ASHEN CROWNS &nbsp; / &nbsp; ENGINE REFORGED</small><h1>Атлас кадров</h1>
+<p>Откройте results.csv из папки замеров. Чтобы увидеть отдельные задержки, выберите файл с окончанием .frames.csv. Данные обрабатываются в этом окне.</p>
+<section><label>Выбрать CSV<input id="file" type="file" accept=".csv" hidden></label>
+<select id="api" aria-label="Рендерер"><option value="">Оба режима</option><option value="sdl">SDL2</option><option value="gl">OpenGL</option></select>
+<select id="order" aria-label="Сортировка"><option value="diff">Сначала рост p95</option><option value="tail">Самые долгие кадры</option><option value="fps">Сначала низкие FPS</option></select>
+</section>
+<div id="msg" role="status">Ожидается отчёт</div><canvas id="graph" width="1280" height="350" hidden style="display:none"></canvas>
+<div class="scroll"><table id="grid"></table></div>
+<footer>Все задержки указаны в мс. Сводка показывает медианы повторов, максимум для самого долгого кадра и пик рабочей памяти процесса. Красный цвет означает рост p95. Сравнение имеет смысл при одинаковых условиях на одной машине. Время GL охватывает только часть кадра. Пропуски отмечены прочерком.</footer></main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+let data=[];
+function parse(line){
+ const out=[];let s='',q=false;
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(c==='"'){if(q&&line[i+1]==='"'){s+='"';i++}else q=!q}
+  else if(c===','&&!q){out.push(s);s=''}else s+=c
+ }
+ if(q)throw Error('Незакрытые кавычки');
+ out.push(s);return out
+}
+function row(values,heading=false){
+ const r=by('grid').insertRow();
+ for(const x of values){const c=document.createElement(heading?'th':'td');c.textContent=x;r.append(c)}
+ return r
+}
+function med(a){a.sort((x,y)=>x-y);return (a[a.length>>1]+a[(a.length-1)>>1])/2}
+const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—';
+function plot(){
+ const a=data.map(r=>+r.total_ms);
+ if(!a.every(x=>Number.isFinite(x)&&x>=0))throw Error('Некорректное время кадра');
+ const c=by('graph'),g=c.getContext('2d');c.style.display='block';
+ g.clearRect(0,0,c.width,c.height);const peak=Math.max(1,...a);
+ g.font='16px system-ui';g.fillStyle='#dbc290';g.fillText('Кадр, мс   /   пик '+fmt(peak),24,30);
+ for(const [key,col] of [['total_ms','#f4c57c'],['render_ms','#70c6c1'],['present_ms','#ae9be3']]){
+  g.strokeStyle=col;g.lineWidth=2;g.beginPath();data.forEach((v,i)=>g.lineTo(24+i*1228/Math.max(1,a.length-1),300-249*v[key]/peak));g.stroke()
+ }
+ for(const [i,t,col] of [[0,'Кадр','#f4c57c'],[1,'Отрисовка','#70c6c1'],[2,'Вывод','#ae9be3']]){
+  g.fillStyle=col;g.fillText(t,24+150*i,332)
+ }
+ by('msg').textContent=a.length+' кадров. Дольше 50 мс — '+a.filter(x=>x>50).length+', дольше 100 мс — '+a.filter(x=>x>100).length;
+ row(['Самые долгие кадры','Всего','Логика','Отрисовка','Вывод'],true);
+ for(const r of [...data].sort((a,b)=>b.total_ms-a.total_ms).slice(0,12))row([r.frame,...['total_ms','update_ms','render_ms','present_ms'].map(k=>fmt(+r[k]))])
+}
+function show(){
+ by('grid').replaceChildren();by('graph').style.display='none';
+ if(!data.length)return;
+ if('total_ms' in data[0])return plot();
+ const bins=new Map();
+ for(const r of data){
+  if(!['26','27'].includes(r.version)||!['sdl','gl'].includes(r.backend)||!Number.isFinite(+r.p95_ms))throw Error('Нужен файл results.csv или .frames.csv');
+  if(by('api').value&&r.backend!==by('api').value)continue;
+  const name=[r.scene,r.backend,r.width+'×'+r.height,r.frames].join(' · ');
+  if(!bins.has(name))bins.set(name,{name,26:[],27:[]});
+  bins.get(name)[r.version].push(r)
+ }
+ function stat(a,k,f=med){const v=a.map(r=>+r[k]).filter(x=>Number.isFinite(x)&&x>=0);return v.length?f(v):NaN}
+ let report=[];
+ for(const item of bins.values()){
+  const a=item[26],b=item[27],old=stat(a,'p95_ms'),now=stat(b,'p95_ms');
+  report.push({name:item.name,fps:stat(b,'fps'),a,b,old,now,diff:100*(now/old-1),tail:stat(b,'max_ms',v=>Math.max(...v))})
+ }
+ const k=by('order').value;
+ report.sort((a,b)=>k==='fps'?a.fps-b.fps:b[k]-a[k]);
+ by('msg').textContent=report.length+' сравнений. В '+report.filter(r=>r.diff>0).length+' случаях p95 выросло. Колонки без версии относятся к 2.7.';
+ row(['Сцена · режим · вывод · кадры','Повторы','FPS 2.6','FPS 2.7','p50','p95 2.6','p95 2.7','Δ p95','p99','Пик','CPU %','МиБ','GL'],true);
+ for(const v of report){
+  const b=v.b;
+  const x=row([v.name,v.a.length+' / '+b.length,fmt(stat(v.a,'fps')),fmt(v.fps),fmt(stat(b,'p50_ms')),fmt(v.old),fmt(v.now),fmt(v.diff)+(Number.isFinite(v.diff)?'%':''),fmt(stat(b,'p99_ms')),fmt(v.tail),fmt(stat(b,'cpu_percent')),fmt(stat(b,'peak_kib',a=>Math.max(...a))/1024),fmt(stat(b,'gl_draw_median_ms'))]);
+  if(Number.isFinite(v.diff))x.cells[7].className=v.diff>0?'bad':'good'
+ }
+}
+by('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>5000000)throw Error('Файл больше 5 МБ');
+  const lines=(await file.text()).replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  if(lines.length<2||lines.length>10001)throw Error('Недопустимое число строк');
+  const keys=parse(lines.shift());
+  data=lines.map(l=>{const a=parse(l);if(a.length!==keys.length)throw Error('Проверьте число столбцов');return Object.fromEntries(keys.map((k,i)=>[k,a[i]]))});
+  show()
+ }catch(err){data=[];show();by('msg').textContent=err.message}
+};
+by('api').onchange=by('order').onchange=show;
+</script></html>

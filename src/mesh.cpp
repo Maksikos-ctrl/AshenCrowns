@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "mesh.hpp"
 #include <json.hpp>
 #include <bit>
@@ -171,3 +172,52 @@ Mesh::Mesh(const string& path) {
                 check(abs(val) < 1000);
 }
 } // namespace relic
+
+namespace relic {
+Mantle::Mantle(){
+    ifstream f("assets/models/mantle.gltf"),bin("assets/models/mantle.bin",ios::binary);
+    auto doc=J::parse(f);
+    check(doc.at("asset").at("version")=="2.0");
+    auto read=[&](int a,float* dest,int n){
+        auto& ac=doc.at("accessors").at(a);
+        auto& view=doc.at("bufferViews").at(ac.at("bufferView").get<size_t>());
+        check(ac.at("count")==9&&ac.at("componentType")==5126&&view.at("byteLength")==4*n);
+        bin.seekg(view.at("byteOffset").get<unsigned>());
+        check(bool(bin.read(reinterpret_cast<char*>(dest),4*n)));
+        for(int k=0;k<n;k++)check(isfinite(dest[k]));
+    };
+    for(int i=0;i<2;++i){
+        auto& c=clips[i];
+        auto& anim=doc.at("animations").at(i);
+        for(int j=0;j<3;++j){
+            auto& channel=anim.at("channels").at(j);
+            check(channel.at("target").at("node")==j&&channel.at("target").at("path")=="rotation");
+            if(j)check(doc.at("nodes").at(j-1).at("children").at(0)==j);
+            auto& s=anim.at("samplers").at(channel.at("sampler").get<size_t>());
+            read(s.at("input"),c.times,9);
+            float q[36];
+            read(s.at("output"),q,36);
+            for(int k=0;k<9;++k){
+                check(k?c.times[k]>c.times[k-1]:c.times[0]==0);
+                check(q[4*k+1]==0&&q[4*k+2]==0&&q[4*k+3]>.5);
+                c.angle[j][k]=2*atan2(q[4*k],q[4*k+3]);
+            }
+        }
+    }
+}
+array<double,3> Mantle::pose(double time,double speed)const{
+    array<double,3> r{};
+    speed=clamp(speed,0.,1.);
+    for(int i=0;i<2;i++){
+        auto& c=clips[i];
+        double t=fmod(abs(time),c.times[8]);
+        int k=1;
+        while(k<8&&t>c.times[k])k++;
+        double f=(t-c.times[k-1])/(c.times[k]-c.times[k-1]);
+        for(int j=0;j<3;j++)
+            r[j]+=(i?speed:1-speed)*lerp(c.angle[j][k-1],c.angle[j][k],f);
+    }
+    for(int j=1;j<3;j++)r[j]+=r[j-1];
+    return r;
+}
+}

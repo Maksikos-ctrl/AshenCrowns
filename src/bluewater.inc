@@ -134,7 +134,7 @@ void tide24(const blue::Passage& p, double t, double orbit, double zoom) {
         if (mid.z <= 0 || mid.x < -27 || mid.x > width + 27 || mid.y < -26 || mid.y > height + 40)
             return;
         drawn24++;
-        if (fighting && j && mid.z < .0059) {
+        if (fighting && j && mid.z < (detail==0?.011:detail==1?.008:.0063)) {
             double u = mid.z * 790;
             if (oceanGL.drawing) {
                 auto stamp = [&](double x, double y, double w, double h, C c) {

@@ -61,7 +61,7 @@ struct Field {
             bottom = min(height - 1, int(max({a.y, b.y, c.y})));
         if (l > h || top > bottom)
             return;
-        double dx = cy / det, dy = -by / det;
+        double dx = cy / det, dy = -by / det, zu=b.z-a.z,zv=c.z-a.z;
         // Bound each scanline by its edge intersections. Avoid almost-empty
         // bounding boxes when long roads cross the near plane at a diagonal.
         V low = a, mid = b, high = c;
@@ -89,7 +89,7 @@ struct Field {
                    v = ((y - a.y) * bx - (left - a.x) * by) / det;
             for (int x = left; x <= right; x++, u += dx, v += dy)
                 if (u >= 0 && v >= 0 && u + v <= 1) {
-                    float z = a.z + u * (b.z - a.z) + v * (c.z - a.z);
+                    float z = a.z + u*zu + v*zv;
                     int idx = y * width + x;
                     if (depth[idx] < z) {
                         pixels[idx] = color;
@@ -100,6 +100,14 @@ struct Field {
     }
     void block(double x, double y, double z, double w, double h, double d, C col, double taper = 1,
                double lean = 0) {
+        // Enclose a tapered or leaning block in a conservative camera-space bound.
+        if(!blueprint){
+            double ax=x-focusX,az=z-focusZ,ay=y+h*.5+modelY-focusHeight;
+            double farZ=ax*sn+az*cs, along=dist+forward*farZ-up*ay;
+            double rad=.5*(abs(w)+abs(d))*max(1.,abs(taper))+.5*abs(h)+abs(lean);
+            if(along+rad<.15 || abs(ax*cs-az*sn)>.608*along+1.18*rad ||
+                abs(up*farZ+forward*ay)>.406*along+1.09*rad) return;
+        }
         V p[8];
         for (int i = 0; i < 8; i++) {
             double t = i >= 4 ? taper : 1;

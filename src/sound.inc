@@ -7,9 +7,9 @@ static constexpr const char* titlesMusic[] = {
     "Стяг рассвета",     "Золотая мера",  "Линия прилива", "Песнь сводов",  "Дорога на юг",
     "За горизонт",       "Под кровлей",   "Клятва пепла",  "Перевал",       "Сталь и честь","Палата печатей","Карта ветров"};
 void soundscape() {
-    if(page26){music.scene(page26==2&&!game.workshop.project->music.empty()?Music::Custom:Music::Studio,-1);return;}
+    if(page26){music.scene(page26==2&&!game.workshop.project->music.empty()?Music::Custom:editing27?Music::Foundry:Music::Studio,-1);return;}
     if(panel==34){music.scene(tab25==4?Music::Vault:Music::Quill,-1);return;}
-    if(panel==33){music.scene(Music::Tides,Music::Spray);return;}
+    if(panel==33){music.scene(game.passage.scene==blue::Fight?Music::Tidebreak:Music::Harbor,Music::Spray);return;}
     if(panel==32){music.scene(Music::Council,-1);return;}
     using S = Music;
     if (travel) {
@@ -19,11 +19,11 @@ void soundscape() {
                       : wet == 1                                                    ? S::Rain
                       : q.clock >= 20 || q.clock < 6                                ? S::Wind
                                                                                     : S::Birds;
-        music.scene(S::Wilds, ambient);
+        music.scene(wet==1?S::Stone:q.clock>=20||q.clock<6?S::Stars:S::Moss, ambient);
         return;
     }
     if (page20 != Closed) {
-        music.scene(S::Crown, -1);
+        music.scene(page20==Title?S::Dawn:S::Crown, -1);
         return;
     }
     auto& battle = game.b;
@@ -34,7 +34,7 @@ void soundscape() {
     int song = gallery       ? (sky.snow ? S::Frost : S::Hearth)
                : menu        ? (soundMenu && previewSong >= 0 ? previewSong : S::Road)
                : battle.land ? (game.clash.siege                ? S::Breach
-                                : battle.initial[player] >= 500 ? S::Standards
+                                : battle.initial[player] >= 500 ? S::IronBanner
                                                                 : S::Banners)
                : panel == 20 && game.bloodline.wars[realm].rival >= 0 ? S::Banners
                : panel == 18 && chapter >= 0 && game.bloodline.book[chapter].kind == blood::Funeral
@@ -70,7 +70,7 @@ void soundscape() {
         music.scene(panel == 23 ? S::Charts : S::Standards, S::Rigging);
         return;
     }
-    music.scene(panel == 28 || panel == 29 ? S::Reign : song, ambient);
+    music.scene(panel == 28 || panel == 29 ? S::Lamps : song==S::Road&&!menu ? S::Measured:song, ambient);
     if (menu && !gallery)
         return;
     int beat = int(moment / 12);
@@ -129,7 +129,7 @@ void soundscape() {
             auto impact = game.orders.bands[game.enemy][lastHit % 3];
             double dx = impact.x - field.cam.x, dz = impact.z - field.cam.z;
             float pan = clamp((dx * cos(field.cam.yaw) - dz * sin(field.cam.yaw)) / 27., -.95, .95);
-            music.play(S::Iron + lastHit % 3, .95 / (1 + hypot(dx, dz) * .021), pan);
+            music.variation(S::Blades27, .95 / (1 + hypot(dx, dz) * .021), pan);
             music.play(S::Step, .55f);
         }
     }

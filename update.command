@@ -2,8 +2,8 @@
 set -eu
 target="${1:-$PWD}"
 if [[ ! -f "$target/src/discovery.hpp" || ! -f "$target/src/atlas.inc" || ! -f "$target/src/music.hpp" ||
-      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 2.5.' "$target/CMakeLists.txt"; then
-    echo "Не найден проект Ashen Crowns 2.5. Укажите его папку первым аргументом."
+      ! -f "$target/CMakeLists.txt" ]] || ! grep -Fq 'project(AshenCrowns VERSION 2.6.' "$target/CMakeLists.txt"; then
+    echo "Не найден проект Ashen Crowns 2.6. Укажите его папку первым аргументом."
     exit 1
 fi
 target=$(cd "$target" && pwd -P)
@@ -14,162 +14,152 @@ if [[ "$target" == "$(pwd -P)" ]]; then
 fi
 files=(
     CMakeLists.txt
+    FrameReport.html
+    Profile-QHD.cmd
+    Profile-QHD.ps1
     README.md
-    Studio.html
-    assets/sound/studio.wav
+    assets/models/mantle.bin
+    assets/models/mantle.gltf
+    assets/sound/reforge00.wav
+    assets/sound/reforge01.wav
+    assets/sound/reforge02.wav
+    assets/sound/reforge03.wav
+    assets/sound/reforge04.wav
+    assets/sound/reforge05.wav
+    assets/sound/reforge06.wav
+    assets/sound/reforge07.wav
+    assets/sound/reforge08.wav
+    assets/sound/reforge09.wav
+    assets/sound/reforge10.wav
+    assets/sound/reforge11.wav
+    assets/sound/reforge12.wav
+    assets/sound/reforge13.wav
+    assets/sound/reforge14.wav
+    assets/sound/reforge15.wav
+    assets/sound/reforge16.wav
+    assets/sound/reforge17.wav
+    assets/sound/reforge18.wav
+    assets/sound/reforge19.wav
+    assets/sound/reforge20.wav
+    assets/sound/reforge21.wav
+    assets/sound/reforge22.wav
+    assets/sound/reforge23.wav
+    assets/sound/reforge24.wav
+    assets/sound/reforge25.wav
+    assets/sound/reforge26.wav
+    assets/sound/reforge27.wav
+    assets/sound/reforge28.wav
+    assets/sound/reforge29.wav
+    assets/sound/reforge30.wav
+    assets/sound/reforge31.wav
+    assets/sound/reforge32.wav
+    assets/sound/reforge33.wav
+    assets/sound/reforge34.wav
+    assets/sound/reforge35.wav
+    assets/sound/reforge36.wav
+    assets/sound/reforge37.wav
+    assets/sound/reforge38.wav
+    assets/sound/reforge39.wav
+    assets/sound/reforge40.wav
+    assets/sound/reforge41.wav
+    assets/sound/reforge42.wav
+    assets/sound/reforge43.wav
+    assets/sound/reforge44.wav
+    assets/sound/reforge45.wav
+    assets/sound/reforge46.wav
+    assets/sound/reforge47.wav
+    assets/sound/reforge48.wav
+    assets/sound/reforge49.wav
+    assets/sound/reforge50.wav
+    assets/sound/reforge51.wav
+    assets/sound/reforge52.wav
+    assets/sound/reforge53.wav
+    assets/sound/reforge54.wav
+    assets/sound/reforge55.wav
+    assets/sound/reforge56.wav
+    assets/sound/reforge57.wav
+    assets/sound/reforge58.wav
+    assets/sound/reforge59.wav
+    data/reborn.txt
     docs/BENCHMARK.ru.md
     docs/ENGINE.ru.md
     docs/GAMEPLAY.ru.md
     docs/Modding-SDK.ru.md
     docs/RELEASE.ru.md
-    docs/results/2.6/again.txt
-    docs/results/2.6/alltests.txt
-    docs/results/2.6/baseline-ride-gl.txt
-    docs/results/2.6/baseline-ride-sdl.txt
-    docs/results/2.6/baseline-water-gl-0.txt
-    docs/results/2.6/baseline-water-gl-10.txt
-    docs/results/2.6/baseline-water-gl-100.txt
-    docs/results/2.6/baseline-water-gl-25.txt
-    docs/results/2.6/baseline-water-gl-50.txt
-    docs/results/2.6/baseline-water-sdl-0.txt
-    docs/results/2.6/baseline-water-sdl-10.txt
-    docs/results/2.6/baseline-water-sdl-100.txt
-    docs/results/2.6/baseline-water-sdl-25.txt
-    docs/results/2.6/baseline-water-sdl-50.txt
-    docs/results/2.6/browserlog.txt
-    docs/results/2.6/gl.txt
-    docs/results/2.6/medialog.txt
-    docs/results/2.6/paired.txt
-    docs/results/2.6/recheck.txt
-    docs/results/2.6/repeatlog.txt
-    docs/results/2.6/ride-gl.txt
-    docs/results/2.6/ride-sdl.txt
-    docs/results/2.6/sdklog.txt
-    docs/results/2.6/sim123_6_rider_300.txt
-    docs/results/2.6/sim123_6_rider_500.txt
-    docs/results/2.6/sim131_10_rider_300.txt
-    docs/results/2.6/sim131_10_rider_500.txt
-    docs/results/2.6/sim158_6.txt
-    docs/results/2.6/sim158_6_rider_300.txt
-    docs/results/2.6/sim15_10_rider_500.txt
-    docs/results/2.6/sim2026_10.txt
-    docs/results/2.6/sim2026_10_rider_300.txt
-    docs/results/2.6/sim29_6_rider_500.txt
-    docs/results/2.6/sim421_0_rider.txt
-    docs/results/2.6/sim421_0_rider_300.txt
-    docs/results/2.6/sim421_0_rider_500.txt
-    docs/results/2.6/sim442_6_rider_500.txt
-    docs/results/2.6/sim847_0.txt
-    docs/results/2.6/sim847_0_rider.txt
-    docs/results/2.6/sim847_0_rider_300.txt
-    docs/results/2.6/sim847_0_rider_500.txt
-    docs/results/2.6/soak.txt
-    docs/results/2.6/tlog.txt
-    docs/results/2.6/water-gl-0.txt
-    docs/results/2.6/water-gl-10.txt
-    docs/results/2.6/water-gl-100.txt
-    docs/results/2.6/water-gl-25.txt
-    docs/results/2.6/water-gl-50.txt
-    docs/results/2.6/water-sdl-0.txt
-    docs/results/2.6/water-sdl-10.txt
-    docs/results/2.6/water-sdl-100.txt
-    docs/results/2.6/water-sdl-25.txt
-    docs/results/2.6/water-sdl-50.txt
-    mods/fleet.json
-    mods/valley.json
-    screenshots/banner26.png
-    screenshots/choice26.png
-    screenshots/ending26.png
-    screenshots/family26.png
-    screenshots/graph26.png
-    screenshots/law26.png
-    screenshots/loader26.png
-    screenshots/naval26.png
-    screenshots/realm26.png
-    screenshots/studio26.png
-    screenshots/title26.png
-    screenshots/town26.png
-    src/campaign.cpp
-    src/campaign.hpp
-    src/commerce.cpp
+    docs/results/2.7/alltests.txt
+    docs/results/2.7/army.csv
+    docs/results/2.7/army.csv.frames.csv
+    docs/results/2.7/extra.txt
+    docs/results/2.7/finalui.txt
+    docs/results/2.7/front.csv
+    docs/results/2.7/gl.txt
+    docs/results/2.7/memory.txt
+    docs/results/2.7/results-summary.csv
+    docs/results/2.7/results.csv
+    docs/results/2.7/ships.csv
+    docs/results/2.7/ships.csv.frames.csv
+    docs/results/2.7/soak100.txt
+    docs/results/2.7/soak300.txt
+    docs/results/2.7/soak500.txt
+    docs/results/2.7/soakmod.txt
+    docs/results/2.7/window.csv
+    docs/results/2.7/window.csv.frames.csv
+    screenshots/army27.png
+    screenshots/atelier27.png
+    screenshots/city27.png
+    screenshots/naval27.png
+    screenshots/realm27.png
+    screenshots/ride27.png
+    screenshots/title27.png
+    screenshots/walk27.png
+    src/ashen.hpp
+    src/avatar.inc
+    src/battlefield.inc
+    src/bluewater.inc
     src/crown.inc
     src/diet.inc
+    src/district.inc
+    src/field.hpp
+    src/frame_lab.inc
+    src/hero_ui.inc
+    src/jobs.hpp
+    src/living.cpp
     src/main.cpp
+    src/mesh.cpp
+    src/mesh.hpp
     src/music.hpp
     src/ocean_gl.hpp
     src/palace.inc
-    src/save.cpp
+    src/reborn_ui.inc
+    src/reforge.inc
+    src/seascape.inc
     src/sound.inc
+    src/steel.cpp
+    src/stream.cpp
     src/studio.cpp
     src/studio.hpp
+    src/trek.inc
     src/valley.inc
     src/voyage.inc
+    src/walk.inc
     src/workshop.inc
-    tests/century.cpp
-    tests/legend24.json
-    tests/studio.cpp
-    tools/compare_frames.py
-    tools/editor_check.py
-    tools/modcheck.cpp
+    tests/assets27.py
+    tests/creation25.json
+    tests/engine.cpp
+    tools/compare.py
+    tools/compare.sh
+    tools/frame_lab.cpp
+    tools/inspect_lab.py
+    tools/lines.cpp
+    tools/mantle.py
+    tools/profile26.cpp
     tools/trailer.cpp
     update.command
-    vendor/LICENSE-Lua.txt
-    vendor/lua/README.md
-    vendor/lua/core.c
-    vendor/lua/lapi.c
-    vendor/lua/lapi.h
-    vendor/lua/lauxlib.c
-    vendor/lua/lauxlib.h
-    vendor/lua/lcode.c
-    vendor/lua/lcode.h
-    vendor/lua/lctype.c
-    vendor/lua/lctype.h
-    vendor/lua/ldebug.c
-    vendor/lua/ldebug.h
-    vendor/lua/ldo.c
-    vendor/lua/ldo.h
-    vendor/lua/ldump.c
-    vendor/lua/lfunc.c
-    vendor/lua/lfunc.h
-    vendor/lua/lgc.c
-    vendor/lua/lgc.h
-    vendor/lua/ljumptab.h
-    vendor/lua/llex.c
-    vendor/lua/llex.h
-    vendor/lua/llimits.h
-    vendor/lua/lmem.c
-    vendor/lua/lmem.h
-    vendor/lua/lobject.c
-    vendor/lua/lobject.h
-    vendor/lua/lopcodes.c
-    vendor/lua/lopcodes.h
-    vendor/lua/lopnames.h
-    vendor/lua/lparser.c
-    vendor/lua/lparser.h
-    vendor/lua/lprefix.h
-    vendor/lua/lstate.c
-    vendor/lua/lstate.h
-    vendor/lua/lstring.c
-    vendor/lua/lstring.h
-    vendor/lua/ltable.c
-    vendor/lua/ltable.h
-    vendor/lua/ltests.h
-    vendor/lua/ltm.c
-    vendor/lua/ltm.h
-    vendor/lua/lua.h
-    vendor/lua/luaconf.h
-    vendor/lua/lualib.h
-    vendor/lua/lundump.c
-    vendor/lua/lundump.h
-    vendor/lua/lvm.c
-    vendor/lua/lvm.h
-    vendor/lua/lzio.c
-    vendor/lua/lzio.h
 )
 for tool in cmake ctest; do
     command -v "$tool" >/dev/null || { echo "Не найден $tool. В macOS выполните brew install cmake sdl2"; exit 1; }
 done
-for folder in src assets assets/models assets/sound data tests screenshots docs docs/results tools build vendor vendor/lua mods; do
+for folder in src assets assets/models assets/sound data tests screenshots docs docs/results docs/results/2.7 tools build vendor vendor/lua mods; do
     if [[ -L "$target/$folder" ]]; then echo "Символическая ссылка в проекте $folder"; exit 1; fi
 done
 for f in "${files[@]}"; do

@@ -17,3 +17,16 @@ struct Mesh {
     explicit Mesh(const std::string&);
 };
 } // namespace relic
+
+namespace relic {
+// Constrained runtime format of the bundled three-hinge glTF rig.
+struct Mantle {
+    struct Clip {
+        float times[9]{};
+        float angle[3][9]{};
+    };
+    Clip clips[2];
+    Mantle();
+    std::array<double,3> pose(double seconds,double speed) const;
+};
+}

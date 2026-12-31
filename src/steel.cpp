@@ -1,7 +1,7 @@
 #include "campaign.hpp"
 #include <algorithm>
 #include <cmath>
-#include <future>
+#include "jobs.hpp"
 #include <stdexcept>
 using namespace std;
 namespace forge {
@@ -276,8 +276,8 @@ void Campaign::duelLines() {
         }
     };
     if (b.men[player] + b.men[enemy] >= 1000) {
-        auto task = async(launch::async, think, 1);
-        think(0);
+        auto task = ashen::jobs().submit([&]{think(1);});
+        try { think(0); } catch(...) { task.wait(); throw; }
         task.get();
     } else {
         think(0);

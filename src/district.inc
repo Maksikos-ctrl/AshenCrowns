@@ -4,8 +4,7 @@ void beginBoard(C sky) {
     modelY = 0;
     blueprint = false;
     lamps.clear();
-    box(0, 0, W, H, sky);
-    if (!oceanGL.start(r)) {
+    if (!oceanGL.start(r,sky)) {
         fill(depth.begin(), depth.end(), 0);
         fill(pixels.begin(), pixels.end(), sky);
     }
@@ -20,7 +19,10 @@ void endBoard() {
     }
 }
 void pine19(double x, double y, double z, double s, double t, C leaves) {
-    double bend = .12 * sin(t * 1.6 + x + z);
+    double bend = (.12+.044*sin(.42*t+x*.12))*sin(t*1.6+x+z);
+    if (!blueprint && dist+forward*((x-focusX)*sn+(z-focusZ)*cs)>48+detail*14) {
+        block(x,y,z,1.35*s,2.95*s,1.35*s,leaves,.04,bend);return;
+    }
     block(x, y, z, .17 * s, .76 * s, .17 * s, 0x553826);
     for (int j = 0; j < 3; j++) {
         double r = (1.34 - j * .24) * s;

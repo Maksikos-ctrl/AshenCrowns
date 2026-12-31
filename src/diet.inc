@@ -626,5 +626,5 @@ void stateView() {
                                "Čas stojí. Pokračujte návratom na mapu.")
                           : notice23,
          18, gold);
-    text(1405, 873, "E I R A V E L     /     2.6", 15, dim, 2);
+    text(1405, 873, "E I R A V E L     /     2.7", 15, dim, 2);
 }

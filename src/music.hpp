@@ -28,7 +28,23 @@ struct Music {
         Reign,
         Crown,
         Wilds,
-        Honor, Council, Tides, Quill, Vault, Studio, Custom,
+        Honor,
+        Council,
+        Tides,
+        Quill,
+        Vault,
+        Studio,
+        Custom,
+        Dawn,
+        Foundry,
+        Moss,
+        Harbor,
+        Tidebreak,
+        Stone,
+        Lamps,
+        IronBanner,
+        Measured,
+        Stars,
         Rain,
         Wind,
         Birds,
@@ -36,7 +52,8 @@ struct Music {
         Quay,
         Brook,
         Rigging,
-        Spray, Signal,
+        Spray,
+        Signal,
         Victory,
         Defeat,
         Iron,
@@ -59,17 +76,36 @@ struct Music {
         Seal,
         Landing,
         Joinery,
-        Ribbon, Gavel, Leaf, Cue,
-        Count
+        Ribbon,
+        Gavel,
+        Leaf,
+        Cue,
+        Step27,
+        Hoof27 = Step27 + 10,
+        Blades27 = Step27 + 20,
+        Guns27 = Step27 + 30,
+        Click27 = Step27 + 40,
+        Count = Step27 + 50
     };
     static constexpr int rate = 22050;
     static constexpr const char* names[] = {
-        "juniper", "hearth",  "frost",   "banners", "breach",  "standards", "guild",  "charts",
-        "minster", "journey", "horizon", "reign",   "crown",   "wilds",     "honor", "council", "tides", "quill", "vault", "studio", "studio", "rain",
-        "wind",    "birds",   "surf",    "quay",    "brook",   "rigging", "spray",   "signal", "victory",
-        "defeat",  "iron0",   "iron1",   "iron2",   "ram",     "arrow",     "step",   "click",
-        "thunder", "hooves",  "masonry", "rally",   "bell",    "chime",     "pages",  "boot",
-        "gallop",  "steel",   "seal",    "survey",  "joinery", "ribbon", "gavel", "leaf", "leaf"};
+        "juniper",   "hearth",    "frost",     "banners",   "breach",    "standards", "guild",
+        "charts",    "minster",   "journey",   "horizon",   "reign",     "crown",     "wilds",
+        "honor",     "council",   "tides",     "quill",     "vault",     "studio",    "studio",
+        "reforge00", "reforge01", "reforge02", "reforge03", "reforge04", "reforge05", "reforge06",
+        "reforge07", "reforge08", "reforge09", "rain",      "wind",      "birds",     "surf",
+        "quay",      "brook",     "rigging",   "spray",     "signal",    "victory",   "defeat",
+        "iron0",     "iron1",     "iron2",     "ram",       "arrow",     "step",      "click",
+        "thunder",   "hooves",    "masonry",   "rally",     "bell",      "chime",     "pages",
+        "boot",      "gallop",    "steel",     "seal",      "survey",    "joinery",   "ribbon",
+        "gavel",     "leaf",      "leaf",      "reforge10", "reforge11", "reforge12", "reforge13",
+        "reforge14", "reforge15", "reforge16", "reforge17", "reforge18", "reforge19", "reforge20",
+        "reforge21", "reforge22", "reforge23", "reforge24", "reforge25", "reforge26", "reforge27",
+        "reforge28", "reforge29", "reforge30", "reforge31", "reforge32", "reforge33", "reforge34",
+        "reforge35", "reforge36", "reforge37", "reforge38", "reforge39", "reforge40", "reforge41",
+        "reforge42", "reforge43", "reforge44", "reforge45", "reforge46", "reforge47", "reforge48",
+        "reforge49", "reforge50", "reforge51", "reforge52", "reforge53", "reforge54", "reforge55",
+        "reforge56", "reforge57", "reforge58", "reforge59"};
     struct Voice {
         int sound = -1;
         size_t cursor = 0;
@@ -188,6 +224,19 @@ struct Music {
             track = song;
             ambient = ambience;
         });
+    }
+    static_assert(sizeof(names) / sizeof(names[0]) == Count);
+    unsigned takes[5]{};
+    void variation(int group, float gain = 1, float pan = 0) {
+        if (group < Step27 || group > Click27 || (group - Step27) % 10)
+            return;
+        auto& n = takes[(group - Step27) / 10];
+        play(group + (n++) % 10, gain, pan);
+    }
+    void spatial(int group, double dx, double dz, double yaw, float gain) {
+        double d = std::hypot(dx, dz);
+        variation(group, gain / (1 + d * .032),
+                  (dx * std::cos(yaw) - dz * std::sin(yaw)) / (3 + d));
     }
     void play(int sound, float gain = 1, float pan = 0) {
         if (sound < Signal || sound >= Count || bank[sound].empty())

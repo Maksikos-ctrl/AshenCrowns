@@ -2,7 +2,8 @@ bool occlusion21 = true;
 int range21 = 1;
 // Estimate the proximity of nearby silhouettes in view space at half resolution.
 void shade21() {
-    for (int y = 8; y < height - 9; y += 2)
+    auto stripe=[this](int lo,int hi){
+    for (int y = lo; y < hi; y += 2)
         for (int x = 8; x < width - 9; x += 2) {
             int i = x + y * width;
             float z = depth[i];
@@ -20,6 +21,11 @@ void shade21() {
                 for (int j : {0, 1, width, width + 1})
                     pixels[i + j] = tint(pixels[i + j], 1. - amount * .047);
         }
+};
+    auto a=ashen::jobs().submit([stripe]{stripe(8,208);});
+    auto b=ashen::jobs().submit([stripe]{stripe(208,408);});
+    stripe(408,height-9);
+    a.get(); b.get();
 }
 void valley21(const Campaign& g, const World& w, ashen::Travel& trip, double t, double zoom) {
     using namespace ashen;

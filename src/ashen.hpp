@@ -41,8 +41,10 @@ struct Geography {
     std::array<Point, 60> towns;
     std::array<int, 60> biome{};
     std::vector<Key> links;
-    struct RoadVector { double x, z, width; };
-    std::array<std::vector<RoadVector>,60> approaches;
+    struct RoadVector {
+        double x, z, width;
+    };
+    std::array<std::vector<RoadVector>, 60> approaches;
     Geography(const World&, unsigned);
     int nearest(Point) const;
     Sample sample(Point) const;
@@ -55,6 +57,8 @@ class Streamer {
     std::deque<Key> jobs;
     std::map<Key, Chunk> ready;
     std::set<Key> wanted;
+    std::map<Key, Chunk> dormant;
+    std::deque<Key> age;
     Key active{-100, -100};
     bool stop = false;
     std::thread worker;
@@ -67,6 +71,10 @@ class Streamer {
         return geo;
     }
     std::map<Key, Chunk> visible;
+    unsigned reused = 0;
+    size_t cached() const {
+        return dormant.size();
+    }
     unsigned generated = 0, loaded = 0;
     void update(Point);
     bool settle(int timeout = 3000);
@@ -87,7 +95,15 @@ struct Motion {
     int task = -1, target = -1;
     std::deque<int> path;
 };
+struct Navigation {
+    int desired = -1, destination = -1, revisions = 0;
+    double traffic = 0.;
+};
 struct Population {
+    std::array<Navigation, residents> navigation{};
+    std::array<int, 121> layout{};
+    std::array<int, 121> occupied{};
+
     // Dense component stores use the same persistent resident identifier.
     std::array<Person, residents> identity;
     std::array<Needs, residents> needs;

@@ -1,8 +1,25 @@
-# Ashen Crowns
+# Ashen Crowns · 2.7 Engine Reforged
+
+Single-player medieval strategy RPG in C++20 with an optional OpenGL Core renderer and SDL2 fallback. This development preview uses the 2.6 campaign and save format 25. Back up slots and mods before upgrading.
+
+[Руководство](docs/GAMEPLAY.ru.md) · [Инженерные изменения](docs/ENGINE.ru.md) · [Замеры](docs/BENCHMARK.ru.md) · [Сборка](docs/RELEASE.ru.md) · [Modding SDK](docs/Modding-SDK.ru.md)
+
+![In-game atlas](screenshots/atelier27.png)
+
+Run `bash play.command --opengl` on macOS or Linux with CMake, SDL2 and a C++20 compiler installed. For SDL2 use `bash play.command`. Windows x64 players can extract the separate portable bundle and start `AshenCrowns.exe`. No online account is required.
+
+* From the title press F9, choose the estuary world, then E to paint the map. Right-click a province to select it. Press Z to undo. Save a separate JSON copy or launch from the editor.
+* F2 from the title opens display and quality options. F11 shows timing data. The internal 3D surface remains 960 × 620 at every output resolution.
+* On Windows run `Profile-QHD.cmd` to compare two executable builds under identical scripted camera movement. Unavailable GL samples use −1. These measurements depend on the machine running the script.
+* The archived releases below describe earlier states of the project. Follow the 2.7 guide for installation and current limitations.
+
+## Historical development notes
+
+### 2.6 and earlier
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.6_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.7_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 

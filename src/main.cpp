@@ -92,6 +92,7 @@ struct Image {
 };
 #include "campaign.hpp"
 #include "ashen.hpp"
+#include "jobs.hpp"
 #include "ocean_gl.hpp"
 #include "mesh.hpp"
 #include "field.hpp"
@@ -414,6 +415,7 @@ struct UI {
 #include "voyage.inc"
 #include "journal.inc"
 #include "workshop.inc"
+#include "reforge.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -916,6 +918,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(editing27){desk27();return;}
         if(page26){view26();return;}
         if(panel==34){legendsView();return;}
         if(panel==33){passageView();return;}
@@ -1221,7 +1224,7 @@ struct UI {
         SDL_Point pt{x, y};
         for (auto& b : buttons)
             if (SDL_PointInRect(&pt, &b.d)) {
-                music.play(Music::Click, .37f);
+                music.variation(Music::Click27, .37f);
                 auto fn = b.action;
                 buttons.clear();
                 fn();
@@ -1252,7 +1255,7 @@ struct UI {
             music.open(!testing);
             return;
         }
-        if(input26(e))return;
+        if(input27(e)||input26(e))return;
         if(input25(e)||input24(e)||stateInput(e)||forgeInput(e)||input21(e))return;
         if (input20(e))
             return;
@@ -2720,12 +2723,21 @@ void measure(UI& u) {
          << " fps=" << 180000 / total << " avg_ms=" << total / 180 << " median_ms=" << frames[90]
          << " p95_ms=" << frames[170] << endl;
 }
+#define REFORGED 1
+#include "frame_lab.inc"
 int main(int argc, char** argv) {
+    string scene,output;
+    int samples=0,targetWidth=1152;
     bool test = false, benchmark = false, gl = false;
     unsigned seed = random_device{}();
     try {
         for (int i = 1; i < argc; i++) {
             string arg = argv[i];
+            if(arg=="--lab"&&i+3<argc){
+                scene=argv[++i]; samples=stoi(argv[++i]); output=argv[++i];
+            }
+            if(arg=="--qhd")targetWidth=2560;
+            if(arg=="--uhd")targetWidth=3840;
             if (arg == "--opengl")
                 gl = true;
             if (arg == "--benchmark")
@@ -2746,8 +2758,8 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.6  •  Master of Creation", SDL_WINDOWPOS_CENTERED,
-                                    SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.7  •  Engine Reforged", SDL_WINDOWPOS_CENTERED,
+                                    SDL_WINDOWPOS_CENTERED, test ? W : targetWidth, test ? H : targetWidth==1152?744:targetWidth*9/16,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
         if (!win)
@@ -2755,7 +2767,7 @@ int main(int argc, char** argv) {
         if (!r)
             r = SDL_CreateRenderer(win, -1,
                                    test ? SDL_RENDERER_SOFTWARE
-                                        : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+                                        : SDL_RENDERER_ACCELERATED | (scene.empty()?SDL_RENDERER_PRESENTVSYNC:0));
         if (!r)
             r = SDL_CreateRenderer(win, -1, SDL_RENDERER_SOFTWARE);
         if (!r)
@@ -2765,8 +2777,13 @@ int main(int argc, char** argv) {
             cerr << (oceanGL.init() ? "OpenGL Core" : "SDL fallback") << endl;
         SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
         {
-            auto app = std::make_unique<UI>(test ? 847 : seed);
+            auto app = std::make_unique<UI>(test||!scene.empty() ? 847 : seed);
             auto& u = *app;
+            if(!scene.empty()){
+                if(gl&&!oceanGL.available)throw runtime_error("OpenGL unavailable");
+                u.testing=true;
+                lab::run(u,scene,samples,output);
+            }else{
             u.music.open(!test);
             u.testing = test;
             u.graphics(false);
@@ -2789,7 +2806,9 @@ int main(int argc, char** argv) {
                     SDL_Event e;
                     while (SDL_PollEvent(&e))
                         u.event(e);
-                    SDL_Delay(6);
+                    SDL_RendererInfo info{};
+                    if(!SDL_GetRendererInfo(r,&info)&&!(info.flags&SDL_RENDERER_PRESENTVSYNC))SDL_Delay(1);
+                }
                 }
             }
         }

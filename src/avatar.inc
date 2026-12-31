@@ -1,3 +1,4 @@
+relic::Mantle rig27;
 // Hero meshes are loaded once, then shared by all districts.
 relic::Mesh lantern{"assets/models/lantern.obj"};
 relic::Mesh colours = [] {
@@ -95,7 +96,13 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
         linkBone(chest, point(0, 1.95 + bob, .91), .22, 0xae6338);
         linkBone(point(0, 1.94 + bob, .83), point(0, 1.6 + bob, 1.48), .19, 0x995132);
         linkBone(point(0, 1.33, .4), point(0, 2, .73), .15, 0x3c2823, .11);
-        linkBone(rump, point(step * .18, .41, -1.23), .13, 0x382526);
+        auto tail=point(step*.11,.72,-1.07);
+        linkBone(rump,tail,.134,0x382526);
+        linkBone(tail,point(step*.23+.065*sin(t*3),.31,-1.23),.084,0x271c19);
+        for(int k:{-1,1}){
+            linkBone(point(k*.34,1.24,-.49),point(k*.39,1.01,-.63),.14,leather);
+            linkBone(point(k*.38,1.17,-.55),point(k*.4,1.05,-.65),.027,brass);
+        }
         for (int k : {-1, 1}) {
             linkBone(point(.12 * k, 2, .92), point(.17 * k, 2.24, 1), .057, leather);
             for (int j : {-1, 1}) {
@@ -206,8 +213,13 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
     }
     // A three-panel mantle follows the spine and flares on the run.
     V left = point(-.32, shoulderY + .065, -.191), right = point(.32, shoulderY + .065, -.191);
-    for (int j = 1; j <= 3; j++) {
-        double y = shoulderY + .06 - .34 * j, z = -.23 - .057 * j - moving * j * .083;
+    auto angles=rig27.pose(t,moving);
+    double y=shoulderY+.06,z=-.23;
+    V centre{};
+    for(int j=1;j<=3;j++){
+        y-=.34*cos(angles[j-1]);
+        z-=.34*sin(angles[j-1]);
+        if(j==1)centre=point(step*.04,y,z-.015);
         V l = point(-.32 - .04 * j + step * .04, y, z),
           r1 = point(.32 + .04 * j + step * .04, y, z);
         quad3(left, right, r1, l, tint(cape, shade * (1. - j * .082)));
@@ -215,7 +227,7 @@ void avatar(const quest::Body& pose, double ground, C cape, int item, int worn, 
         right = r1;
         linkBone(l, r1, .012, brass);
     }
-    V centre = point(.02 * step, shoulderY - .4, -.34 - moving * .106);
+
     linkBone({centre.x, centre.y + .15, centre.z}, {centre.x, centre.y - .16, centre.z - .09}, .037,
              brass);
 }

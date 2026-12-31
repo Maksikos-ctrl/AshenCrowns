@@ -101,7 +101,7 @@ void seascape(const sea::Engagement& b, double t, double yaw, double zoom, doubl
     dist = zoom;
     lamps.clear();
     sunlight = 1;
-    bool gpu = oceanGL.start(r);
+    bool gpu = oceanGL.start(r,0x225673);
     if (!gpu) {
         fill(depth.begin(), depth.end(), 0);
         fill(pixels.begin(), pixels.end(), 0x225673);

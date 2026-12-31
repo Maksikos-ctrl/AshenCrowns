@@ -17,7 +17,7 @@ int main() {
     u.testing = true;
     if (!u.music.load())
         return 2;
-    auto out = fopen("movie26.raw", "wb");
+    auto out = fopen("movie27.raw", "wb");
     vector<Sint16> samples(2100);
     vector<unsigned> pixels(W * H);
     int frame = 0;
@@ -67,12 +67,12 @@ int main() {
         hold(.4);
     };
     hold(1.45);
-    shot("title26");
+    shot("title27");
     key(SDLK_F9);
     auto pick = [&](bool add) {
         for (int i = 0; i < int(u.packs26.size()); i++)
             if ((u.packs26[i].name.front() == '+') == add) {
-                click(234, 300 + 51 * i, 1.9);
+                click(234, 300 + 51 * i, 1.1);
                 return;
             }
         cerr << "loader " << u.page26 << " count " << u.packs26.size() << " issue " << u.issue26
@@ -85,28 +85,69 @@ int main() {
         cerr << u.issue26 << endl;
         return 3;
     }
-    shot("loader26");
-    click(225, 826, 2);
-    if (!u.game.workshop.project)
+    key(SDLK_e);
+    if (!u.editing27)
+        return 7;
+    hold(1.0);
+    shot("atelier27");
+    SDL_Event e{};
+    e.type = SDL_MOUSEBUTTONDOWN;
+    e.button.button = SDL_BUTTON_LEFT;
+    e.button.x = 418;
+    e.button.y = 420;
+    u.event(e);
+    for (int i = 1; i <= 27; i++) {
+        e.type = SDL_MOUSEMOTION;
+        e.motion.x = 418 + i * 4;
+        e.motion.y = 420 + int(sin(i * .23) * 31);
+        u.event(e);
+        step();
+    }
+    e.type = SDL_MOUSEBUTTONUP;
+    u.event(e);
+    click(1110, 174, 1.35);
+    click(1130, 562, .6);
+    click(1160, 760, 1.6);
+    if (!u.game.workshop.project || u.editing27)
         return 4;
-    shot("realm26");
-    u.magnify(1.47, 315, 307);
-    hold(1.45);
-    key(SDLK_F10);
-    if (u.page26 != 2)
-        return 5;
-    hold(2.4);
-    shot("choice26");
-    click(400, 655, 2.4);
-    click(400, 655, 2);
-    shot("ending26");
-    click(1172, 790, 1);
-    if (u.panel != 33)
-        return 8;
-    spin = .34;
-    hold(2.2);
-    shot("naval26");
-    hold(4);
+    shot("realm27");
+    u.start(0);
+    u.frame();
+    key(SDLK_F3);
+    if (!u.travel || !u.travel->stream.settle())
+        return 9;
+    control.forward = 1;
+    hold(1.15);
+    shot("walk27");
+    key(SDLK_h);
+    hold(1.6);
+    shot("ride27");
+    u.start(0);
+    u.board19(false);
+    for (int i = 0; i < 62; i++) {
+        u.yaw19 = .32 + i * .014;
+        step();
+    }
+    shot("city27");
+    u.start(0);
+    u.exercise(false, 2500);
+    u.field.cam.distance = 135;
+    for (int i = 0; i < 59; i++) {
+        u.field.cam.yaw = .12 * sin(i * .045);
+        step();
+    }
+    shot("army27");
+    u.start(0);
+    u.voyage24();
+    auto& p = u.game.passage;
+    p.kind = 11;
+    p.owned |= 1 << 11;
+    p.hull = blue::fleet()[11].hp;
+    p.muster(100);
+    spin = .06;
+    hold(1.4);
+    shot("naval27");
+    hold(1.6);
     fclose(out);
     cerr << "frames " << frame << endl;
     oceanGL.shutdown();

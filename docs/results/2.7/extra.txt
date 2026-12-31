@@ -1,0 +1,28 @@
+[ 93%] Built target sim
+[ 96%] Building CXX object CMakeFiles/check_engine.dir/tests/engine.cpp.o
+[100%] Linking CXX executable check_engine
+[100%] Built target check_engine
+UpdateCTestConfiguration  from :[build]/DartConfiguration.tcl
+Parse Config file:[build]/DartConfiguration.tcl
+Test project [build]
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 41
+    Start 41: reforged
+
+41: Test command: [build]/check_engine "[workspace]/AshenCrowns-2.7/tests/creation25.json"
+41: Working Directory: [build]
+41: Test timeout computed to be: 1500
+41: save v25, studio, jobs, rig, cache OK, chunk hits 25
+1/1 Test #41: reforged .........................   Passed    0.57 sec
+
+The following tests passed:
+	reforged
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.58 sec

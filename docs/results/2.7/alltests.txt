@@ -1,0 +1,89 @@
+Test project [build]
+      Start  1: economy
+      Start  2: interface
+ 1/42 Test  #1: economy ..........................   Passed    0.01 sec
+      Start  3: campaign
+ 2/42 Test  #3: campaign .........................   Passed    0.08 sec
+      Start  4: towns
+ 3/42 Test  #4: towns ............................   Passed    0.15 sec
+      Start  5: realms
+ 4/42 Test  #5: realms ...........................   Passed    0.57 sec
+      Start  6: march
+ 5/42 Test  #6: march ............................   Passed    0.10 sec
+      Start  7: dynasty
+ 6/42 Test  #7: dynasty ..........................   Passed    2.63 sec
+      Start  8: borough
+ 7/42 Test  #8: borough ..........................   Passed    0.14 sec
+      Start  9: warfare
+ 8/42 Test  #9: warfare ..........................   Passed    0.28 sec
+      Start 10: sound
+ 9/42 Test #10: sound ............................   Passed    1.00 sec
+      Start 11: living
+10/42 Test #11: living ...........................   Passed    0.17 sec
+      Start 12: blood
+11/42 Test #12: blood ............................   Passed    0.19 sec
+      Start 13: command
+12/42 Test #13: command ..........................   Passed    1.24 sec
+      Start 14: century
+13/42 Test #14: century ..........................   Passed    4.65 sec
+      Start 15: commerce
+14/42 Test #15: commerce .........................   Passed    0.24 sec
+      Start 16: century_velmar
+15/42 Test #16: century_velmar ...................   Passed    2.88 sec
+      Start 17: century_durn
+16/42 Test #17: century_durn .....................   Passed    2.48 sec
+      Start 18: sea
+17/42 Test #18: sea ..............................   Passed    0.68 sec
+      Start 19: faith
+18/42 Test #19: faith ............................   Passed    1.04 sec
+      Start 20: century_rider
+19/42 Test #20: century_rider ....................   Passed    3.27 sec
+      Start 21: hero
+20/42 Test #21: hero .............................   Passed    0.35 sec
+      Start 22: discovery_long
+21/42 Test  #2: interface ........................   Passed   23.94 sec
+      Start 23: discovery
+22/42 Test #23: discovery ........................   Passed    0.50 sec
+      Start 24: long_velmar
+23/42 Test #24: long_velmar ......................   Passed    1.59 sec
+      Start 25: full_velmar
+24/42 Test #22: discovery_long ...................   Passed    9.04 sec
+      Start 26: long_durn
+25/42 Test #25: full_velmar ......................   Passed    9.14 sec
+      Start 27: full_durn
+26/42 Test #26: long_durn ........................   Passed    8.90 sec
+      Start 28: reborn
+27/42 Test #28: reborn ...........................   Passed    0.16 sec
+      Start 29: crown
+28/42 Test #29: crown ............................   Passed    0.81 sec
+      Start 30: five_centuries
+29/42 Test #27: full_durn ........................   Passed    7.61 sec
+      Start 31: world_stream
+30/42 Test #31: world_stream .....................   Passed    0.84 sec
+      Start 32: steel
+31/42 Test #32: steel ............................   Passed    0.21 sec
+      Start 33: terminal_campaign
+32/42 Test #33: terminal_campaign ................   Passed    2.50 sec
+      Start 34: turnover_arden
+33/42 Test #30: five_centuries ...................   Passed   17.85 sec
+      Start 35: turnover_durn
+34/42 Test #35: turnover_durn ....................   Passed    1.46 sec
+      Start 36: institutions
+35/42 Test #36: institutions .....................   Passed    0.20 sec
+      Start 37: passage
+36/42 Test #37: passage ..........................   Passed    0.15 sec
+      Start 38: maritime
+37/42 Test #34: turnover_arden ...................   Passed   14.49 sec
+      Start 39: legends
+38/42 Test #38: maritime .........................   Passed    0.47 sec
+      Start 40: creation
+39/42 Test #39: legends ..........................   Passed    1.22 sec
+      Start 41: reforged
+40/42 Test #41: reforged .........................   Passed    0.16 sec
+      Start 42: profile_smoke
+41/42 Test #40: creation .........................   Passed    1.26 sec
+42/42 Test #42: profile_smoke ....................   Passed    1.35 sec
+
+100% tests passed out of 42
+
+Total Test time (real) =  63.60 sec

@@ -178,6 +178,7 @@ void view26() {
         if (prepared26.project) {
             auto& p = *prepared26.project;
             gallery26(p);
+            button(932,805,412,60,tr("Редактор мира","World editor","Editor sveta")+"   E",[this]{edit27();},true,20);
             text(64, 764, "Seed " + to_string(p.seed) + "    /    " + to_string(p.ships) + " ⚓",
                  17, green);
             button(
@@ -314,10 +315,11 @@ void overlays26() {
                               ) +
                     " MiB";
 #endif
-        box(10, 9, 800, 33, bg, 245);
+        box(10, 9, 1240, 33, bg, 245);
         text(18, 15,
              "F11    p50 / p95   " + to_string(int(t[count / 2])) + " / " +
-                 to_string(int(t[count * 95 / 100])) + " ms    " + stat,
+                 to_string(int(t[count * 95 / 100])) + " ms    " + stat+"   p99 "+to_string(int(t[count*99/100]))+" ms   "+
+                 (oceanGL.gpuMs>0?"GL "+to_string(oceanGL.gpuMs).substr(0,5)+" ms  "+to_string(oceanGL.uploadBytes/1024)+" KiB":""),
              16, green);
     }
     if (console26) {

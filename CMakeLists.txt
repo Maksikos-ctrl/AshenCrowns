@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(AshenCrowns VERSION 2.6.0 LANGUAGES C CXX)
+project(AshenCrowns VERSION 2.7.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Threads REQUIRED)
@@ -148,3 +148,9 @@ add_test(NAME creation COMMAND check_studio "${CMAKE_CURRENT_SOURCE_DIR}/tests/l
 set_tests_properties(creation PROPERTIES TIMEOUT 60)
 add_executable(modcheck tools/modcheck.cpp)
 target_link_libraries(modcheck PRIVATE sim)
+
+add_executable(check_engine tests/engine.cpp)
+target_link_libraries(check_engine PRIVATE sim)
+add_test(NAME reforged COMMAND check_engine "${CMAKE_CURRENT_SOURCE_DIR}/tests/creation25.json")
+add_test(NAME profile_smoke COMMAND AshenCrowns --test --lab land5000 10 smoke.csv)
+set_tests_properties(profile_smoke PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")

@@ -66,6 +66,17 @@ deque<int> Population::route(const crown::District& district, int from, int to) 
 void Population::step(const Campaign& g, int town, double hour, double dt) {
     auto& district = g.domain.towns[town];
     int first = town * perTown;
+    bool rebuilt = active != town;
+    occupied.fill(0);
+    for (int k = 0; k < 121; k++) {
+        if (layout[k] != district.lots[k].kind)
+            rebuilt = true;
+        layout[k] = district.lots[k].kind;
+    }
+    if (!rebuilt)
+        for (int id = first; id < first + perTown; id++)
+            occupied[indexOf(motion[id].p)]++;
+
     for (int id = first; id < first + perTown; id++) {
         auto& m = motion[id];
         auto& n = needs[id];
@@ -87,15 +98,49 @@ void Population::step(const Campaign& g, int town, double hour, double dt) {
                    : task == 2 ? 60
                    : task == 3 ? array<int, 4>{60, 71, 82, 93}[who.family % 4]
                                : array<int, 6>{5, 115, 55, 65, 38, 82}[who.job];
-        if (m.target != goal) {
-            m.path = route(district, indexOf(m.p), goal);
-            m.target = goal;
+        auto& nav = navigation[id];
+        int from = indexOf(m.p);
+        if (district.lots[from].kind > 1) {
+            m.p = lot(60);
+            from = 60;
         }
+        if (rebuilt || nav.desired != goal) {
+            nav.desired = goal;
+            // Flood accessible streets once on a task or layout change.
+            // A blocked market is served from its nearest reachable entrance.
+            array<bool, 121> seen{};
+            array<int, 121> queue{};
+            int dest = from;
+            queue[0] = from;
+            seen[from] = true;
+            auto cost = [goal](int n) { return abs(n % 11 - goal % 11) + abs(n / 11 - goal / 11); };
+            for (int j = 0, total = 1; j < total; ++j) {
+                int tile = queue[j];
+                if (cost(tile) < cost(dest))
+                    dest = tile;
+                if (dest == goal)
+                    break;
+                for (int d : {1, -1, 11, -11}) {
+                    int next = tile + d;
+                    if (next < 0 || next >= 121 || abs(next % 11 - tile % 11) > 1 || seen[next] ||
+                        layout[next] > 1)
+                        continue;
+                    seen[next] = true;
+                    queue[total++] = next;
+                }
+            }
+            nav.destination = dest;
+            ++nav.revisions;
+            m.target = dest;
+            m.path = route(district, from, dest);
+        }
+        goal = nav.destination;
+        nav.traffic = m.path.empty() ? 0. : min(.35, .07 * occupied[m.path.front()]);
         m.task = task;
         if (!m.path.empty()) {
             Point d = lot(m.path.front());
             double len = distance(m.p, d);
-            double move = min(len, dt * (1.15 + .09 * (i % 4)));
+            double move = min(len, dt * (1. - nav.traffic) * (1.15 + .09 * (i % 4)));
             if (len > .001) {
                 m.yaw = atan2(d.x - m.p.x, d.z - m.p.z);
                 m.p.x += (d.x - m.p.x) * move / len;
@@ -214,7 +259,10 @@ bool Travel::tick(World& w, Campaign& g, quest::Input in, double dt) {
     body.horse = q.mounted;
     body.yaw = q.yaw;
     double dir = sin(q.yaw), front = cos(q.yaw);
-    double pace = (body.horse ? 10.5+g.steel.protection(forge::Horse)*.085 : in.run ? 6. : 3.65) / max(1., hypot(in.right, in.forward));
+    double pace = (body.horse ? 10.5 + g.steel.protection(forge::Horse) * .085
+                   : in.run   ? 6.
+                              : 3.65) /
+                  max(1., hypot(in.right, in.forward));
     if (stream.map().sample({q.x, q.z}).kind == Stream)
         pace *= .53;
     double k = 1 - exp(-11 * dt);
@@ -227,13 +275,19 @@ bool Travel::tick(World& w, Campaign& g, quest::Input in, double dt) {
     if (!body.y)
         body.vy = 0;
     Point prev{q.x, q.z};
-    for (int j = 0; j < 4; j++) {
-        Point a{q.x + velocityX * dt / 4, q.z};
+    // Bound each sweep even on slow frames. Slide on the unblocked axis.
+    int steps = clamp(int(ceil(hypot(velocityX, velocityZ) * dt / .20)), 1, 16);
+    for (int j = 0; j < steps; j++) {
+        Point a{q.x + velocityX * dt / steps, q.z};
         if (!blocked(g, a))
             q.x = a.x;
-        a = {q.x, q.z + velocityZ * dt / 4};
+        else
+            velocityX = 0;
+        a = {q.x, q.z + velocityZ * dt / steps};
         if (!blocked(g, a))
             q.z = a.z;
+        else
+            velocityZ = 0;
     }
     Point pos{q.x, q.z};
     double moved = distance(prev, pos);

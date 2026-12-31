@@ -131,6 +131,20 @@ void Streamer::update(Point p) {
         return;
     if (moved) {
         active = center;
+        // The small return cache belongs only to the foreground thread.
+        for (auto it = visible.begin(); it != visible.end();) {
+            auto [x, z] = it->first;
+            if (std::max(abs(x - center.first), abs(z - center.second)) <= 3) {
+                ++it;
+                continue;
+            }
+            age.push_back(it->first);
+            dormant.insert(visible.extract(it++));
+            if (age.size() > 32) {
+                dormant.erase(age.front());
+                age.pop_front();
+            }
+        }
         jobs.clear();
         wanted.clear();
         for (int d = 0; d <= 3; d++)
@@ -139,10 +153,15 @@ void Streamer::update(Point p) {
                     if (max(abs(x), abs(z)) == d) {
                         Key key{center.first + x, center.second + z};
                         wanted.insert(key);
+                        if (auto node = dormant.extract(key); !node.empty()) {
+                            visible.insert(std::move(node));
+                            std::erase(age, key);
+                            reused++;
+                        }
                         if (!visible.count(key) && !ready.count(key) && d > 1)
                             jobs.push_back(key);
                     }
-        erase_if(visible, [&](auto& it) { return !wanted.count(it.first); });
+
         signal.notify_all();
     }
     for (auto& [key, chunk] : ready)

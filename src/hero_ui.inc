@@ -206,7 +206,7 @@ void advanceHero(double dt, quest::Input in) {
                    front ? 0 : .85 * sin(bearing));
     }
     if (m.pace > .3 && m.y <= 0 && (footTimer -= dt) <= 0) {
-        music.play(m.horse ? Music::Gallop : Music::Boot, m.horse ? .58f : .38f);
+        music.variation(m.horse ? Music::Hoof27 : Music::Step27, m.horse ? .58f : .38f);
         footTimer = m.horse ? .76 : clamp(1.7 / m.pace, .28, .54);
     }
     if (front) {

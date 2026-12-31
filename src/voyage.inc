@@ -97,8 +97,14 @@ void tick24(double dt, double turn, double ahead) {
     }
     if (p.mutinies != mutiny)
         tell24(tr("Бунт! Груз потерян", "Mutiny! Cargo lost", "Vzbura! Strata nákladu"));
-    if (p.scene == Fight && p.battle[0].flash == 4 && p.pace < dt)
-        music.play(Music::Ram, .63);
+    if (p.scene == Fight && !p.battle.empty() && p.pace < dt){
+        const auto& me=p.battle.front();
+        int voices=3;
+        for(auto& boat:p.battle)if(boat.flash==4){
+            music.spatial(Music::Guns27,boat.x-me.x,boat.z-me.z,orbit24,.62f);
+            if(!--voices)break;
+        }
+    }
 }
 void move24(double dt) {
     auto k = SDL_GetKeyboardState(nullptr);

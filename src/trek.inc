@@ -62,7 +62,7 @@ void tick21(double dt, quest::Input in) {
     }
     if (travel->foot > (game.trek.mounted ? 2.75 : 1.55)) {
         travel->foot = 0;
-        music.play(game.trek.mounted ? Music::Gallop : Music::Boot, .32f);
+        music.variation(game.trek.mounted ? Music::Hoof27 : Music::Step27, .32f);
     }
     if (day)
         night21();

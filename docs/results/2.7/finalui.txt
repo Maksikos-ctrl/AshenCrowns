@@ -1,0 +1,3 @@
+Invasions on real map in 540 days: 12/12
+Interface OK
+rss_kib 126580

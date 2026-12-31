@@ -114,10 +114,12 @@ void controls19() {
     button(165,750,325,48,tr("Дальность","View range","Dohľad")+"   "+to_string(field.range21+1)+" / 3",[this]{field.range21=(field.range21+1)%3;graphics(true);});
     button(506,750,320,48,"SSAO   /   F3",[this]{field.occlusion21=!field.occlusion21;graphics(true);},field.occlusion21);
     text(710, 634, oceanGL.available ? "OpenGL Core  /  GLSL 330" : "SDL2", 19, green);
-    text(710, 675,
-         tr("Смена рендерера при запуске", "Renderer selected at launch",
-            "Vykresľovanie sa volí pri štarte"),
-         16, dim);
+    for(int i=0;i<4;i++){
+        int d=min(i,2),view=max(i-1,0);bool ao=i>=2;
+        button(704+128*i,672,121,43,array<string,4>{"Low","Medium","High","Ultra"}[i],
+            [this,d,view,ao]{field.detail=d;field.range21=view;field.occlusion21=ao;graphics(true);},
+            field.detail==d&&field.range21==view&&field.occlusion21==ao,16);
+    }
     button(
         940, 750, 299, 48, tr("Назад", "Back", "Späť") + "   Esc",
         [this] {
@@ -209,7 +211,7 @@ void step19(double dt) {
     double old = b.cycle;
     b.cycle += v * 2.7;
     if (int(b.cycle / 3.14) != int(old / 3.14))
-        music.play(b.horse ? Music::Gallop : Music::Boot, .41f, sin(b.cycle * .51) * .37);
+        music.variation(b.horse ? Music::Hoof27 : Music::Step27, .41f, sin(b.cycle * .51) * .37);
 }
 void back19() {
     if (room19 >= 0) {

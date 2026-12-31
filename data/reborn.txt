@@ -218,3 +218,140 @@
 Красноречие|Eloquence|Výrečnosť
 Лечение|Healing|Liečenie
 Ремесло|Craft|Remeslo
+−1 к потерям за раунд|−1 casualty per round|−1 strata za kolo
+Поход за 25 монет|March for 25 coins|Výprava za 25 mincí
+Наём дешевле на 20%|Recruitment −20%|Nábor −20 %
+Мир дешевле на 35|Peace cost −35|Cena mieru −35
+Ответ врага на 2 раунда позже|Enemy delayed 2 rounds|Nepriateľ mešká 2 kolá
+−6 стресса в месяц|−6 stress per month|−6 stresu mesačne
+−3 к потерям в обороне|−3 losses in defence|−3 straty pri obrane
+Стройки дешевле на 25|Building cost −25|Cena stavby −25
+Смена знамени|Change of banner|Zmena zástavy
+К итогам|Results|Výsledky
+К рынку  Esc|Market  Esc|Trh  Esc
+Континент объединён|Continent united|Kontinent zjednotený
+Победа|Victory|Víťazstvo
+Поражение|Defeat|Porážka
+Обсудить договор|Negotiate treaty|Rokovať o zmluve
+Вернуться на карту|Back to map|Späť na mapu
+Выберите соседа на карте|Choose a neighbour|Vyber suseda na mape
+Нужна земля на вашей границе|Choose a border province|Vyber pohraničnú oblasť
+Держава уже ведёт войну|Already at war|Krajina už bojuje
+Действует пакт о ненападении|Non-aggression pact active|Platí pakt o neútočení
+Объявить войну   •   60 зол.|Declare war   •   60 gold|Vyhlásiť vojnu   •   60 zl.
+Для войны нужно 60 зол.|War requires 60 gold|Vojna stojí 60 zl.
+Предложение мира|Peace offer|Ponuka mieru
+Выберите землю для похода|Choose a march target|Vyber cieľ výpravy
+Земля уже занята|Already occupied|Už obsadené
+Нет общей границы|No common border|Bez spoločnej hranice
+Переместить армию|Move army|Presunúť vojsko
+Плен  R|Captives  R|Zajatci  R
+Лояльность|Loyalty|Vernosť
+Мятеж   C|Revolt   C|Vzbura   C
+Смена правителя|Succession|Nástupníctvo
+Угроза короне|Threat to the crown|Hrozba pre korunu
+Вести лекарей|Call healers|Zavolať liečiteľov
+К родословной|Family tree|Rodokmeň
+В совет|Council|Rada
+Открыть управу|Town hall|Radnica
+Объявлена война|War declared|Vojna vyhlásená
+Открыть карту|Open map|Otvoriť mapu
+Военный совет|War council|Vojnová rada
+Быстрое сохранение|Quick save|Rýchle uloženie
+Серый мор|Grey plague|Sivý mor
+Можжевеловый путь|Juniper Trail|Borievkový chodník
+Танец у очага|Hearth Dance|Tanec pri ohni
+Первый иней|First Frost|Prvý mráz
+Под знамёнами|Under Banners|Pod zástavami
+У ворот|At the Gates|Pri bráne
+Стяг рассвета|Dawn Banner|Zástava úsvitu
+Золотая мера|Golden Measure|Zlatá miera
+Линия прилива|Tide Line|Hranica prílivu
+Песнь сводов|Vault Song|Pieseň klenieb
+Дорога на юг|South Road|Cesta na juh
+За горизонт|Beyond|Za obzor
+Под кровлей|Under One Roof|Pod strechou
+Клятва пепла|Oath of Ash|Prísaha popola
+Перевал|The Pass|Priesmyk
+Сталь и честь|Steel & Honor|Oceľ a česť
+Палата печатей|Hall of Seals|Sieň pečatí
+Карта ветров|Wind Chart|Mapa vetrov
+Нет подключения|Disconnected|Odpojené
+Музыка|Music|Hudba
+Звуки боя и меню|Battle and menu|Boj a ponuka
+Окружение|Ambience|Okolie
+Музыка вкл.   M|Music on   M|Hudba zap.   M
+Музыка выкл.   M|Music off   M|Hudba vyp.   M
+Проверить звук|Check audio|Skúška zvuku
+Переподключить|Reconnect|Pripojiť znova
+Мелодии|Themes|Skladby
+Вернуться   Esc|Return   Esc|Späť   Esc
+Пробел  прыжок    Shift  бег|Space  jump    Shift  run|Medzera  skok    Shift  beh
+Поборы|Levies|Poplatky
+доверие падает|trust falling|dôvera klesá
+Спешьтесь клавишей H|Press H to dismount|Zosadni klávesom H
+Закрыть   Esc|Close   Esc|Zavrieť   Esc
+Попрощаться   Esc|Farewell   Esc|Rozlúčka   Esc
+Покинуть поединок?|Leave duel?|Opustiť súboj?
+Z   слева|Z   left|Z   vľavo
+X   центр|X   centre|X   stred
+C   справа|C   right|C   vpravo
+Контрудар   ЛКМ|Counter   LMB|Protiútok   ĽTM
+ПАРИРОВАНО|PARRIED|ODRAZENÉ
+БЛОК|BLOCK|KRYT
+F    Заговорить|F    Speak|F    Osloviť
+F    Выйти|F    Exit|F    Odísť
+F    Поговорить|F    Talk|F    Hovoriť
+F    Взаимодействие|F    Interact|F    Použiť
+Мельница|Mill|Mlyn
+Требушет|Trebuchet|Trebuchet
+Катапульта|Catapult|Katapult
+Башня|Tower|Veža
+Баллиста|Ballista|Balista
+Огнемёт|Flamethrower|Plameňomet
+Ворота|Gate|Brána
+−5 и −3 духа|−5 and −3 morale|−5 a −3 morálky
+−5 духа|−5 morale|−5 morálky
+Поджог|Ignite|Zapáliť
+Улицы|Streets|Ulice
+Лес|Forest|Les
+Камера  V|Camera  V|Kamera  V
+К войскам|To troops|K vojsku
+Командующие|Commanders|Velitelia
+Обмен пленными|Prisoner exchange|Výmena zajatcov
+В плену|Captive|V zajatí
+Готов к походу|Ready to march|Pripravený na pochod
+Командует|In command|Velí
+Другие офицеры|Other officers|Ďalší dôstojníci
+Солдаты ×|Soldiers ×|Vojaci ×
+Обмен состоялся.|Exchange completed.|Výmena prebehla.
+Пленных пока нет.|No captives yet.|Zatiaľ bez zajatcov.
+Хранилище недоступно|Storage unavailable|Úložisko nedostupné
+низкие|low|nízke
+средние|medium|stredné
+высокие|high|vysoké
+FPS   вкл.|FPS   on|FPS   zap.
+FPS   выкл.|FPS   off|FPS   vyp.
+Заменить?|Replace?|Nahradiť?
+Открыть?|Open?|Otvoriť?
+Проверьте условия и казну.|Check terms and funds.|Over podmienky a financie.
+Города на выбор|Available cities|Dostupné mestá
+Оккупированные города|Occupied cities|Obsadené mestá
+Условия договора|Treaty terms|Podmienky zmluvy
+У вас нет занятых городов.|You occupy no cities.|Neobsadil si žiadne mesto.
+Перемирие    •    180 дней|Truce    •    180 days|Prímerie    •    180 dní
+Продолжить войну|Continue war|Pokračovať vo vojne
+Земледелие|Farming|Roľníctvo
+Плотницкое дело|Carpentry|Tesárstvo
+Кузнечное дело|Smithing|Kováčstvo
+• корона|• crown|• koruna
+• наследник|• heir|• dedič
+• болезнь|• sickness|• choroba
+• вассал|• vassal|• vazal
+• брак|• marriage|• sobáš
+Свободен для брака|Available for marriage|Možný sobáš
+Нет ремесла|No trade|Bez remesla
+Ученик принят на 90 дней.|Apprentice hired for 90 days.|Učeň prijatý na 90 dní.
+Проверьте ремесло и казну.|Check trade and funds.|Over remeslo a financie.
+Устроить пир   •   95 зол.|Hold feast   •   95 gold|Hostina   •   95 zl.
+В совете|On council|V rade

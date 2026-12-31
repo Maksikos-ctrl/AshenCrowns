@@ -208,6 +208,12 @@ static void validate(const Project& p) {
     for (auto& a : p.mesh)
         list(a, 3, -1000, 1000);
 }
+Session rebuild(const Project& p) {
+    J doc=p;
+    doc["schema"]=1;
+    doc["needs"]=J::array();
+    return compile({doc.dump()});
+}
 Session compile(const vector<string>& stack) {
     require(!stack.empty() && stack.size() <= 16, "select world");
     set<string> ids, writes;

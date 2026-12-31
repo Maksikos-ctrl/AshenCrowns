@@ -95,9 +95,9 @@ void home() {
         }
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
     text(156, 221,
-         tr("ЭЙРАВЕЛЬ     /     2.6     •     МАСТЕРСКАЯ",
-            "EIRAVEL    /    2.6    •    WORKSHOP",
-            "EIRAVEL    /    2.6    •    DIELŇA"),
+         tr("ЭЙРАВЕЛЬ     /     2.7     •     МАСТЕРСКАЯ",
+            "EIRAVEL    /    2.7    •    WORKSHOP",
+            "EIRAVEL    /    2.7    •    DIELŇA"),
          16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   5 000", [this] { exercise(false); }, true, 19);
