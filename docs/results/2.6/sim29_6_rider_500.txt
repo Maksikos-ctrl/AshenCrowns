@@ -1,0 +1,14 @@
+10y 175 0 10038 4111 8481 6263 pop=430287 hunger=2 elapsed=3642
+20y 175 0 9768 2814 9640 6981 pop=385808 hunger=10 elapsed=7294
+30y 175 0 7331 2248 7991 5235 pop=278499 hunger=55 elapsed=10947
+40y 175 0 6681 681 7617 4504 pop=378812 hunger=123 elapsed=14599
+50y 175 0 7586 151 8967 4941 pop=574053 hunger=202 elapsed=18252
+60y 175 0 12889 2703 11133 6155 pop=692961 hunger=225 elapsed=21903
+70y 175 0 12427 2664 9845 5403 pop=635549 hunger=239 elapsed=25556
+80y 175 0 13174 2118 11516 6156 pop=752673 hunger=255 elapsed=29208
+90y 175 0 11237 2215 14158 9634 pop=870081 hunger=284 elapsed=32861
+passage years=100 founded24=105 wars24=62 cash24=5687 ships24=261
+census years=100 governed=1178788 births=1958629 deaths=1638485 moves=62950 upward=158468
+diet years=100 passed=754 rejected=1185 coups=0 revolutions=1 civil=0 coalitions=26 treaties=919 successions=64 school=39 jobless=9 stability=65
+100y 175 0 10649 2590 15118 9757 pop=869533 hunger=284 elapsed=36513
+Campaign concluded after days=39923 capital=0

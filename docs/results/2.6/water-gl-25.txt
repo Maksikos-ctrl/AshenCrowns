@@ -1,0 +1,3 @@
+count=25 drawn=25 afloat=23 instances=40 fps=10.3515 p50=86.6158 p95=162.78 p99=376.963 max=402.475 loaded=49 cache=49 ticks=60
+rss_kib 132940
+GL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 / llvmpipe (LLVM 19.1.7, 256 bits)

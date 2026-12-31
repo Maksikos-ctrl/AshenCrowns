@@ -233,6 +233,7 @@ void Campaign::day(World& w) {
         return;
     w.tick();
     book.day(*this, w);
+    if(workshop.project && w.elapsed==workshop.project->trigger && workshop.node>=0)workshop.alert=true;
     if (passage.order >= 0 && w.elapsed >= passage.ready) {passage.owned |= 1 << passage.order; passage.order=-1;}
     heroDay(w);
     progress(w);

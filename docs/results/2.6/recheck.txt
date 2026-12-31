@@ -1,0 +1,9 @@
+Test project build
+    Start 30: five_centuries
+1/2 Test #30: five_centuries ...................   Passed   21.51 sec
+    Start 40: creation
+2/2 Test #40: creation .........................   Passed    1.80 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  23.32 sec

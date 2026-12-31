@@ -1,5 +1,6 @@
 #include "campaign.hpp"
 #include <iostream>
+#include <fstream>
 #include <chrono>
 #include <numeric>
 #include <algorithm>
@@ -34,6 +35,15 @@ int main(int argc, char** argv) {
                     g.near[a][b] = g.near[b][a] = true;
         }
     stbi_image_free(pixels);
+    if (argc > 6) {
+        ifstream file(argv[6], ios::binary);
+        auto s = studio::compile({string(istreambuf_iterator<char>(file), {})});
+        studio::launch(g, w, s);
+        check(g.key == seed && hero == g.hero);
+        g.beginOath(w, 0, {}, 0, 60);
+        g.ocean.charter = true;
+        cout << "Custom world " << s.project->id << endl;
+    }
     int entries = 0, champions = 0;
     int months = 0, battles = 0, hunger = 0, poverty = 0, wars = 0;
     long long births = 0, deaths = 0, moves = 0, upward = 0;
@@ -169,7 +179,13 @@ int main(int argc, char** argv) {
             check(loaded.court.size() == g.court.size() &&
                   loaded.domain.battles == g.domain.battles &&
                   loaded.council.deals == g.council.deals && loaded.council.months == months);
-            cout << "roundtrip " << months / 12 << " court=" << loaded.court.size() << endl;
+            if (argc > 6) {
+                check(g.workshop.source == loaded.workshop.source &&
+                      g.workshop.node == loaded.workshop.node);
+                g = std::move(loaded);
+                w = std::move(restored);
+            }
+            cout << "roundtrip " << months / 12 << " court=" << g.court.size() << endl;
         }
         if (months % 120 == 0) {
             cout << months / 12 << "y";

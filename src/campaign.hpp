@@ -1,4 +1,5 @@
 #include "steel.hpp"
+#include "studio.hpp"
 #pragma once
 #include "living.hpp"
 #include "reborn.hpp"
@@ -116,6 +117,7 @@ struct Lineage {
 #include "horizon.hpp"
 #include "legends.hpp"
 struct Campaign {
+    studio::Session workshop;
     diet::Politics council;
     blue::Passage passage;
     lore::Book book;

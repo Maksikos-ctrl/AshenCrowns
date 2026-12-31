@@ -106,7 +106,7 @@ struct OceanGL {
         restore();
         SDL_GL_ResetAttributes();
         if (ok) {
-            layer = SDL_CreateTexture(r, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, 960,
+            layer = SDL_CreateTexture(r, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 960,
                                       620);
             ok = layer && SDL_SetTextureBlendMode(layer, SDL_BLENDMODE_BLEND) == 0;
         }
@@ -289,7 +289,7 @@ struct OceanGL {
             }
         }
         sprites.reserve(40000);
-        faces.reserve(64000);
+        faces.reserve(140000);
         Enable(0xb71);
         Viewport(0, 0, 960, 620);
         ClearColor(0, 0, 0, 0);
@@ -339,7 +339,7 @@ struct OceanGL {
             for(int i=0;i<960*620;i++) depthOut[i]=1.f/std::max(.0001f,depthOut[i])-1.f;
             return;
         }
-        ReadPixels(0, 0, 960, 620, 0x1908, 0x1401, image.data());
+        ReadPixels(0, 0, 960, 620, 0x80e1, 0x1401, image.data());
         restore();
         SDL_UpdateTexture(layer, nullptr, image.data(), 960 * 4);
         SDL_RenderCopy(r, layer, nullptr, nullptr);

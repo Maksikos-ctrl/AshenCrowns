@@ -1,4 +1,4 @@
-"""Re-run paired 2.4/2.5 water_check benchmarks or summarize an existing series."""
+"""Re-run paired 2.5/2.6 water_check benchmarks or summarize an existing series."""
 import argparse
 from collections import defaultdict
 import os
@@ -51,7 +51,7 @@ def main():
         return
     if not args.before or not args.after or args.runs < 1:
         parser.error("Provide --before and --after and at least one pair, or use --read.")
-    variants = [("25", args.after), ("24", args.before)]
+    variants = [("26", args.after), ("25", args.before)]
     with args.output.open("x", encoding="utf-8") as file:
         for iteration in range(1, args.runs + 1):
             for mode, count in [("sdl", 10), ("sdl", 100), ("gl", 100)]:

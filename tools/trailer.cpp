@@ -17,7 +17,7 @@ int main() {
     u.testing = true;
     if (!u.music.load())
         return 2;
-    auto out = fopen("movie25.raw", "wb");
+    auto out = fopen("movie26.raw", "wb");
     vector<Sint16> samples(2100);
     vector<unsigned> pixels(W * H);
     int frame = 0;
@@ -59,87 +59,54 @@ int main() {
     };
     auto shot = [&](string name) { snap((name + ".bmp").c_str()); };
 
+    auto key = [&](int k) {
+        SDL_Event e{};
+        e.type = SDL_KEYDOWN;
+        e.key.keysym.sym = k;
+        u.event(e);
+        hold(.4);
+    };
     hold(1.45);
-    u.start(0);
-    hold(1.25);
-    shot("desk25");
-    click(345, 122, 1.25);
-    if (u.panel != 34)
-        return 11;
-    shot("stories25");
-    click(258, 420, 2.4);
-    auto& b = u.game.book;
-    if (b.tale != 0)
-        return 12;
-    shot("cradle25");
-    click(206, 740, 1.45);
-    click(496, 107, 1.35);
-    click(160, 595, .7);
-    click(185, 655, .9);
-    if (!b.bonds[0].party)
-        return 13;
-    click(712, 107, 1);
-    click(941, 739, .71);
-    click(949, 343, .84);
-    shot("trade25");
-    click(496, 107, .7);
-    click(265, 719, 1.68);
-    if (!b.bonds[0].sworn)
-        return 14;
-    shot("alrik25");
-    click(907, 106, .86);
-    click(263, 630, 1.15);
-    if (b.maze.tiles.empty())
-        return 15;
-    shot("maze25");
-    for (int n : route25(b.maze)) {
-        u.do25(lore::Move, n);
-        for (int k = 0; k < 4; k++)
-            step();
-        auto& m = b.maze;
-        if (m.tiles[m.pos] == '?') {
-            hold(.66);
-            u.do25(lore::Interact, m.seed % 4);
-        }
-        if (m.tiles[m.pos] == '$' || m.tiles[m.pos] == '*')
-            u.do25(lore::Interact);
+    shot("title26");
+    key(SDLK_F9);
+    auto pick = [&](bool add) {
+        for (int i = 0; i < int(u.packs26.size()); i++)
+            if ((u.packs26[i].name.front() == '+') == add) {
+                click(234, 300 + 51 * i, 1.9);
+                return;
+            }
+        cerr << "loader " << u.page26 << " count " << u.packs26.size() << " issue " << u.issue26
+             << endl;
+        exit(7);
+    };
+    pick(false);
+    pick(true);
+    if (!u.prepared26.project) {
+        cerr << u.issue26 << endl;
+        return 3;
     }
-    hold(1);
-    shot("guardian25");
-    for (int i = 0; i < 10 && !b.maze.tiles.empty() && b.maze.hp; i++)
-        click(1031, 380 + 62 * (b.maze.foe % 3), .24);
-    u.do25(lore::Interact);
-    hold(.4);
-    if (!b.expeditions)
-        return 16;
-    click(1108, 106, 1.22);
-    shot("relics25");
-    click(140, 106, 1.95);
-    if (!b.ready(u.game))
-        return 17;
-    click(280, 655, 1.1);
-    click(332, 105, 1.55);
-    shot("contracts25");
-    click(205, 460, 1.2);
-    if (b.order.id < 0)
-        return 18;
-    click(1320, 106, 1.59);
-    shot("chronicle25");
-    u.lang = 1;
-    u.tab25 = 1;
-    hold(1);
-    shot("contract_en25");
-    u.lang = 2;
-    u.tab25 = 2;
-    hold(1.12);
-    shot("alrik_sk25");
-    u.lang = 0;
-    u.close25();
-    hold(.66);
-    u.voyage24();
-    spin = .18;
+    shot("loader26");
+    click(225, 826, 2);
+    if (!u.game.workshop.project)
+        return 4;
+    shot("realm26");
+    u.magnify(1.47, 315, 307);
+    hold(1.45);
+    key(SDLK_F10);
+    if (u.page26 != 2)
+        return 5;
     hold(2.4);
-    shot("sail25");
+    shot("choice26");
+    click(400, 655, 2.4);
+    click(400, 655, 2);
+    shot("ending26");
+    click(1172, 790, 1);
+    if (u.panel != 33)
+        return 8;
+    spin = .34;
+    hold(2.2);
+    shot("naval26");
+    hold(4);
     fclose(out);
     cerr << "frames " << frame << endl;
     oceanGL.shutdown();

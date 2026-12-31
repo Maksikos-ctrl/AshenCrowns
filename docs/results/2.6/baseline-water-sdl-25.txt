@@ -1,0 +1,2 @@
+count=25 drawn=25 afloat=23 instances=0 fps=37.7097 p50=22.0342 p95=48.9623 p99=79.8174 max=129.102 loaded=49 cache=49 ticks=60
+rss_kib 31564

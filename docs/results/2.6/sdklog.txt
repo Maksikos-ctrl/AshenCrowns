@@ -1,0 +1,2 @@
+OK seed=847 provinces=60 nodes=5 ships=50 army=170 vertices=192 bytes=1573244
+Rejected: dependency / order

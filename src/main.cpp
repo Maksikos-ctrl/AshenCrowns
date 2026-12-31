@@ -1,6 +1,10 @@
 #define SDL_MAIN_HANDLED
 #include "paths.hpp"
 #include <sstream>
+#include <ctime>
+#ifndef _WIN32
+#include <sys/resource.h>
+#endif
 #include "music.hpp"
 #include <SDL.h>
 #define STB_IMAGE_IMPLEMENTATION
@@ -109,6 +113,11 @@ struct UI {
     };
     vector<Button> buttons;
     UI(unsigned s) : w(s), seed(s) {
+        SDL_RendererInfo inf{};
+        if (!SDL_GetRendererInfo(r,&inf) && (inf.flags & SDL_RENDERER_SOFTWARE)) {
+            SDL_SetTextureScaleMode(field.tex,SDL_ScaleModeNearest);
+            if(oceanGL.layer)SDL_SetTextureScaleMode(oceanGL.layer,SDL_ScaleModeNearest);
+        }
         read19();
         read20();
         if (!atlas)
@@ -201,7 +210,7 @@ struct UI {
                             border |= other && w.lands[id - 1].owner != w.lands[other - 1].owner;
                         }
                     }
-                for (int j = 0; j < 3; j++) {
+                if(!game.workshop.project) for (int j = 0; j < 3; j++) {
                     int k = img[i * 3 + j];
                     if (id) {
                         if (!geo) {
@@ -225,6 +234,11 @@ struct UI {
                             k += 20;
                     }
                     value = value * 256 + clamp(k, 0, 255);
+                }
+                if(game.workshop.project){
+                    int k=y/12*90+x/12;
+                    value=cell26(*game.workshop.project,k,id?w.lands[id-1].owner:0,geo);
+                    if(id&&(id==sel||id==hover))value=mix26(value,0xffdb94);
                 }
                 if (edge)
                     value = selected ? 0xffdf82 : border ? (front ? 0xa7251d : 0x33231e) : 0x59483b;
@@ -250,7 +264,8 @@ struct UI {
             box(x, y - 42, 2, 17, 0x352e22);
             box(x + 2, y - 42, 23, 13, 0x382d21);
             box(x + 3, y - 41, 21, 11, color);
-            text(x + 13, y - 43, "✦", 12, gold, 1);
+            if(game.workshop.project)flag26(game.workshop.project->realms[owner],x+3,y-41,1);
+            else text(x + 13, y - 43, "✦", 12, gold, 1);
         }
     }
     void mapview() {
@@ -277,8 +292,9 @@ struct UI {
                 box(x - 29, y - 16, 13, 5, ink);
             }
             int size = zoom > 1.3 ? (cap ? 18 : 16) : (cap ? 14 : 12);
-            text(x + 1, y + 9, p.name, size, 0xffe6bd, 1, true);
-            text(x, y + 8, p.name, size, 0x261e19, 1, true);
+            auto label=game.workshop.project?clip26(p.name,zoom>1.3?19:14):p.name;
+            text(x + 1, y + 9, label, size, 0xffe6bd, 1, true);
+            text(x, y + 8, label, size, 0x261e19, 1, true);
         }
         routes();
         SDL_RenderSetClipRect(r, nullptr);
@@ -309,6 +325,7 @@ struct UI {
         return panel || chronicle || game.event >= 0 || !game.report.empty() || game.finished;
     }
     void start(int h) {
+        if(!original26.empty())copy(original26.begin(),original26.end(),mask.data);
         travel.reset();
         page20 = Closed;
         heroClear();
@@ -396,6 +413,7 @@ struct UI {
 #include "diet.inc"
 #include "voyage.inc"
 #include "journal.inc"
+#include "workshop.inc"
     bool showFPS = false;
     void graphics(bool save) {
         if (testing || music.settings.empty())
@@ -531,6 +549,7 @@ struct UI {
         }
     }
     void update(double dt) {
+        if(page26||console26){moment+=dt;return;}
         if(panel==34){moment+=dt;return;}
         if(panel==33){move24(dt);return;}
         if(travel){move21(dt);return;}
@@ -876,6 +895,7 @@ struct UI {
     }
     void frame() {
         drawScreen();
+        overlays26();
         if (showFPS) {
             static Uint64 since = SDL_GetPerformanceCounter();
             static int n = 0, fps = 0;
@@ -896,6 +916,7 @@ struct UI {
         buttons.clear();
         pen(bg);
         SDL_RenderClear(r);
+        if(page26){view26();return;}
         if(panel==34){legendsView();return;}
         if(panel==33){passageView();return;}
         if(panel==32){stateView();return;}
@@ -1231,6 +1252,7 @@ struct UI {
             music.open(!testing);
             return;
         }
+        if(input26(e))return;
         if(input25(e)||input24(e)||stateInput(e)||forgeInput(e)||input21(e))return;
         if (input20(e))
             return;
@@ -2724,7 +2746,7 @@ int main(int argc, char** argv) {
             }
         }
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
-        auto win = SDL_CreateWindow("Ashen Crowns 2.5  •  Legends & Chronicles", SDL_WINDOWPOS_CENTERED,
+        auto win = SDL_CreateWindow("Ashen Crowns 2.6  •  Master of Creation", SDL_WINDOWPOS_CENTERED,
                                     SDL_WINDOWPOS_CENTERED, test ? W : 1152, test ? H : 744,
                                     test ? SDL_WINDOW_HIDDEN
                                          : SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
@@ -2760,6 +2782,7 @@ int main(int argc, char** argv) {
                     auto now = SDL_GetPerformanceCounter();
                     double dt = double(now - prev) / SDL_GetPerformanceFrequency();
                     prev = now;
+                    u.times26[u.samples26++%u.times26.size()]=dt*1000;
                     u.update(min(dt, .25));
                     u.frame();
                     SDL_RenderPresent(r);

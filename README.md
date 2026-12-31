@@ -2,11 +2,27 @@
 
 **A medieval grand strategy and dynasty simulation written in C++20.**
 
-![Version](https://img.shields.io/badge/version-2.5_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
+![Version](https://img.shields.io/badge/version-2.6_preview-blue) ![C++](https://img.shields.io/badge/C%2B%2B-20-blue) ![SDL](https://img.shields.io/badge/SDL-2-green)
 
 Ashen Crowns is a single-player strategy game set on an original fictional continent. Lead a royal house, manage its economy, negotiate with rival kingdoms and command armies. Your campaign continues across generations as rulers age, fall ill and pass their crown to an heir.
 
-## 2.5 · Legends & Chronicles · Playable preview
+## 2.6 · Master of Creation · Playable preview
+
+![The world editor](screenshots/studio26.png)
+
+Open **Studio.html** in a desktop browser. Export the world into **mods** beside the game executable. When using play.command or update.command, put JSON in mods at the source root. In the title menu press **F9**. Select **Печать устья**, then the optional **+ Флот пролива** patch. Press Enter. On the strategic map **F10** opens the custom story and battle launcher. F9 in a running campaign still loads the quick save. Play on a copy of your campaign.
+
+| Branching dialogue | Campaign |
+|---|---|
+| ![Editor](screenshots/graph26.png) | ![Workshop story](screenshots/choice26.png) |
+
+[Modding SDK in Russian](docs/Modding-SDK.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Build and checks](docs/RELEASE.ru.md)
+
+The editable mainland has 60 provinces and six replaceable states. Overseas layers keep their original geography. The editor supports bounded Lua rewards, an 11 × 11 town plan, named laws, fixed equipment slots, single-input production and embedded story media. It does not expose a general-purpose runtime scripting interface. User text remains in the author's language. Some legacy screens are Russian only.
+
+Extract the portable Windows archive into a separate directory. On Linux and macOS use a C and C++20 toolchain, CMake and SDL2, then run `bash play.command`. For an existing 2.5 tree, run `bash update.command /absolute/path/to/2.5` from the extracted source directory. Changed files are backed up and replaced without merging local edits. Save format 25 reads formats 5–25. Windows and Apple Silicon still need native testing.
+
+## 2.5 · Legends & Chronicles · History
 
 ![The heir at the window](screenshots/cradle25.png)
 
@@ -17,8 +33,6 @@ Press **F8** on the map. Encourage Alrik and recruit him. Hunt in Trades and giv
 | ![Alrik](screenshots/alrik25.png) | ![A tactical puzzle](screenshots/guardian25.png) |
 
 Five short stories each have three decisions and three endings. There are 15 families of contracts with ten variants each. The 12 professions share ten passive upgrades. Ruins use a turn-based grid. The new stories have Russian, English and Slovak versions. Some older interfaces still use Russian.
-
-Extract the entire Windows x64 archive or run `bash play.command` on macOS and Linux. Use `--opengl` to request Core rendering. Back up your Campaign folder first. Save format 24 imports versions 5–23. To update a clean 2.4 project, run `bash update.command /absolute/path/to/2.4` from the extracted 2.5 directory. The updater backs up and replaces changed files. Local edits are not merged. Tested on Linux. Windows x64 is cross-compiled. Both Windows and Apple Silicon require native testing.
 
 [Player guide](docs/GAMEPLAY.ru.md) · [Test report](docs/BENCHMARK.ru.md) · [Reproduction steps](docs/RELEASE.ru.md) · [Engine notes](docs/ENGINE.ru.md)
 

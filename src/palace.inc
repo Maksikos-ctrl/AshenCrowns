@@ -52,6 +52,7 @@ void restore(int n) {
             copy_n(game.near[i], 61, c.near[i]);
         w = std::move(a);
         game = std::move(c);
+        if(game.workshop.project){studio::rebind(game,w);bind26();}
         if (recovery)
             game.note(w, tr("Загружена резервная копия", "Restored backup", "Načítaná záloha"));
         preview = Campaign(seed);
@@ -94,9 +95,9 @@ void home() {
         }
     text(154, 151, "Пепельные короны", 43, gold, 0, true);
     text(156, 221,
-         tr("ЭЙРАВЕЛЬ     /     2.5     •     ЛЕГЕНДЫ И ХРОНИКИ",
-            "EIRAVEL    /    2.5    •    LEGENDS & CHRONICLES",
-            "EIRAVEL    /    2.5    •    LEGENDY A KRONIKY"),
+         tr("ЭЙРАВЕЛЬ     /     2.6     •     МАСТЕРСКАЯ",
+            "EIRAVEL    /    2.6    •    WORKSHOP",
+            "EIRAVEL    /    2.6    •    DIELŇA"),
          16, dim);
     if (!started) {
         button(720, 168, 263, 58, "Битва   •   5 000", [this] { exercise(false); }, true, 19);

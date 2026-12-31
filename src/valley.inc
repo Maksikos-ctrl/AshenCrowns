@@ -8,10 +8,11 @@ void shade21() {
             float z = depth[i];
             if (z < .024f)
                 continue;
-            float amount = 0;
+            float amount = 0, inv = 1.f / (z * z);
             for (int d : {-7, 7, -7 * width, 7 * width, -3 * width + 3, 3 * width - 3,
                           3 * width + 3, -3 * width - 3}) {
-                float delta = (depth[i + d] - z) / (z * z);
+                if (depth[i + d] <= z) continue;
+                float delta = (depth[i + d] - z) * inv;
                 if (delta > .025f && delta < .75f)
                     amount += min(1.f, delta * 12) * (1 - delta / .75f);
             }

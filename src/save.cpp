@@ -63,7 +63,7 @@ static uint32_t fingerprint(const J& payload) {
 static bool intact(J& doc) {
     if (!doc.is_object() || !doc.contains("seal") ||
         (doc.value("version", 0) != 19 && doc.value("version", 0) != 20 &&
-         doc.value("version", 0) != 21 && doc.value("version", 0) != 22 && doc.value("version", 0) != 23 && doc.value("version", 0) != 24))
+         doc.value("version", 0) != 21 && doc.value("version", 0) != 22 && doc.value("version", 0) != 23 && doc.value("version", 0) != 24 && doc.value("version", 0) != 25))
         return false;
     auto seal = doc.at("seal");
     doc.erase("seal");
@@ -190,7 +190,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
     gen << w.rng;
     string title = g.leaders.at(g.hero).name + "    /    " + to_string(w.day) + "." +
                    to_string(w.month) + "." + to_string(w.year);
-    J data = {{"version", 24},
+    J data = {{"version", 25},{"creation",g.workshop.source},{"chapter26",g.workshop.node},{"base26",g.workshop.base},{"event26",g.workshop.alert},
               {"legends",g.book},
               {"passage",g.passage},
               {"council", g.council},
@@ -235,7 +235,7 @@ void saveGame(const string& file, const World& w, const Campaign& g, const ViewS
              old["version"] == 11 || old["version"] == 12 || old["version"] == 13 ||
              old["version"] == 14 || old["version"] == 15 || old["version"] == 16 ||
              old["version"] == 17 || old["version"] == 18 || old["version"] == 19 ||
-             old["version"] == 20 || old["version"] == 21 || old["version"] == 22 || old["version"] == 23)) {
+             old["version"] == 20 || old["version"] == 21 || old["version"] == 22 || old["version"] == 23 || old["version"] == 24)) {
             auto name = file + ".v" + old["version"].dump();
             if (!filesystem::exists(utf8Path(name)))
                 filesystem::copy_file(utf8Path(file), utf8Path(name));
@@ -270,7 +270,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
           data.at("version") == 11 || data.at("version") == 12 || data.at("version") == 13 ||
           data.at("version") == 14 || data.at("version") == 15 || data.at("version") == 16 ||
           data.at("version") == 17 || data.at("version") == 18 || data.at("version") == 19 ||
-          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22 || data.at("version") == 23 || data.at("version") == 24);
+          data.at("version") == 20 || data.at("version") == 21 || data.at("version") == 22 || data.at("version") == 23 || data.at("version") == 24 || data.at("version") == 25);
     if (data.contains("seal") || data.at("version") >= 19)
         check(intact(data));
     unsigned key = data.at("campaign").at("key");
@@ -514,6 +514,19 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
             check(n > 0 && n < 10000000);
     } else
         temp.openMarkets(world);
+    if (data.at("version") >= 25) {
+        auto body = data.at("creation").get<string>();
+        if (!body.empty()) {
+            auto& current = temp.workshop;
+            current = studio::compile({body});
+            current.node = data.at("chapter26");
+            current.base = data.at("base26");
+            current.alert = data.at("event26");
+            check(current.node >= -1 && current.node < int(current.project->nodes.size()) &&
+                  current.base >= 0 && current.base <= 100000000);
+            studio::rebind(temp,world);
+        }
+    }
     if (data.at("version") >= 14) {
         data.at("ocean").get_to(temp.ocean);
         auto& net = temp.ocean;
@@ -639,6 +652,7 @@ void loadGame(const string& file, World& w, Campaign& g, ViewState& v) {
         book.get_to(temp.book);
         check(temp.book.valid());
     }
+    if(temp.workshop.project) studio::rebind(temp,world);
     w = std::move(world);
     g = std::move(temp);
     v = view;

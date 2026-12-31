@@ -11,6 +11,7 @@ int& Campaign::stock(int i, int k) {
     return k < 3 ? towns.at(i).stock.at(k) : exchangeHouse.markets.at(i).stock.at(k);
 }
 bool Campaign::coastal(const World& w, int i) const {
+    if(workshop.project)return workshop.project->places.at(i).port>0;
     auto& p = w.lands.at(i);
     return p.y < 150 || p.y > 640 || p.x < 135 || p.x > 937;
 }
